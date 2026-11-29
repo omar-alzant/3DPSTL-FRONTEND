@@ -778,4 +778,6 @@ export const EN = {
  "إطار الحروف": "Letter rims",
  "ارفع اللوغو": "Upload the logo",
  "الشكل أطول من الطابعة — صغّر العرض": "The shape is taller than the printer — make it narrower",
+ "فراغ المفصلة": "Hinge play",
+ "الختم ضيّق كتير على المفصلة — كبّر العرض": "The embosser is too narrow for the hinge — make it wider",
 };

@@ -1,24 +1,33 @@
 /* eslint-disable import/no-anonymous-default-export */
-// Paper embosser: two plates joined by a hinge that prints in place (no assembly).
+// Paper embosser: two plates joined by a hinge that prints in place (no assembly), like the joints of a flexi toy:
+// no pin at all. Each hinge piece of plate A ends in a 45° cone that sits in a cone-shaped socket of the next
+// piece (plate B), with a gap all round. 45° slopes print without supports and nothing hangs flat, so nothing
+// sags onto the part next to it; the pieces also stay well apart at the bed.
 // One plate has the name standing up, the other the same name sunk in, folded over so they meet:
 // put paper or card between them, press, and the name comes out raised on the paper.
 //   - laid flat for printing: the hinge runs along x at y = 0, plate A (raised) at y > 0, plate B (sunk) at y < 0
 //   - closing turns B over the hinge axis: (x, y, z) → (x, −y, 2r − z), so B's face lands paperGap above A's face
 import { textBox } from '../lib/fonts.js';
 import { traceImage } from '../lib/trace.js';
-import { THREE, union, difference, intersection, offset, circle, roundRect, bounds2, extrude } from '../lib/geo.js';
+import { THREE, clean, union, difference, intersection, offset, roundRect, bounds2, extrude, add, subtract } from '../lib/geo.js';
 
 const flipY = (cs) => cs.map((c) => c.map(([x, y]) => [x, -y]).reverse());
-const toAxisX = new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(1, 0, 0));
 
-/** a round piece along x (from x0 to x1), around the hinge axis (y = 0, z = r); `hole` makes a ring */
-function knuckle(x0, x1, r, hole = 0) {
-  const shape = hole > 0 ? difference(circle(0, 0, r, 48), circle(0, 0, hole, 40)) : circle(0, 0, r, 48);
-  const g = extrude(shape, x1 - x0, 0);
-  if (!g) return null;
-  g.applyMatrix4(toAxisX);
-  g.translate(x0, 0, r);
-  return g;
+/** a round piece along x, around the hinge axis (y = 0, z = r) */
+function knuckle(x0, x1, r) {
+  const g = new THREE.CylinderGeometry(r, r, x1 - x0, 56);
+  g.rotateZ(-Math.PI / 2); // cylinder along x
+  g.translate((x0 + x1) / 2, 0, r);
+  return clean(g);
+}
+
+/** a cone along x on the hinge axis: radius `rBase` at x = xBase, coming to a point at x = xTip */
+function cone(xBase, xTip, rBase, r) {
+  const len = Math.abs(xTip - xBase);
+  const g = new THREE.CylinderGeometry(0, rBase, len, 48); // point at +y, base at −y
+  g.rotateZ(xTip > xBase ? -Math.PI / 2 : Math.PI / 2); // point towards xTip
+  g.translate((xBase + xTip) / 2, 0, r);
+  return clean(g);
 }
 
 export default {
@@ -39,6 +48,7 @@ export default {
     { key: 'height', label: 'طول الختم', type: 'number', min: 18, max: 60, step: 1, unit: 'مم', default: 26, group: 'الحجم' },
     { key: 'relief', label: 'عمق النفرة', type: 'number', min: 0.6, max: 2, step: 0.1, unit: 'مم', default: 1, group: 'الحجم' },
     { key: 'paper', label: 'سماكة الورق', type: 'number', min: 0.1, max: 0.8, step: 0.05, unit: 'مم', default: 0.3, group: 'الحجم' },
+    { key: 'play', label: 'فراغ المفصلة', type: 'number', min: 0.3, max: 0.8, step: 0.05, unit: 'مم', default: 0.45, group: 'الحجم' },
     { key: 'plateT', label: 'سماكة اللوحتين', type: 'number', min: 3, max: 6, step: 0.1, unit: 'مم', default: 4, group: 'الحجم' },
 
     { key: 'colorA', label: 'لون اللوحة البارزة', type: 'color', default: '#3c6e5a', group: 'الألوان' },
@@ -53,9 +63,7 @@ export default {
     const h = p.relief;
     const g = p.paper + 0.15; // gap between the faces when closed: the paper and a little play
     const r = T + g / 2; // hinge radius: closing puts B's face at 2r − T = T + g
-    const rp = Math.max(1.4, r * 0.38); // the pin (part of plate A's hinge pieces)
-    const rh = rp + 0.35; // its hole in plate B's hinge pieces (play so it turns)
-    const edge = r + 0.6; // plates start here, clear of the other plate's hinge pieces
+    const edge = r + 1; // plates start here, clear of the other plate's hinge pieces
 
     // the pad: content area inside a margin
     const cy = edge + H / 2;
@@ -109,38 +117,49 @@ export default {
     const recess = offset(flipY(art), p.paper + 0.15);
     const depth = h + 0.3;
 
-    // hinge: 5 pieces along x, alternating A / B, with a small gap between them
+    // hinge: pieces along x, alternating A / B, a clear gap between them (so the first layers never touch);
+    // every A piece has a cone on each side that faces a B piece, every B piece the matching sockets
+    const play = p.play; // gap all round each cone, measured square to its slope
+    const xg = Math.max(0.6, play + 0.2); // gap between the flat ends of neighbouring pieces
+    const rc = r * 0.6; // cone radius where it leaves an A piece (45°: it is as long as it is wide)
+    const lift = play * Math.SQRT2; // the socket is the cone moved this far along the axis → gap = play
+    const sockDepth = rc - xg + lift; // how deep a socket goes into a B piece
     const L = Math.max(20, W - 8);
-    const n = 5;
-    const xg = 0.45;
-    const seg = (L - (n - 1) * xg) / n;
+    const pieces = (n) => (L - (n - 1) * xg) / n;
+    const n = pieces(5) >= 2 * sockDepth + 2 ? 5 : 3; // narrow embossers get 3 pieces
+    const seg = pieces(n);
+    if (seg < 2 * sockDepth + 1.2) throw new Error('الختم ضيّق كتير على المفصلة — كبّر العرض');
+    const xs = Array.from({ length: n }, (_, k) => { const x0 = -L / 2 + k * (seg + xg); return [x0, x0 + seg]; });
+
     const hingeA = [];
     const hingeB = [];
-    for (let k = 0; k < n; k++) {
-      const x0 = -L / 2 + k * (seg + xg);
-      const x1 = x0 + seg;
+    xs.forEach(([x0, x1], k) => {
       if (k % 2 === 0) {
-        hingeA.push(knuckle(x0, x1, r));
+        const bits = [knuckle(x0, x1, r)];
+        if (k > 0) bits.push(cone(x0 + 0.01, x0 - rc, rc, r)); // into the B piece on its left
+        if (k < n - 1) bits.push(cone(x1 - 0.01, x1 + rc, rc, r)); // into the B piece on its right
         // arm from the hinge piece into plate A
-        hingeA.push(extrude(roundRect((x0 + x1) / 2, (edge + 2) / 2, seg, edge + 2, 0), T, 0));
+        bits.push(extrude(roundRect((x0 + x1) / 2, (edge + 2) / 2, seg, edge + 2, 0), T, 0));
+        hingeA.push(...bits);
       } else {
-        hingeB.push(knuckle(x0, x1, r, rh));
-        // arm into plate B, starting outside the pin hole
+        // sockets: the neighbours' cones, moved `lift` further in, cut from both ends
+        const sockL = cone(x0 - xg - 0.01, x0 - xg + rc + lift, rc + lift, r); // A piece on the left points +x
+        const sockR = cone(x1 + xg + 0.01, x1 + xg - rc - lift, rc + lift, r); // A piece on the right points −x
+        hingeB.push(subtract(knuckle(x0, x1, r), sockL, sockR));
+        // arm into plate B, kept clear of the sockets' mouths
         const y0 = -(edge + 2);
-        const y1 = -(rh + 0.8);
+        const y1 = -(rc - xg + lift + 0.7);
         hingeB.push(extrude(roundRect((x0 + x1) / 2, (y0 + y1) / 2, seg, y1 - y0, 0), T, 0));
       }
-    }
-    // the pin runs through every piece; it belongs to A and turns inside B's holes
-    hingeA.push(knuckle(-L / 2, L / 2, rp));
+    });
 
+    // each plate and its hinge pieces are one solid (no overlapping pieces left for the slicer to sort out)
+    const solidA = add(extrude(plateA, T, 0), ...hingeA);
+    const solidB = add(extrude(plateB, T - depth, 0), extrude(difference(plateB, recess), depth, T - depth), ...hingeB);
     const parts = [
-      { name: 'اللوحة البارزة', color: p.colorA, geometry: extrude(plateA, T, 0) },
+      { name: 'اللوحة البارزة', color: p.colorA, geometry: solidA },
       { name: 'الكتابة البارزة', color: p.textColor, geometry: extrude(art, h, T) },
-      { name: 'اللوحة الغاطسة', color: p.colorB, geometry: extrude(plateB, T - depth, 0) },
-      { name: 'اللوحة الغاطسة', color: p.colorB, geometry: extrude(difference(plateB, recess), depth, T - depth) },
-      ...hingeA.map((geometry) => ({ name: 'المفصلة', color: p.colorA, geometry })),
-      ...hingeB.map((geometry) => ({ name: 'المفصلة', color: p.colorB, geometry })),
+      { name: 'اللوحة الغاطسة', color: p.colorB, geometry: solidB },
     ];
     return parts.filter((x) => x.geometry);
   },
