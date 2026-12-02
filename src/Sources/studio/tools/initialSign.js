@@ -3,6 +3,7 @@
 // المحاور: الشكل يُرسم في المستوى XZ (العرض × الارتفاع) ويُبثق للخلف على Y، والواجهة نحو -Y (جهة الكاميرا).
 import { shapeText, bounds } from '../lib/fonts.js';
 import { union, difference, offset, roundRect, bounds2, extrude } from '../lib/geo.js';
+import { scatter } from '../lib/decor.js';
 
 const RTL = /[֐-ࣿ]/;
 
@@ -96,6 +97,19 @@ export default {
     { key: 'halo', label: 'إطار حول الاسم', type: 'number', min: 0, max: 6, step: 0.1, unit: 'مم', default: 2, group: 'الاسم',
       help: 'حافة بلون الحرف حول الاسم، تمسك الاسم حين يخرج عن حدود الحرف' },
 
+    { key: 'decor', label: 'زخارف على الحرف', type: 'checkbox', default: true, group: 'الزخارف' },
+    { key: 'butterflies', label: 'فراشات', type: 'number', min: 0, max: 4, step: 1, default: 2, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'bows', label: 'فيونكات', type: 'number', min: 0, max: 3, step: 1, default: 1, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'roses', label: 'ورود جوري', type: 'number', min: 0, max: 8, step: 1, default: 3, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'daisies', label: 'زهور', type: 'number', min: 0, max: 8, step: 1, default: 0, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'vines', label: 'أغصان', type: 'number', min: 0, max: 4, step: 1, default: 2, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'hearts', label: 'قلوب', type: 'number', min: 0, max: 8, step: 1, default: 0, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'sparkles', label: 'نجوم لامعة', type: 'number', min: 0, max: 10, step: 1, default: 3, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'decoSize', label: 'حجم الزخارف', type: 'number', min: 50, max: 160, step: 5, unit: '%', default: 100, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'decoProud', label: 'بروز الزخارف', type: 'number', min: 0.4, max: 4, step: 0.2, unit: 'مم', default: 1.2, group: 'الزخارف', show: (p) => p.decor },
+    { key: 'layout', label: 'ترتيب الزخارف', type: 'number', min: 1, max: 50, step: 1, default: 1, group: 'الزخارف', show: (p) => p.decor,
+      help: 'غيّر الرقم لتجرّب توزيعاً مختلفاً' },
+
     { key: 'base', label: 'قاعدة', type: 'checkbox', default: true, group: 'القاعدة' },
     { key: 'baseH', label: 'ارتفاع القاعدة', type: 'number', min: 2, max: 15, step: 0.5, unit: 'مم', default: 5, group: 'القاعدة', show: (p) => p.base },
     { key: 'baseDepth', label: 'عمق القاعدة', type: 'number', min: 10, max: 80, step: 1, unit: 'مم', default: 35, group: 'القاعدة', show: (p) => p.base },
@@ -103,6 +117,11 @@ export default {
     { key: 'initialColor', label: 'لون الحرف', type: 'color', default: '#f4f4f2', group: 'الألوان' },
     { key: 'nameColor', label: 'لون الاسم', type: 'color', default: '#e8638a', group: 'الألوان' },
     { key: 'baseColor', label: 'لون القاعدة', type: 'color', default: '#f4f4f2', group: 'الألوان', show: (p) => p.base },
+    { key: 'butterflyColor', label: 'لون الفراشات', type: 'color', default: '#9b6cf0', group: 'الألوان', show: (p) => p.decor && p.butterflies > 0 },
+    { key: 'roseColor', label: 'لون الورد والقلوب', type: 'color', default: '#e8638a', group: 'الألوان', show: (p) => p.decor && (p.roses > 0 || p.hearts > 0) },
+    { key: 'bowColor', label: 'لون الفيونكات', type: 'color', default: '#f29bc0', group: 'الألوان', show: (p) => p.decor && p.bows > 0 },
+    { key: 'leafColor', label: 'لون الأغصان والأوراق', type: 'color', default: '#6fa35a', group: 'الألوان', show: (p) => p.decor && (p.vines > 0 || p.roses > 0) },
+    { key: 'flowerColor', label: 'لون الزهور والنجوم', type: 'color', default: '#f2b630', group: 'الألوان', show: (p) => p.decor && (p.daisies > 0 || p.sparkles > 0) },
   ],
   fonts: (p) => [p.initialFont, p.nameFont],
   build(p, fonts) {
@@ -135,31 +154,70 @@ export default {
     // وصل القطع المنفصلة (نقاط، همزة...) بالجسم حتى تُطبع اللوحة واقفة بلا قطع معلّقة
     const br = bridges(union(body, nameShape), Math.max(2.5, Math.min(7, H * 0.035)));
     if (br.length) body = union(body, br);
-    // عمق دخول الاسم في الحرف: طبقة أمامية فقط، أو نافذ حتى الخلف
-    const inset = p.mode === 'through' ? T : Math.min(T, 1.6);
+    // الزخارف: تتوزّع تلقائياً على وجه الحرف، بعيداً عن الاسم وعن حواف الحرف
+    let deco = {};
+    if (p.decor) {
+      const k = (p.decoSize ?? 100) / 100;
+      const items = [];
+      const add = (n, it) => { for (let i = 0; i < (n || 0); i++) items.push({ ...it }); };
+      add(p.vines, { kind: 'vine', size: H * 0.4 * k, angles: [0, 0.25, -0.25, 0.5, -0.5], prefer: (u, v, j) => (1 - v) * 1.5 + (j % 2 ? u : 1 - u) * 1.5 });
+      add(p.butterflies, { kind: 'butterfly', size: H * 0.24 * k, angles: [0, 0.3, -0.3], flip: true, prefer: (u, v, j) => v * 2 + (j % 2 ? 1 - u : u) });
+      add(p.bows, { kind: 'bow', size: H * 0.19 * k, angles: [0, 0.3, -0.3], prefer: (u, v, j) => v * 2 + (j % 2 ? u : 1 - u) });
+      add(p.roses, { kind: 'rose', size: H * 0.11 * k, spin: true });
+      add(p.daisies, { kind: 'daisy', size: H * 0.1 * k, spin: true });
+      add(p.hearts, { kind: 'heart', size: H * 0.07 * k, angles: [0, 0.3, -0.3] });
+      add(p.sparkles, { kind: 'sparkle', size: H * 0.06 * k, angles: [0] });
+      if (items.length) {
+        const keepOut = nameShape.length ? offset(union(nameShape, halo), 1.2) : [];
+        const free = difference(offset(init.contours, -1.5), keepOut);
+        deco = scatter(free, items, { seed: p.layout || 1 }).layers;
+      }
+    }
+    const decoAll = union(...Object.values(deco));
 
-    const bodyFront = nameShape.length ? difference(body, nameShape) : body;
+    // عمق دخول الاسم والزخارف في الحرف: طبقة أمامية فقط (الاسم ممكن يكون نافذ حتى الخلف)
+    const front = Math.min(T, 1.6);
+    const through = p.mode === 'through';
+    const bodyFront = difference(body, nameShape, decoAll);
+    const bodyRest = through && nameShape.length ? difference(body, nameShape) : body;
     const parts = [];
-    const bodyGeos = [slab(bodyFront, 0, inset), inset < T ? slab(body, inset, T - inset) : null].filter(Boolean);
+    const bodyGeos = [slab(bodyFront, 0, front), front < T ? slab(bodyRest, front, T - front) : null].filter(Boolean);
+    const nameDepth = through ? T : front;
+    const nameG = nameShape.length ? slab(nameShape, -p.proud, p.proud + nameDepth) : null;
     // إذا خرج الاسم عن الحرف بلا إطار، نضيف خلفه سماكة حتى لا يبقى معلّقاً
-    const nameG = nameShape.length ? slab(nameShape, -p.proud, p.proud + inset) : null;
-    const nameBack = nameShape.length && inset < T ? difference(nameShape, body) : [];
-    if (nameBack.length) bodyGeos.push(slab(nameBack, inset, T - inset));
+    const nameBack = nameShape.length && nameDepth < T ? difference(nameShape, body) : [];
+    if (nameBack.length) bodyGeos.push(slab(nameBack, nameDepth, T - nameDepth));
+    const dp = p.decoProud ?? 1.2;
+    const DECO = [
+      ['butterfly', 'الفراشات', p.butterflyColor],
+      ['rose', 'الورد', p.roseColor],
+      ['bow', 'الفيونكات', p.bowColor],
+      ['leaf', 'الأغصان', p.leafColor],
+      ['flower', 'الزهور', p.flowerColor],
+    ];
+    const decoGeos = [];
+    for (const [key, label, color] of DECO) {
+      if (!deco[key]?.length) continue;
+      const g = slab(deco[key], -dp, dp + front);
+      if (g) decoGeos.push({ name: label, color, geometry: g });
+    }
 
     // كل شيء يقف على z = 0
     const all = bounds2(union(body, nameShape));
     const lift = (p.base ? p.baseH : 0) - all.minY;
     for (const g of bodyGeos) g.translate(0, 0, lift);
     if (nameG) nameG.translate(0, 0, lift);
+    for (const d of decoGeos) d.geometry.translate(0, 0, lift);
 
     for (const g of bodyGeos) parts.push({ name: 'الحرف', color: p.initialColor, geometry: g });
     if (nameG) parts.push({ name: 'الاسم', color: p.nameColor, geometry: nameG });
+    parts.push(...decoGeos);
 
     if (p.base) {
-      const front = -p.proud - 2;
-      const depth = Math.max(p.baseDepth, T + p.proud + 4);
+      const front0 = -Math.max(p.proud, p.decor ? p.decoProud ?? 1.2 : 0) - 2;
+      const depth = Math.max(p.baseDepth, T - front0 + 2);
       const w = all.w + 12;
-      const cy = front + depth / 2;
+      const cy = front0 + depth / 2;
       const plate = roundRect(all.cx, cy, w, depth, Math.min(6, depth / 2));
       parts.push({ name: 'القاعدة', color: p.baseColor, geometry: extrude(plate, p.baseH, 0) });
     }

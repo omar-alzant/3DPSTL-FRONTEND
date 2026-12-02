@@ -3,7 +3,10 @@
 // وإطار ملوّن، وسطر رسالة، وحامل منفصل أو ثقوب تعليق. تُطبع مسطّحة بعدة ألوان (كل عنصر بارز بلونه).
 // كل الأيقونات والزخارف مرسومة هنا بالكود (تصميم خاص بنا).
 import { textBox, hasArabic, shapeText, bounds } from '../lib/fonts.js';
-import { union, difference, offset, circle, roundRect, frame, extrude, subtract } from '../lib/geo.js';
+import { union, difference, intersection, offset, circle, roundRect, frame, extrude, subtract, bounds2, inside } from '../lib/geo.js';
+import { outlineShape, safeRect, shapePic } from '../lib/outlines.js';
+
+const SQUARE = { circle: 1, scallop: 1 };
 
 /** سطر نص بحجم خط ثابت: ارتفاع الحرف الكبير/الرقم = capH، متمركز أفقياً حول cx، وخط الأساس محسوب
  * حتى تتساوى أحجام كل السطور مهما كانت حروفها (بعكس textBox الذي يملأ ارتفاع كل نص على حدة) */
@@ -146,9 +149,16 @@ export default {
     { key: 'sun', label: 'شمس', type: 'checkbox', default: true, group: 'الزخارف' },
     { key: 'heart', label: 'قلب قبل الرسالة', type: 'checkbox', default: true, group: 'الزخارف' },
 
+    { key: 'shape', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'rect', group: 'المقاس',
+      options: [
+        { value: 'rect', label: 'مستطيل', image: shapePic('rect') }, { value: 'arch', label: 'قوس', image: shapePic('arch') }, { value: 'oval', label: 'بيضاوي', image: shapePic('oval') },
+        { value: 'circle', label: 'دائرة', image: shapePic('circle') }, { value: 'scallop', label: 'ختم مزركش', image: shapePic('scallop') }, { value: 'cloud', label: 'غيمة', image: shapePic('cloud') },
+        { value: 'heart', label: 'قلب', image: shapePic('heart') }, { value: 'house', label: 'بيت', image: shapePic('house') }, { value: 'shield', label: 'درع', image: shapePic('shield') },
+        { value: 'hexagon', label: 'مسدّس', image: shapePic('hexagon') }, { value: 'pill', label: 'كبسولة', image: shapePic('pill') }, { value: 'star', label: 'نجمة', image: shapePic('star') },
+      ] },
     { key: 'width', label: 'العرض', type: 'number', min: 100, max: 240, step: 1, unit: 'مم', default: 180, group: 'المقاس' },
-    { key: 'height', label: 'الارتفاع', type: 'number', min: 70, max: 200, step: 1, unit: 'مم', default: 123, group: 'المقاس' },
-    { key: 'corner', label: 'تدوير الزوايا', type: 'number', min: 0, max: 30, step: 1, unit: 'مم', default: 10, group: 'المقاس' },
+    { key: 'height', label: 'الارتفاع', type: 'number', min: 70, max: 200, step: 1, unit: 'مم', default: 123, group: 'المقاس', show: (p) => !SQUARE[p.shape] },
+    { key: 'corner', label: 'تدوير الزوايا', type: 'number', min: 0, max: 30, step: 1, unit: 'مم', default: 10, group: 'المقاس', show: (p) => !p.shape || p.shape === 'rect' },
     { key: 'thickness', label: 'سماكة اللوحة', type: 'number', min: 2, max: 8, step: 0.2, unit: 'مم', default: 3.6, group: 'المقاس' },
     { key: 'relief', label: 'بروز الكتابة والزخارف', type: 'number', min: 0.4, max: 3, step: 0.2, unit: 'مم', default: 1, group: 'المقاس' },
     { key: 'rim', label: 'عرض الإطار', type: 'number', min: 0, max: 12, step: 0.5, unit: 'مم', default: 5, group: 'المقاس' },
@@ -168,9 +178,25 @@ export default {
   ],
   fonts: (p) => [p.nameFont, p.font, p.msgFont],
   build(p, fonts) {
-    const W = p.width, H = p.height;
+    const shape = p.shape || 'rect';
+    const W = p.width;
+    const H = SQUARE[shape] ? W : p.height;
     const T = p.thickness, R = p.relief;
-    const plate = roundRect(0, 0, W, H, Math.min(p.corner, H / 2 - 1), 12);
+    let plate = shape === 'rect' ? roundRect(0, 0, W, H, Math.min(p.corner, H / 2 - 1), 12) : outlineShape(shape, W, H);
+    // مع الحامل: نقصّ أسفل الأشكال المدوّرة حتى يصير لها قعدة مستقيمة تدخل بالشق
+    let flatW = W;
+    if (p.mount === 'stand' && shape !== 'rect') {
+      const chord = (y) => {
+        let n = 0;
+        for (let i = 0; i <= 80; i++) if (inside(plate, [-W / 2 + (W * i) / 80, y])) n++;
+        return (n / 81) * W;
+      };
+      const need = Math.min(W * 0.4, 70);
+      let y = -H / 2 + 0.5;
+      while (y < 0 && chord(y) < need) y += 0.5;
+      if (y > -H / 2 + 0.6) plate = intersection(plate, roundRect(0, y + H, W * 2, H * 2));
+      flatW = chord(y + 0.3);
+    }
     const layers = { frame: [], name: [], text: [], gold: [], twig: [], flower: [] };
 
     // الإطار: حافة خارجية + خط داخلي رفيع
@@ -180,9 +206,15 @@ export default {
       const inner = offset(plate, -(rimW + 2.4));
       layers.frame.push(difference(inner, offset(inner, -1.2)));
     }
-    const m = (rimW > 0 ? rimW + 6 : 6); // الهامش الداخلي
-    const iw = W - 2 * m, ih = H - 2 * m;
-    const top = H / 2 - m, bottom = -H / 2 + m;
+    let m = (rimW > 0 ? rimW + 6 : 6); // الهامش الداخلي
+    // المنطقة الآمنة للكتابة: المستطيل كله، أو أكبر مستطيل يتّسع داخل الشكل
+    let box = { w: W, h: H, cx: 0, cy: 0 };
+    if (shape !== 'rect') {
+      box = safeRect(offset(plate, -(rimW > 0 ? rimW + 3.6 : 2)), W / H);
+      m = 1.5;
+    }
+    const iw = box.w - 2 * m, ih = box.h - 2 * m;
+    const top = box.cy + box.h / 2 - m, bottom = box.cy - box.h / 2 + m;
 
     // التوزيع العمودي: الاسم ٣٨٪، التفاصيل صفّان، والرسالة سطر أخير
     const hasRow1 = !!(p.date || p.time), hasRow2 = !!(p.weight || p.length), hasMsg = !!p.message;
@@ -282,14 +314,24 @@ export default {
       ['twig', 'الأغصان', p.twigColor],
       ['frame', 'الإطار', p.frameColor],
     ];
-    const inside = offset(plate, -0.6);
+    const insidePlate = offset(plate, -0.6);
     let taken = [];
     const parts = [];
     let base = extrude(plate, T, 0);
     // ثقوب التعليق
     if (p.mount === 'holes') {
-      const hy = H / 2 - Math.max(rimW, 4) - 6;
-      const holes = union(circle(-W / 2 + m + 4, hy, 2.4, 32), circle(W / 2 - m - 4, hy, 2.4, 32));
+      let holes;
+      if (shape === 'rect') {
+        const hy = H / 2 - Math.max(rimW, 4) - 6;
+        holes = union(circle(-W / 2 + m + 4, hy, 2.4, 32), circle(W / 2 - m - 4, hy, 2.4, 32));
+      } else {
+        // أعلى نقطة داخل الشكل (بعيداً عن الحافة) على بعد ثلث العرض من الوسط
+        const safe = offset(plate, -(Math.max(rimW, 2) + 4.5));
+        const hx = W * 0.28;
+        let hy = H / 2;
+        while (hy > 0 && !(inside(safe, [hx, hy]) && inside(safe, [-hx, hy]))) hy -= 0.5;
+        holes = union(circle(-hx, hy, 2.4, 32), circle(hx, hy, 2.4, 32));
+      }
       base = extrude(difference(plate, holes), T, 0);
       taken = offset(holes, 1.6);
     }
@@ -298,7 +340,7 @@ export default {
       if (!layers[key].length) continue;
       let sh = union(...layers[key]);
       sh = taken.length ? difference(sh, taken) : sh;
-      sh = difference(sh, difference(plate, inside)); // لا شيء يخرج عن حافة اللوحة
+      sh = intersection(sh, insidePlate); // لا شيء يخرج عن حافة اللوحة
       sh = offset(offset(sh, -0.2), 0.2);
       if (!sh.length) continue;
       parts.push({ name: label, color, geometry: extrude(sh, R, T) });
@@ -307,8 +349,8 @@ export default {
 
     // ٣) الحامل: قطعة منفصلة أمام اللوحة على السرير، فيها شق مائل قليلاً تنزلق فيه اللوحة
     if (p.mount === 'stand') {
-      const L = Math.min(W * 0.55, 120), D = 32, Hs = 14;
-      const sy = -H / 2 - 14 - D / 2;
+      const L = Math.max(30, Math.min(W * 0.55, 120, flatW + 6)), D = 32, Hs = 14;
+      const sy = bounds2(plate).minY - 14 - D / 2;
       const slotW = T + p.slotTol * 2;
       let g = extrude(roundRect(0, sy, L, D, 8, 10), Hs, 0);
       const slot = extrude(roundRect(0, sy + 2, L + 2, slotW), Hs, Hs - 9);

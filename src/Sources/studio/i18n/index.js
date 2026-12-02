@@ -16,6 +16,13 @@ const DYN = [
   [/^تعذّر تحميل الخط (.+)$/, (m) => `Couldn't load the font ${m[1]}`],
   [/^حرف (.+)$/, (m) => `Letter ${m[1]}`],
   [/^زر (.+)$/, (m) => `Key ${m[1]}`],
+  [/^اللوحة طلعت (\d+)×(\d+) مم — .*$/, (m) => `The sign came out ${m[1]}×${m[2]} mm — bigger than the print bed; make the content narrower or try another shape`],
+  [/^البطاقة (\d+)$/, (m) => `Card ${m[1]}`],
+  [/^رابط البطاقة (\d+)$/, (m) => `Card ${m[1]} link`],
+  [/^اسم تحت البطاقة (\d+)$/, (m) => `Name under card ${m[1]}`],
+  [/^أيقونة خاصة للبطاقة (\d+) \(اختياري\)$/, (m) => `Own icon for card ${m[1]} (optional)`],
+  [/^اكتب رابط البطاقة (\d+)$/, (m) => `Type the link for card ${m[1]}`],
+  [/^الكود كثيف على هالحجم — كبّر عرض اللوحة أو قلّل عدد البطاقات أو قصّر الرابط \((.*)\)$/, (m) => `The QR is too dense at this size — widen the sign, use fewer cards or a shorter link (${m[1]})`],
   [/^لون (\d+)$/, (m) => `Colour ${m[1]}`],
   [/^عدد الحروف يجب أن يتساوى: الأمام (\d+) — الجانب (\d+)$/, (m) => `Both names need the same number of letters: front ${m[1]} — side ${m[2]}`],
 ];

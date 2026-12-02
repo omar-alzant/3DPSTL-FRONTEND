@@ -26,9 +26,10 @@ import jobOutfit from './jobOutfit.js';
 import moldMaker from './moldMaker.js';
 import embosser from './embosser.js';
 import patternSign from './patternSign.js';
+import bizSign from './bizSign.js';
 
 export const TOOLS = [
-  jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
+  bizSign, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
   lithophane, photoLampshade, vase, puzzle, clicker, initialSign, birthSign,
   dualName, lbPlate, plate, keycaps, pencilTopper, toteBag, flexiToy,
 ];

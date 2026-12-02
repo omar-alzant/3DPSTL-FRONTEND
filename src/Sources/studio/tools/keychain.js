@@ -1,6 +1,9 @@
 /* eslint-disable import/no-anonymous-default-export, no-unused-vars */
 import { shapeText } from '../lib/fonts.js';
 import { union, difference, offset, circle, bounds2, extrude } from '../lib/geo.js';
+import { fitAround, shapePic, NAME_OUTLINE_PIC } from '../lib/outlines.js';
+
+const mirrorX = (cs) => cs.map((c) => [...c].reverse().map(([x, y]) => [-x, y]));
 
 /** نقطة الحافة الأبعد في اتجاه معيّن (لوضع حلقة الميدالية ملاصقة للشكل) */
 function edgePoint(contours, side) {
@@ -15,7 +18,17 @@ function edgePoint(contours, side) {
 
 export function nameWithRing(f, p) {
   const glyphs = union(shapeText(f, p.text, p.size, { spacing: p.spacing }).contours);
-  const outline = offset(glyphs, p.border);
+  let outline;
+  const kind = p.shape || 'outline';
+  if (kind === 'outline' || !glyphs.length) outline = offset(glyphs, p.border);
+  else {
+    // شكل جاهز حول الاسم: نحسب أصغر شكل يحتوي صندوق النص مع الهامش
+    const b = bounds2(glyphs);
+    const fitShape = fitAround(kind, b.w, b.h, p.border);
+    let cs = fitShape.contours;
+    if (kind === 'tag' && p.ring === 'right') cs = mirrorX(cs); // رأس التاغ جهة الحلقة
+    outline = cs.map((c) => c.map(([x, y]) => [x + b.cx, y + b.cy - fitShape.dy]));
+  }
   let base = outline;
   let hole = null;
   if (p.ring !== 'none' && outline.length) {
@@ -57,6 +70,14 @@ export default {
     { key: 'spacing', label: 'تباعد الحروف', type: 'number', min: -2, max: 4, step: 0.1, unit: 'مم', default: 0, group: 'النص' },
     { key: 'mode', label: 'شكل النص', type: 'select', default: 'raised', group: 'النص',
       options: [{ value: 'raised', label: 'بارز' }, { value: 'inlay', label: 'مدمج (مسطّح بلونين)' }] },
+    { key: 'shape', label: 'شكل الميدالية', type: 'select', pictures: true, default: 'outline', group: 'القاعدة',
+      options: [
+        { value: 'outline', label: 'على شكل الاسم', image: NAME_OUTLINE_PIC }, { value: 'rect', label: 'مستطيل', image: shapePic('rect', 2.6) }, { value: 'pill', label: 'كبسولة', image: shapePic('pill', 2.6) },
+        { value: 'oval', label: 'بيضاوي', image: shapePic('oval', 2.6) }, { value: 'circle', label: 'دائرة', image: shapePic('circle', 2.6) }, { value: 'heart', label: 'قلب', image: shapePic('heart', 2.6) },
+        { value: 'star', label: 'نجمة', image: shapePic('star', 2.6) }, { value: 'cloud', label: 'غيمة', image: shapePic('cloud', 2.6) }, { value: 'hexagon', label: 'مسدّس', image: shapePic('hexagon', 2.6) },
+        { value: 'scallop', label: 'ختم مزركش', image: shapePic('scallop', 2.6) }, { value: 'shield', label: 'درع', image: shapePic('shield', 2.6) }, { value: 'bubble', label: 'فقاعة كلام', image: shapePic('bubble', 2.6) },
+        { value: 'tag', label: 'تاغ', image: shapePic('tag', 2.6) }, { value: 'house', label: 'بيت', image: shapePic('house', 2.6) },
+      ] },
     { key: 'border', label: 'سماكة الإطار', type: 'number', min: 1, max: 8, step: 0.1, unit: 'مم', default: 2.6, group: 'القاعدة' },
     { key: 'thickness', label: 'سماكة القاعدة', type: 'number', min: 1.5, max: 8, step: 0.1, unit: 'مم', default: 3, group: 'القاعدة' },
     { key: 'textHeight', label: 'ارتفاع النص', type: 'number', min: 0.4, max: 4, step: 0.1, unit: 'مم', default: 1.4, group: 'القاعدة' },
