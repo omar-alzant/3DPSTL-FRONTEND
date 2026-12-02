@@ -17,6 +17,7 @@ const DYN = [
   [/^حرف (.+)$/, (m) => `Letter ${m[1]}`],
   [/^زر (.+)$/, (m) => `Key ${m[1]}`],
   [/^اللوحة طلعت (\d+)×(\d+) مم — .*$/, (m) => `The sign came out ${m[1]}×${m[2]} mm — bigger than the print bed; make the content narrower or try another shape`],
+  [/^بلاطات (\d+)$/, (m) => `Tiles ${m[1]}`],
   [/^البطاقة (\d+)$/, (m) => `Card ${m[1]}`],
   [/^رابط البطاقة (\d+)$/, (m) => `Card ${m[1]} link`],
   [/^اسم تحت البطاقة (\d+)$/, (m) => `Name under card ${m[1]}`],
