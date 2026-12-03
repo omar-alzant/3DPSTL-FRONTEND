@@ -216,3 +216,9 @@
   min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px;
   background: #ff3b5c; color: #fff; font-size: 12px; font-weight: 700; line-height: 1;
 }
+
+/* سلة الفيلامنت بالشريط */
+.fcart-badge { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 34px; border-radius: 999px; background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.5); color: var(--brand-strong); font-size: 17px; text-decoration: none; transition: transform .2s, box-shadow .2s; animation: fcart-in .35s ease-out; }
+.fcart-badge:hover { color: var(--brand-strong); transform: translateY(-1px); box-shadow: 0 0 12px rgba(34, 197, 94, 0.45); }
+.fcart-num { position: absolute; top: -7px; inset-inline-end: -6px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: #22c55e; color: #fff; font-size: 11px; font-weight: 700; line-height: 19px; text-align: center; }
+@keyframes fcart-in { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }

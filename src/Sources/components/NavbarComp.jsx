@@ -14,6 +14,7 @@ import GlobalSearch from './GlobalSearch';
 import { useAuth } from '../context/AuthContext';
 import CategoryMenu from './CategoryMenu';
 import CreditBadge from './CreditBadge';
+import FilamentCartBadge from './FilamentCartBadge';
 import { CiShoppingCart } from "react-icons/ci";
 import useAdminSummary from "../hooks/useAdminSummary";
 import '../Style/Navbar.css'
@@ -57,6 +58,7 @@ function NavbarComp() {
             <div className="ms-auto me-2 order-lg-last ms-lg-2 me-lg-0 d-flex align-items-center gap-2">
               <ThemeToggle />
               <LangToggle />
+              <FilamentCartBadge />
               <CreditBadge />
             </div>
             <Navbar.Toggle 
@@ -137,6 +139,18 @@ function NavbarComp() {
                       }}
                     >
                       {tx('Studio', 'الاستوديو')}
+                    </Nav.Link>
+                  <Nav.Link
+                      as={NavLink}
+                      onClick={() => setShowOffcanvas(false)}
+
+                      to="/filament"
+                      className="kids-nav-link m-1 align-items-center justify-content-center text-center"
+                      style={{
+                        textDecoration: "none",
+                      }}
+                    >
+                      {tx('Filament', 'فيلامنت')}
                     </Nav.Link>
                   <Nav.Link
                       as={NavLink}

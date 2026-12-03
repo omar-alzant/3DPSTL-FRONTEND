@@ -8,7 +8,7 @@ import '../Style/Studio.css';
 import { useLang } from '../i18n/LanguageContext';
 
 const fmtDate = (d, lang) => new Date(d).toLocaleString(lang === 'ar' ? 'ar-LB' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund' };
+const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
 const STATUS_EN = { pending: 'Waiting for review', approved: 'Approved', rejected: 'Rejected' };
 const money = (v, c) => `${Number(v).toFixed(2)} ${c || 'USD'}`;
 

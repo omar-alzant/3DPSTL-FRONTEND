@@ -23,6 +23,7 @@ const toForm = (s) => ({
   startupMinutes: s.startupMinutes ?? TIME_DEFAULTS.startupMinutes,
   whatsapp: s.whatsapp || '',
   creditsPerDownload: s.creditsPerDownload ?? 0,
+  welcomeCredits: s.welcomeCredits ?? 1000,
   showPrices: s.showPrices === true,
   payment: s.payment || {}, // edited in Admin → Credits; kept as-is here
   tools: Object.fromEntries(
@@ -136,6 +137,7 @@ export default function AdminStudioPricing() {
             <label>Fee per extra colour ({cur})<Num value={form.colorFee} onChange={set('colorFee')} /></label>
             <label>Price per print hour ({cur})<Num value={form.pricePerHour} onChange={set('pricePerHour')} /></label>
             <label>{tx('Credits per file download (default)', 'كريدت لكل تنزيل ملف (افتراضي)')}<Num value={form.creditsPerDownload} onChange={set('creditsPerDownload')} step="1" /></label>
+            <label>{tx('Welcome credits for every new account', 'كريدت هدية لكل حساب جديد')}<Num value={form.welcomeCredits} onChange={set('welcomeCredits')} step="1" /></label>
             <label className="sd-span-2 sd-check">
               <span className="sd-switch">
                 <input type="checkbox" checked={form.showPrices} onChange={(e) => set('showPrices')(e.target.checked)} />

@@ -17,6 +17,8 @@ import {
   BsActivity,
   BsPostcard,
   BsPrinter,
+  BsBagCheck,
+  BsPeople,
 } from "react-icons/bs";
 
 import "../Style/AdminLayout.css";
@@ -31,6 +33,7 @@ const ADMIN_MENU = [
       { label: "Studio Orders", ar: "طلبات الاستوديو", path: "studio", icon: <BsBadge3D />, count: "studio" },
       { label: "Orders", ar: "الطلبات", path: "orders", icon: <BsCart3 />, count: "orders" },
       { label: "Credits", ar: "الكريدت", path: "credits", icon: <BsCoin />, count: "credits" },
+      { label: "Accounts", ar: "المشتركين", path: "accounts", icon: <BsPeople /> },
     ],
   },
   {
@@ -44,6 +47,10 @@ const ADMIN_MENU = [
       { label: "Carousel", ar: "الصور المتحركة", path: "carousel", icon: <BsImages /> },
       { label: "Work picture", ar: "صورة شغلنا", path: "work-card", icon: <BsPostcard /> },
     ],
+  },
+  {
+    title: ["Filament shop", "بيع الفيلامنت"],
+    items: [{ label: "Filament", ar: "الفيلامنت", path: "filament", icon: <BsBagCheck />, count: "filament" }],
   },
   {
     title: ["Studio", "الاستوديو"],

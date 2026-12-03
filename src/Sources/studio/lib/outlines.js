@@ -1,6 +1,6 @@
 // أشكال خارجية جاهزة (قلب، نجمة، غيمة، بيت، قوس…) تُستعمل للوحات والميداليات.
 // كل شكل يُرسم ممركزاً على (0,0) ويملأ صندوقاً بعرض w وارتفاع h.
-import { union, offset, roundRect, inside, bounds2 } from './geo.js';
+import { union, difference as differenceSafe, offset, roundRect, inside, bounds2 } from './geo.js';
 
 const TAU = Math.PI * 2;
 
@@ -108,6 +108,12 @@ const RAW = {
     const tail = [[[-w * 0.3, yb + 2], [-w * 0.08, yb + 2], [-w * 0.34, -h / 2]]];
     return soften(union(body, tail), Math.min(w, h) * 0.03);
   },
+  /** نجمة ثمانية (مربّعين فوق بعض) — متل الفانوس/الزخرفة الإسلامية */
+  octastar: (w, h) => {
+    const sq = (a) => [0, 1, 2, 3].map((i) => [Math.cos(a + (i * Math.PI) / 2), Math.sin(a + (i * Math.PI) / 2)]);
+    const u = union([sq(Math.PI / 4)], [sq(0)]);
+    return soften([fit(u[0], w, h)], Math.min(w, h) * 0.018);
+  },
   tag: (w, h) => {
     // بطاقة (تاغ): مستطيل بطرف مدبّب من الشمال
     const c = Math.min(h * 0.5, w * 0.3);
@@ -117,7 +123,7 @@ const RAW = {
 };
 
 /** الأشكال ذات النسبة الثابتة (لا تُمطّ مع النص) */
-export const FIXED_ASPECT = { circle: 1, heart: 1.08, star: 1.05, hexagon: 1.15, scallop: 1, shield: 0.85, cloud: 1.6, house: 1 };
+export const FIXED_ASPECT = { octastar: 1, circle: 1, heart: 1.08, star: 1.05, hexagon: 1.15, scallop: 1, shield: 0.85, cloud: 1.6, house: 1 };
 const OFF_CENTER = { heart: 1, star: 1, shield: 1, bubble: 1, house: 1 };
 
 /** الشكل كقائمة كونتورات (مع توحيد الاتجاه) */
@@ -221,4 +227,36 @@ export function fitShapeAround(kind, contours, pad, { freeAspect = false } = {})
     }
   if (!best) return offset(contours, pad);
   return outlineShape(kind, best.s * best.a, best.s).map((c) => c.map(([x, y]) => [x + b.cx, y + best.cy]));
+}
+
+/**
+ * زخرفة النجمة الثمانية لقطر D ممركزة على (cx, cy): خطّين داخل المربّعين، ودائرة بالنص، وهلال اختياري.
+ * ترجع { lines, inner } — inner = الدائرة الداخلية (مكان الكتابة).
+ */
+export function octastarDecor(D, cx = 0, cy = 0, { crescent = false, crescentY = 0, crescentS = 0 } = {}) {
+  const lw = Math.max(1.2, D * 0.026);
+  const gap = D * 0.028;
+  const a = D / Math.SQRT2 / 2; // نص ضلع المربّع
+  const sq = (rot) => [[0, 1, 2, 3].map((i) => {
+    const t = rot + Math.PI / 4 + (i * Math.PI) / 2;
+    return [cx + Math.cos(t) * a * Math.SQRT2, cy + Math.sin(t) * a * Math.SQRT2];
+  })];
+  const R = D * 0.405;
+  const disc = (r) => [Array.from({ length: 96 }, (_, i) => [cx + Math.cos((i / 96) * Math.PI * 2) * r, cy + Math.sin((i / 96) * Math.PI * 2) * r])];
+  const stroke = (cs) => {
+    const o = offset(cs, -gap);
+    return differenceSafe(o, offset(o, -lw));
+  };
+  let lines = union(stroke(sq(0)), stroke(sq(Math.PI / 4)));
+  lines = differenceSafe(lines, disc(R - lw * 0.5));
+  const ring = differenceSafe(disc(R), disc(R - lw));
+  const parts = [lines, ring];
+  if (crescent && crescentS > 0) {
+    const c = crescentS / 2;
+    parts.push(differenceSafe(
+      [Array.from({ length: 48 }, (_, i) => [cx + Math.cos((i / 48) * Math.PI * 2) * c, crescentY + Math.sin((i / 48) * Math.PI * 2) * c])],
+      [Array.from({ length: 48 }, (_, i) => [cx + c * 0.42 + Math.cos((i / 48) * Math.PI * 2) * c * 0.82, crescentY + c * 0.22 + Math.sin((i / 48) * Math.PI * 2) * c * 0.82])],
+    ));
+  }
+  return { lines: union(...parts), inner: disc(R - lw - gap), R };
 }

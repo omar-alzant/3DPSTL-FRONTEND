@@ -994,4 +994,7 @@ export const EN = {
  "ميدالية أو مغناطيس أو دبوس بحرف عربي كبير وكلمة تحته، وعلى ضهرها اسم الطالب. فيك تكتب أسماء كل الصف وبتطلع لكل طالب قطعة بأول حرف من اسمه — هدية حلوة ليوم اللغة العربية.": "A keychain, magnet or pin with a big Arabic letter and a word under it, and the pupil's name on the back. Type the whole class's names and every pupil gets a piece with their first letter — a sweet Arabic Language Day gift.",
  "ميدالية حرف عربي": "Arabic letter charm",
  "وسط الكلمة": "Middle of word",
+ "نجمة ثمانية": "Eight-point star",
+ "هلال فوق الاسم": "Crescent above the name",
+ "لون الزخرفة": "Decoration colour",
 };

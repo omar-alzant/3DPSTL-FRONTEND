@@ -27,12 +27,16 @@ import AuthCallback from './Sources/components/AuthCallback';
 import { GoogleCallback } from './Sources/components/GoogleSignIn';
 import AdminColors from './Sources/pages/AdminColors';
 import FilamentColors from './Sources/pages/FilamentColors';
+import Filaments from './Sources/pages/Filaments';
+import FilamentCheckout from './Sources/pages/FilamentCheckout';
+import AdminFilaments from './Sources/pages/AdminFilaments';
 import AboutUs from './Sources/pages/AboutUs';
 import AdminStudioOrders from './Sources/pages/AdminStudioOrders';
 import AdminStudioPricing from './Sources/pages/AdminStudioPricing';
 import AdminWorkCard from './Sources/pages/AdminWorkCard';
 import AdminPrinters from './Sources/pages/AdminPrinters';
 import AdminCredits from './Sources/pages/AdminCredits';
+import AdminAccounts from './Sources/pages/AdminAccounts';
 import Credits from './Sources/pages/Credits';
 import AdminSystem from './Sources/pages/AdminSystem';
 import AdminGuard from './Sources/components/AdminGuard';
@@ -82,6 +86,8 @@ export default function AppRoutes() {
         <Route path="/privacy" element={<MainLayout><PrivacyPage /></MainLayout>} />
         <Route path="/aboutUs" element={<MainLayout><AboutUs /></MainLayout>} />
         <Route path="/filamentColors" element={<MainLayout><FilamentColors /></MainLayout>} />
+        <Route path="/filament" element={<MainLayout><Filaments /></MainLayout>} />
+        <Route path="/filament/checkout" element={<MainLayout><FilamentCheckout /></MainLayout>} />
         <Route path="/item/:id" element={ <MainLayout> <ItemPage /> </MainLayout>} />
         <Route path="/studio" element={studioPage} />
         <Route path="/studio/:toolId" element={studioPage} />
@@ -100,10 +106,12 @@ export default function AppRoutes() {
            <Route path="work-card" element={<AdminWorkCard />} />
            <Route path="orders" element={<AdminOrders />} />
            <Route path="colors" element={<AdminColors />} />
+           <Route path="filament" element={<AdminFilaments />} />
            <Route path="studio" element={<AdminStudioOrders />} />
            <Route path="pricing" element={<AdminStudioPricing />} />
            <Route path="printers" element={<AdminPrinters />} />
            <Route path="credits" element={<AdminCredits />} />
+           <Route path="accounts" element={<AdminAccounts />} />
            <Route path="system" element={<AdminSystem />} />
           {/*<Route path="benefits" element={<AdminBenefits />} />
           <Route path="home" element={<AdminHome />} />

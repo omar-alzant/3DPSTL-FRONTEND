@@ -1,0 +1,43 @@
+/* Admin → Accounts */
+.acc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.acc-stat { background: var(--brand-card, #fff); border: 1px solid var(--brand-border, #e4e4ef); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.acc-stat b { font-size: 1.45rem; line-height: 1.1; color: var(--brand-primary, #6a4dff); }
+.acc-stat small { color: var(--brand-muted, #777); }
+.acc-search { min-width: 230px; padding: 6px 12px; border-radius: 10px; border: 1px solid var(--brand-border, #ddd); background: var(--brand-bg, #fff); color: inherit; }
+.acc-select { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--brand-border, #ddd); background: var(--brand-bg, #fff); color: inherit; }
+.acc-row { cursor: pointer; }
+.acc-row:hover td { background: rgba(106, 77, 255, 0.06); }
+.acc-who { display: flex; align-items: center; gap: 10px; min-width: 240px; }
+.acc-who .min-w-0, .acc-head .min-w-0 { min-width: 0; }
+.acc-name { font-weight: 600; }
+.acc-avatar { border-radius: 50%; object-fit: cover; flex: none; }
+.acc-initial { display: inline-flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #6a4dff, #b3a8ff); color: #fff; font-weight: 700; }
+.acc-prov { margin-inline-start: auto; font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); white-space: nowrap; }
+.acc-prov-google { background: rgba(66, 133, 244, 0.14); color: #2b6ad8; }
+.acc-flag { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; margin-inline-start: 6px; border-radius: 50%; background: #f0a33a; color: #fff; font-size: 0.7rem; font-weight: 700; }
+.acc-modal { position: fixed; inset: 0; z-index: 1060; background: rgba(10, 10, 30, 0.55); display: flex; align-items: flex-start; justify-content: center; padding: 4vh 12px; overflow-y: auto; }
+.acc-sheet { position: relative; width: min(860px, 100%); background: var(--brand-card, #fff); color: var(--brand-text, inherit); border-radius: 18px; padding: 20px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+.acc-x { position: absolute; inset-inline-end: 12px; top: 8px; border: 0; background: none; font-size: 1.8rem; line-height: 1; color: inherit; opacity: 0.6; }
+.acc-head { display: flex; align-items: center; gap: 14px; padding-inline-end: 30px; }
+.acc-links { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 4px; font-size: 0.9rem; }
+.acc-balance { text-align: center; padding: 8px 14px; border-radius: 14px; background: rgba(106, 77, 255, 0.1); }
+.acc-balance b { display: block; font-size: 1.5rem; color: var(--brand-primary, #6a4dff); }
+.acc-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 16px 0; }
+.acc-facts div { padding: 8px 12px; border-radius: 12px; border: 1px solid var(--brand-border, #e4e4ef); }
+.acc-facts small { display: block; color: var(--brand-muted, #777); }
+.acc-tabs { flex-wrap: wrap; margin-bottom: 10px; }
+.acc-adjust { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.acc-adjust input { padding: 6px 10px; border-radius: 10px; border: 1px solid var(--brand-border, #ddd); background: var(--brand-bg, #fff); color: inherit; }
+.acc-adjust input[type='number'] { width: 130px; }
+.acc-adjust input[type='text'] { flex: 1; min-width: 160px; }
+.acc-plus { color: #1f9d55; }
+.acc-minus { color: #d64545; }
+.acc-st { font-size: 0.8rem; padding: 2px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.06); }
+.acc-st-ready, .acc-st-delivered, .acc-st-confirmed { background: rgba(31, 157, 85, 0.14); color: #1f9d55; }
+.acc-st-cancelled { background: rgba(214, 69, 69, 0.12); color: #d64545; }
+.acc-st-printing { background: rgba(106, 77, 255, 0.12); color: #6a4dff; }
+.acc-tools { margin-bottom: 10px; }
+.acc-tools-in { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.acc-tools-in .acc-search { flex: 1 1 260px; width: auto; min-width: 0; }
+.acc-tools-in .acc-select { flex: 0 0 auto; width: auto; }
+.acc-tools-in .sd-btn { flex: 0 0 auto; }

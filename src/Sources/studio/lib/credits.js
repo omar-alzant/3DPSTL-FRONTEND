@@ -63,6 +63,6 @@ export async function designHash(toolId, params) {
   }
 }
 
-export const KIND_LABEL = { topup: 'شحن', download: 'تنزيل ملف', admin: 'تعديل من الإدارة', refund: 'استرجاع' };
+export const KIND_LABEL = { topup: 'شحن', download: 'تنزيل ملف', admin: 'تعديل من الإدارة', refund: 'استرجاع', welcome: 'هدية التسجيل' };
 export const STATUS_LABEL = { pending: 'بانتظار المراجعة', approved: 'تمت الموافقة', rejected: 'مرفوض' };
 export const METHOD_LABEL = { whish: 'Whish Money', neo: 'Neo' };

@@ -11,7 +11,7 @@ import { useLang } from '../i18n/LanguageContext';
 // Admin → Credits: top-up requests (Whish / Neo), packages, user balances, payment details
 
 const fmt = (d) => (d ? new Date(d).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-LB' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '');
-const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund' };
+const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
 const STATUS_EN = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
 
 function Requests() {
