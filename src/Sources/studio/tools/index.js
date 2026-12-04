@@ -30,9 +30,10 @@ import bizSign from './bizSign.js';
 import letterCharm from './letterCharm.js';
 import letterTiles from './letterTiles.js';
 import bookmark from './bookmark.js';
+import bilingualName from './bilingualName.js';
 
 export const TOOLS = [
-  bizSign, letterCharm, letterTiles, bookmark, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
+  bilingualName, bizSign, letterCharm, letterTiles, bookmark, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
   lithophane, photoLampshade, vase, puzzle, clicker, initialSign, birthSign,
   dualName, lbPlate, plate, keycaps, pencilTopper, toteBag, flexiToy,
 ];

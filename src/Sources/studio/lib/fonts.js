@@ -46,6 +46,7 @@ export const FONTS = [
   { id: 'jomhuria', name: 'جمهورية (طويل)', file: 'Jomhuria-Regular.ttf', script: 'ar' },
   { id: 'katibeh', name: 'كاتبة (يدوي)', file: 'Katibeh-Regular.ttf', script: 'ar' },
   { id: 'ruqaa', name: 'رقعة', file: 'ArefRuqaa-Bold.ttf', script: 'ar' },
+  { id: 'nastaliq', name: 'نستعليق (خط فني)', file: 'NotoNastaliqUrdu-VF.ttf', vars: { wght: 700 }, script: 'ar' },
   { id: 'amiri', name: 'أميري (نسخ)', file: 'Amiri-Bold.ttf', script: 'ar' },
   { id: 'mirza', name: 'ميرزا (نسخ)', file: 'Mirza-Bold.ttf', script: 'ar' },
   { id: 'blaka', name: 'بلاكا (قوطي)', file: 'Blaka-Regular.ttf', script: 'ar' },

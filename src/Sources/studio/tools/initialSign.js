@@ -225,3 +225,4 @@ export default {
   },
 };
 
+export { place, bridges, slab };
