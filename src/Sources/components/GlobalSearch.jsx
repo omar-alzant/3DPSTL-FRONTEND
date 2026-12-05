@@ -50,7 +50,7 @@ export default function GlobalSearch({ onClose }) {
   const searchFile = async (file) => {
     if (!file || photoBusy) return;
     if (!/^image\//.test(file.type)) {
-      setPhotoError(tx("That isn't a photo. Use a JPG, PNG or WebP picture.", "هيدا مش صورة. استعمل صورة JPG أو PNG أو WebP."));
+      setPhotoError(tx("That isn't a photo. Use a JPG, PNG or WebP picture.", "هذا ليس صورة. استعمل صورة JPG أو PNG أو WebP."));
       return;
     }
     setPhotoError("");
@@ -72,8 +72,8 @@ export default function GlobalSearch({ onClose }) {
       onClose?.();
     } catch (err) {
       setPhotoError(err.message === "busy"
-        ? tx("Too many photo searches — try again in a few minutes.", "عملت بحث بالصور كتير — جرّب بعد كم دقيقة.")
-        : tx("Couldn't search with this photo. Try another one.", "ما قدرنا ندوّر بهالصورة. جرّب صورة تانية."));
+        ? tx("Too many photo searches — try again in a few minutes.", "أجريت عمليات بحث كثيرة بالصور — حاول بعد بضع دقائق.")
+        : tx("Couldn't search with this photo. Try another one.", "لم نتمكن من البحث بهذه الصورة. جرّب صورة أخرى."));
     } finally {
       setPhotoBusy(false);
     }
@@ -135,7 +135,7 @@ export default function GlobalSearch({ onClose }) {
           }}
         >
           <Form.Control
-            placeholder={tx('Search our works…', 'دوّر بشغلنا…')}
+            placeholder={tx('Search our works…', 'ابحث في أعمالنا…')}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             style={{
@@ -162,8 +162,8 @@ export default function GlobalSearch({ onClose }) {
             type="button"
             onClick={openPhoto}
             disabled={photoBusy}
-            aria-label={tx('Search with a photo', 'دوّر بصورة')}
-            title={tx('Search with a photo', 'دوّر بصورة')}
+            aria-label={tx('Search with a photo', 'ابحث بصورة')}
+            title={tx('Search with a photo', 'ابحث بصورة')}
             style={{
               background: "transparent",
               border: "none",
@@ -192,7 +192,7 @@ export default function GlobalSearch({ onClose }) {
 
       <Modal show={photoOpen} onHide={closePhoto} centered size="lg" contentClassName="photo-search-modal">
         <Modal.Header closeButton={!photoBusy}>
-          <Modal.Title as="h5">{tx('Search with a photo', 'دوّر بصورة')}</Modal.Title>
+          <Modal.Title as="h5">{tx('Search with a photo', 'ابحث بصورة')}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           <div
@@ -213,23 +213,23 @@ export default function GlobalSearch({ onClose }) {
             {photoBusy ? (
               <div className="photo-drop-text">
                 <Spinner size="sm" className="me-2" />
-                {tx('Looking for works like your photo… the first search can take up to half a minute.', 'عم ندوّر على شغل متل صورتك… أول بحث ممكن ياخد لنص دقيقة.')}
+                {tx('Looking for works like your photo… the first search can take up to half a minute.', 'نبحث عن أعمال تشبه صورتك… قد يستغرق البحث الأول نصف دقيقة.')}
               </div>
             ) : (
               <div className="photo-drop-text">
-                {tx('Drag a photo here, paste it with Ctrl+V, or', 'اسحب صورة لهون، الصقها بـ Ctrl+V، أو')}{' '}
+                {tx('Drag a photo here, paste it with Ctrl+V, or', 'اسحب صورة إلى هنا، أو الصقها بـ Ctrl+V، أو')}{' '}
                 <span className="photo-drop-link">{tx('upload a photo', 'ارفع صورة')}</span>
               </div>
             )}
           </div>
           <div className="d-flex d-md-none justify-content-center mt-3">
             <Button variant="outline-primary" disabled={photoBusy} onClick={() => cameraRef.current?.click()}>
-              <IoCameraOutline className="me-2" />{tx('Take a photo', 'صوّر هلق')}
+              <IoCameraOutline className="me-2" />{tx('Take a photo', 'التقط صورة الآن')}
             </Button>
           </div>
           {photoError && <p className="text-danger small mt-3 mb-0">{photoError}</p>}
           <p className="small text-muted mt-3 mb-0">
-            {tx('Tip: a clear photo of one piece on a plain background gives the best matches.', 'نصيحة: صورة واضحة لقطعة وحدة على خلفية سادة بتعطي أحسن نتايج.')}
+            {tx('Tip: a clear photo of one piece on a plain background gives the best matches.', 'نصيحة: صورة واضحة لقطعة واحدة على خلفية سادة تعطي أفضل النتائج.')}
           </p>
           <input ref={fileRef} type="file" accept="image/*" hidden onChange={onPick} />
           <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={onPick} />

@@ -11,7 +11,7 @@ export default function FilamentCartBadge({ onClick }) {
   const { pathname } = useLocation();
   if (!n || pathname.startsWith('/filament/checkout')) return null;
   return (
-    <Link to="/filament/checkout" onClick={onClick} className="fcart-badge" title={tx('Filament cart — tap to check out', 'سلة الفيلامنت — اضغط لتكمّل الطلب')}>
+    <Link to="/filament/checkout" onClick={onClick} className="fcart-badge" title={tx('Filament cart — tap to check out', 'سلة الفيلامنت — اضغط لإكمال الطلب')}>
       <BsCart3 />
       <span className="fcart-num">{n > 99 ? '99+' : n}</span>
     </Link>

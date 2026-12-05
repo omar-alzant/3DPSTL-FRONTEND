@@ -20,7 +20,7 @@ function ellipse(w, h, seg = 128) {
 export default {
   id: 'stamp',
   name: 'ختم بالاسم',
-  description: 'ختم بالعربي أو الإنكليزي لحد 3 أسطر مع شعار اختياري وإطار، مطبوع معكوس فيطلع الختم مقروء، مع مسكة تتركّب على ظهره. للمحلات والمدارس والشركات.',
+  description: 'ختم بالعربية أو الإنكليزية حتى 3 أسطر مع شعار اختياري وإطار، مطبوع معكوساً فيظهر الختم مقروءاً، مع مقبض يُركّب على ظهره. للمحلات والمدارس والشركات.',
   category: 'أعمال',
   params: [
     { key: 'line1', label: 'السطر الأول', type: 'text', default: '3DSTL', maxLength: 30, group: 'النص' },
@@ -41,11 +41,11 @@ export default {
 
     { key: 'relief', label: 'بروز الكتابة', type: 'number', min: 1, max: 4, step: 0.1, unit: 'مم', default: 2, group: 'الطباعة' },
     { key: 'plateT', label: 'سماكة القاعدة', type: 'number', min: 3, max: 8, step: 0.1, unit: 'مم', default: 4, group: 'الطباعة' },
-    { key: 'handle', label: 'مسكة تتركّب على الظهر', type: 'checkbox', default: true, group: 'الطباعة' },
+    { key: 'handle', label: 'مقبض يُركّب على الظهر', type: 'checkbox', default: true, group: 'الطباعة' },
 
     { key: 'plateColor', label: 'لون القاعدة', type: 'color', default: '#1e5bd8', group: 'الألوان' },
     { key: 'textColor', label: 'لون الكتابة', type: 'color', default: '#f5f5f5', group: 'الألوان' },
-    { key: 'handleColor', label: 'لون المسكة', type: 'color', default: '#111111', group: 'الألوان', show: (p) => p.handle },
+    { key: 'handleColor', label: 'لون المقبض', type: 'color', default: '#111111', group: 'الألوان', show: (p) => p.handle },
   ],
   fonts: (p) => ([p.line1, p.line2, p.line3].some((t) => t?.trim()) && !(p.logo && p.logoPos === 'only') ? [p.font] : []),
   async build(p, fonts) {
@@ -69,7 +69,7 @@ export default {
     let textArea = { cx: 0, cy: 0, w: box.w, h: box.h };
     if (useLogo) {
       const t = await traceImage(p.logo, { threshold: p.logoDark });
-      if (!t.contours.length) throw new Error('ما لقينا شي بالشعار — جرّب تغيّر «قتامة الشعار»');
+      if (!t.contours.length) throw new Error('لم نجد شيئاً في الشعار — جرّب تغيير «قتامة الشعار»');
       const lb = bounds2(t.contours);
       let area;
       if (logoOnly || !lines.length) area = { cx: 0, cy: 0, w: box.w, h: box.h };
@@ -102,7 +102,7 @@ export default {
 
     let relief = intersection(union(text, logo), inner);
     if (p.border) relief = union(relief, difference(offset(outline, -0.3), offset(outline, -0.3 - bw)));
-    if (!relief.length) throw new Error('الكتابة صغيرة كتير على هالحجم — كبّر الختم');
+    if (!relief.length) throw new Error('الكتابة صغيرة جداً على هذا الحجم — كبّر الختم');
 
     const T = p.plateT;
     const parts = [];
@@ -120,10 +120,10 @@ export default {
       const ob = bounds2(outline);
       const hx = ob.maxX + 18;
       const knob = circle(hx, 0, 13, 64);
-      parts.push({ name: 'المسكة', color: p.handleColor, geometry: extrude(knob, 4, 0) });
-      parts.push({ name: 'المسكة', color: p.handleColor, geometry: extrude(circle(hx, 0, 8, 48), 18, 4) });
-      parts.push({ name: 'المسكة', color: p.handleColor, geometry: extrude(circle(hx, 0, 11, 64), 6, 22) });
-      parts.push({ name: 'المسكة (الوتد)', color: p.handleColor, geometry: extrude(move(roundRect(0, 0, 8, 8, 0.5), hx, 0), 2.4, 28) });
+      parts.push({ name: 'المقبض', color: p.handleColor, geometry: extrude(knob, 4, 0) });
+      parts.push({ name: 'المقبض', color: p.handleColor, geometry: extrude(circle(hx, 0, 8, 48), 18, 4) });
+      parts.push({ name: 'المقبض', color: p.handleColor, geometry: extrude(circle(hx, 0, 11, 64), 6, 22) });
+      parts.push({ name: 'المقبض (الوتد)', color: p.handleColor, geometry: extrude(move(roundRect(0, 0, 8, 8, 0.5), hx, 0), 2.4, 28) });
     }
     return parts.filter((x) => x.geometry);
   },

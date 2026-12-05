@@ -52,7 +52,7 @@ export default function MyStudioOrders() {
   if (!orders.length)
     return (
       <p className="small text-muted">
-        {tx('No custom design orders yet.', 'ما في طلبات تصاميم خاصة بعد.')} <Link to="/studio">{tx('Design one in the Studio', 'صمّم واحداً في الاستوديو')}</Link>.
+        {tx('No custom design orders yet.', 'لا توجد طلبات تصاميم خاصة بعد.')} <Link to="/studio">{tx('Design one in the Studio', 'صمّم واحداً في الاستوديو')}</Link>.
       </p>
     );
 

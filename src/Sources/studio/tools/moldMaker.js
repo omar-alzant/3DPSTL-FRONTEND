@@ -120,7 +120,7 @@ function layout(parts, gap = 10, rowMax = 250) {
 export default {
   id: 'mold-maker',
   name: 'صانع القوالب',
-  description: 'ارفع ملف ثلاثي الأبعاد (STL أو OBJ أو 3MF) وبيطلعلك قالب جاهز للطباعة من 2 أو 4 أو 8 قطع، مع فتحة صب ومسامير تثبيت. للجبس والشمع والصابون والإسمنت والريزن، أو قالب كبس للطين والعجين.',
+  description: 'ارفع ملفاً ثلاثي الأبعاد (STL أو OBJ أو 3MF) ليظهر لك قالب جاهز للطباعة من 2 أو 4 أو 8 قطع، مع فتحة صبّ ومسامير تثبيت. للجبس والشمع والصابون والإسمنت والريزن، أو قالب كبس للطين والعجين.',
   category: 'أعمال',
   attachFile: true, // orders carry the finished mold file (the customer's model isn't in the design link)
   params: [
@@ -128,12 +128,12 @@ export default {
     { key: 'size', label: 'طول المجسّم (أطول بُعد)', type: 'number', min: 20, max: 200, step: 1, unit: 'مم', default: 80, group: 'المجسّم' },
     { key: 'orient', label: 'وقفة المجسّم', type: 'select', default: 'up', group: 'المجسّم',
       options: [
-        { value: 'up', label: 'متل ما هو' },
+        { value: 'up', label: 'كما هو' },
         { value: 'flip', label: 'مقلوب' },
-        { value: 'front', label: 'مسطوح لقدّام' },
-        { value: 'side', label: 'مسطوح عالجنب' },
+        { value: 'front', label: 'مسطّح إلى الأمام' },
+        { value: 'side', label: 'مسطّح على الجانب' },
       ] },
-    { key: 'spin', label: 'لفّة المجسّم (مكان خط القسمة)', type: 'number', min: 0, max: 180, step: 15, unit: '°', default: 0, group: 'المجسّم' },
+    { key: 'spin', label: 'التفاف المجسّم (مكان خط القسمة)', type: 'number', min: 0, max: 180, step: 15, unit: '°', default: 0, group: 'المجسّم' },
 
     { key: 'mode', label: 'نوع القالب', type: 'select', default: 'cast', group: 'إعدادات القالب',
       options: [
@@ -142,15 +142,15 @@ export default {
       ] },
     { key: 'parts', label: 'عدد القطع', type: 'select', default: '2', group: 'إعدادات القالب',
       options: [
-        { value: '2', label: '2 قطع (نصّين)' },
-        { value: '4', label: '4 قطع (نصّين + غطا + قاعدة)' },
-        { value: '8', label: '8 قطع (دائري: 6 جوانب + غطا + قاعدة)' },
+        { value: '2', label: '2 قطع (نصفان)' },
+        { value: '4', label: '4 قطع (نصفان + غطاء + قاعدة)' },
+        { value: '8', label: '8 قطع (دائري: 6 جوانب + غطاء + قاعدة)' },
       ] },
     { key: 'shape', label: 'شكل قالب الصب', type: 'select', default: 'box', group: 'إعدادات القالب', show: (p) => p.parts !== '8',
       options: [{ value: 'box', label: 'مربّع' }, { value: 'round', label: 'دائري' }] },
-    { key: 'wall', label: 'سماكة حيط القالب', type: 'number', min: 8, max: 25, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب' },
+    { key: 'wall', label: 'سماكة جدار القالب', type: 'number', min: 8, max: 25, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب' },
     { key: 'pourD', label: 'قطر فتحة الصب', type: 'number', min: 6, max: 20, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب', show: (p) => p.mode === 'cast' },
-    { key: 'vent', label: 'فتحة هوا صغيرة', type: 'checkbox', default: true, group: 'إعدادات القالب', show: (p) => p.mode === 'cast' },
+    { key: 'vent', label: 'فتحة هواء صغيرة', type: 'checkbox', default: true, group: 'إعدادات القالب', show: (p) => p.mode === 'cast' },
     { key: 'pins', label: 'مسامير تثبيت', type: 'checkbox', default: true, group: 'إعدادات القالب' },
 
     { key: 'moldColor', label: 'لون قطع القالب', type: 'color', default: '#7fd88f', group: 'الألوان' },
@@ -162,9 +162,9 @@ export default {
     try {
       g = (await modelGeometry(p.model)).clone();
     } catch (e) {
-      if (e.message === 'missingModel') throw new Error('ارفع ملفك من جديد (الملف ما بينحفظ بالرابط)');
-      if (e.message === 'badType') throw new Error('هالنوع من الملفات ما منقراه، ارفع STL أو OBJ أو 3MF');
-      throw new Error('ما قدرنا نقرا الملف، جرّب تصدّره STL من جديد');
+      if (e.message === 'missingModel') throw new Error('ارفع ملفك من جديد (لا يُحفظ الملف في الرابط)');
+      if (e.message === 'badType') throw new Error('لا نقرأ هذا النوع من الملفات، ارفع STL أو OBJ أو 3MF');
+      throw new Error('لم نتمكن من قراءة الملف، جرّب تصديره STL من جديد');
     }
 
     // stand the model the way the customer chose, then size and centre it
@@ -197,7 +197,7 @@ export default {
     const R = rMax + w;
     const ex = round ? R : hx + w; // outer half sizes
     const ey = round ? R : hy + w;
-    if (Math.max(2 * ex, 2 * ey, zHi - zLo) > 300) throw new Error('القالب أكبر من 30 سم، صغّر المجسّم أو خفّف سماكة الحيط');
+    if (Math.max(2 * ex, 2 * ey, zHi - zLo) > 300) throw new Error('القالب أكبر من 30 سم، صغّر المجسّم أو خفّف سماكة الجدار');
 
     const block = round ? cylZ(R, zLo, zHi, 0, 0, 96) : box(-ex, ex, -ey, ey, zLo, zHi);
 
@@ -274,19 +274,19 @@ export default {
       carved = subtract(block, g, ...cutters, ...holes);
     } catch (e) {
       console.error(e);
-      throw new Error('ما زبط القصّ، جرّب ملف مسكّر (بلا فتحات) أو غيّر الحجم شوي');
+      throw new Error('لم ينجح القصّ، جرّب ملفاً مغلقاً (دون فتحات) أو غيّر الحجم قليلاً');
     }
 
     // the pieces: each one is the carved block inside a region
     const B = Math.max(ex, ey, zHi) * 4;
     const regions = [];
     if (n === 2) {
-      regions.push({ name: 'نص القالب ١', side: -1, g: box(-B, 0, -B, B, -B, B) });
-      regions.push({ name: 'نص القالب ٢', side: 1, g: box(0, B, -B, B, -B, B) });
+      regions.push({ name: 'نصف القالب ١', side: -1, g: box(-B, 0, -B, B, -B, B) });
+      regions.push({ name: 'نصف القالب ٢', side: 1, g: box(0, B, -B, B, -B, B) });
     } else if (n === 4) {
-      regions.push({ name: 'نص القالب ١', side: -1, g: box(-B, 0, -B, B, zb, zt) });
-      regions.push({ name: 'نص القالب ٢', side: 1, g: box(0, B, -B, B, zb, zt) });
-      regions.push({ name: 'غطا القالب', g: box(-B, B, -B, B, zt, B) });
+      regions.push({ name: 'نصف القالب ١', side: -1, g: box(-B, 0, -B, B, zb, zt) });
+      regions.push({ name: 'نصف القالب ٢', side: 1, g: box(0, B, -B, B, zb, zt) });
+      regions.push({ name: 'غطاء القالب', g: box(-B, B, -B, B, zt, B) });
       regions.push({ name: 'قاعدة القالب', g: box(-B, B, -B, B, -B, zb) });
     } else {
       for (let k = 0; k < 6; k++) {
@@ -296,7 +296,7 @@ export default {
         for (let j = 0; j <= 6; j++) { const a = a0 + ((a1 - a0) * j) / 6; pts.push([B * Math.cos(a), B * Math.sin(a)]); }
         regions.push({ name: `جنب القالب ${k + 1}`, wedge: (a0 + a1) / 2, g: extrude(union([pts]), zt - zb, zb) });
       }
-      regions.push({ name: 'غطا القالب', g: box(-B, B, -B, B, zt, B) });
+      regions.push({ name: 'غطاء القالب', g: box(-B, B, -B, B, zt, B) });
       regions.push({ name: 'قاعدة القالب', g: box(-B, B, -B, B, -B, zb) });
     }
 
@@ -312,7 +312,7 @@ export default {
       else if (r.wedge != null) piece.rotateZ(-r.wedge);
       pieces.push({ name: r.name, color: p.moldColor, geometry: piece });
     }
-    if (pieces.length < 2) throw new Error('ما زبط القصّ، جرّب ملف مسكّر (بلا فتحات) أو غيّر الحجم شوي');
+    if (pieces.length < 2) throw new Error('لم ينجح القصّ، جرّب ملفاً مغلقاً (دون فتحات) أو غيّر الحجم قليلاً');
 
     for (let i = 0; i < pinCount; i++) {
       pieces.push({ name: 'مسمار تثبيت', color: p.pinColor, geometry: cylZ(PIN_D / 2 - 0.1, 0, PIN_IN * 2 - 0.6, 0, 0, 24) });

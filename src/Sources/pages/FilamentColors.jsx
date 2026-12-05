@@ -59,7 +59,7 @@ export default function FilamentColors() {
         Total: {colors.length}
     </div>
       <p className="filament-note">
-  {tx('Colors are for reference only and may slightly vary from the actual filament due to lighting and display differences.', 'الألوان للتوضيح بس، وممكن تختلف شوي عن لون الخيط الحقيقي حسب الإضاءة والشاشة.')}
+  {tx('Colors are for reference only and may slightly vary from the actual filament due to lighting and display differences.', 'الألوان للتوضيح فقط، وقد تختلف قليلاً عن لون الخيط الحقيقي حسب الإضاءة والشاشة.')}
 </p>
 
 

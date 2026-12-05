@@ -37,11 +37,11 @@ export default function WorksWall() {
     <section className="hm-wall-section" aria-labelledby="hm-works-title">
       <div className="hm-section-head">
         <div>
-          <h2 className="hm-h2" id="hm-works-title">{tx('Our works', 'شغلنا')}</h2>
-          <p className="hm-sub">{tx("Pieces we've printed. Open one to order something like it.", 'قطع طبعناها. افتح وحدة لتطلب متلها.')}</p>
+          <h2 className="hm-h2" id="hm-works-title">{tx('Our works', 'أعمالنا')}</h2>
+          <p className="hm-sub">{tx("Pieces we've printed. Open one to order something like it.", 'قطع طبعناها. افتح إحداها لتطلب مثلها.')}</p>
         </div>
         <Link to={WORKS_PATH} className="hm-btn hm-btn-ghost hm-btn-sm">
-          {total ? tx(`See all ${total}`, `شوف الـ${total} كلها`) : tx('See all', 'شوف الكل')}
+          {total ? tx(`See all ${total}`, `شاهد الـ${total} كلها`) : tx('See all', 'عرض الكل')}
         </Link>
       </div>
       <div className="hm-wall">

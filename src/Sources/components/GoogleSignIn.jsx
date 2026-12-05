@@ -21,7 +21,7 @@ const GoogleIcon = () => (
 
 export function GoogleButton({ label }) {
   const { tx } = useLang();
-  const text = label || tx('Continue with Google', 'كمّل بحساب Google');
+  const text = label || tx('Continue with Google', 'تابع بحساب Google');
   const [busy, setBusy] = useState(false);
   const { showToast } = useToast();
   const go = async () => {
@@ -96,7 +96,7 @@ export function GoogleCallback() {
   return (
     <Container className="d-flex flex-column align-items-center justify-content-center" style={{ minHeight: '60vh' }}>
       <Spinner animation="border" />
-      <p className="mt-3">{tx('Signing you in with Google…', 'عم نسجّل دخولك بحساب Google…')}</p>
+      <p className="mt-3">{tx('Signing you in with Google…', 'جارٍ تسجيل دخولك بحساب Google…')}</p>
     </Container>
   );
 }

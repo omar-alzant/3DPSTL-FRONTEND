@@ -37,16 +37,16 @@ const LINKS = {
   google: { label: 'Google', icon: 'star', ph: 'رابط التقييم' },
   website: { label: 'Website', icon: 'globe', ph: 'رابط الموقع' },
   location: { label: 'Location', icon: 'pin', ph: 'رابط الخريطة أو العنوان' },
-  phone: { label: 'Call us', icon: 'phone', ph: 'رقم التلفون' },
-  email: { label: 'Email', icon: 'mail', ph: 'الإيميل' },
+  phone: { label: 'Call us', icon: 'phone', ph: 'رقم الهاتف' },
+  email: { label: 'Email', icon: 'mail', ph: 'البريد الإلكتروني' },
   menu: { label: 'Menu', icon: 'menu', ph: 'رابط المنيو' },
   custom: { label: '', icon: 'link', ph: 'أي رابط أو نص' },
 };
 const LINK_OPTIONS = [
   { value: 'instagram', label: 'Instagram' }, { value: 'facebook', label: 'Facebook' }, { value: 'whatsapp', label: 'WhatsApp' },
   { value: 'tiktok', label: 'TikTok' }, { value: 'google', label: 'تقييم Google' }, { value: 'website', label: 'موقع إلكتروني' },
-  { value: 'location', label: 'الموقع على الخريطة' }, { value: 'phone', label: 'اتصال' }, { value: 'email', label: 'إيميل' },
-  { value: 'menu', label: 'منيو' }, { value: 'custom', label: 'رابط آخر' },
+  { value: 'location', label: 'الموقع على الخريطة' }, { value: 'phone', label: 'اتصال' }, { value: 'email', label: 'بريد إلكتروني' },
+  { value: 'menu', label: 'قائمة الطعام' }, { value: 'custom', label: 'رابط آخر' },
 ];
 
 const url = (v) => (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
@@ -61,7 +61,7 @@ export function linkPayload(type, value) {
     case 'whatsapp': {
       if (/^https?:/i.test(v)) return v;
       const d = v.replace(/\D/g, '');
-      if (d.length < 7) throw new Error('رقم الواتساب لازم يكون مع رمز البلد (مثل 96170123456)');
+      if (d.length < 7) throw new Error('يجب أن يكون رقم واتساب مع رمز البلد (مثل 96170123456)');
       return `https://wa.me/${d}`;
     }
     case 'phone': return `tel:+${v.replace(/\D/g, '')}`;
@@ -80,7 +80,7 @@ function qrShape(payload, size, cx, cy, soft) {
     if (size / qr.modules.size >= MIN_MODULE) break;
   }
   const n = qr.modules.size, m = size / n;
-  if (m < MIN_MODULE) throw new Error(`الكود كثيف على هالحجم — كبّر عرض اللوحة أو قلّل عدد البطاقات أو قصّر الرابط (${payload.slice(0, 40)})`);
+  if (m < MIN_MODULE) throw new Error(`الرمز كثيف على هذا الحجم — كبّر عرض اللوحة أو قلّل عدد البطاقات أو قصّر الرابط (${payload.slice(0, 40)})`);
   const rects = [];
   for (let r = 0; r < n; r++) {
     let c = 0;
@@ -127,7 +127,7 @@ for (let i = 1; i <= MAX_CARDS; i++) {
   cardParams.push(
     { key: `type${i}`, label: `البطاقة ${i}`, type: 'select', dropdown: true, default: DEF[0], group: 'الروابط', options: LINK_OPTIONS, show: on },
     { key: `value${i}`, label: `رابط البطاقة ${i}`, type: 'text', default: DEF[1], group: 'الروابط', dir: 'ltr', maxLength: 200, show: on,
-      help: 'اسم الحساب أو الرقم أو الرابط — منحوّله لـ QR' },
+      help: 'اسم الحساب أو الرقم أو الرابط — نحوّله إلى QR' },
     { key: `label${i}`, label: `اسم تحت البطاقة ${i}`, type: 'text', default: '', group: 'الروابط', maxLength: 20, show: (p) => on(p) && p.labels,
       help: 'فارغ = اسم المنصة' },
     { key: `icon${i}`, label: `أيقونة خاصة للبطاقة ${i} (اختياري)`, type: 'image', default: '', samplePic: false, maxSize: 300, group: 'الروابط', show: on },
@@ -140,31 +140,31 @@ const SHAPE_LABELS = { arch: 'قوس', rect: 'مستطيل', cloud: 'غيمة', 
 export default {
   id: 'biz-sign',
   name: 'لوحة سوشال للمحل',
-  description: 'لوحة لمحلك أو عيادتك: اللوغو والاسم، وبطاقات QR لإنستغرام وواتساب وتقييم Google وغيرها، وزخارف حسب الصنعة، ومكان لستيكر NFC: الزبون بيقرّب تلفونه وبيفتح الرابط.',
+  description: 'لوحة لمحلك أو عيادتك: الشعار والاسم، وبطاقات QR لإنستغرام وواتساب وتقييم Google وغيرها، وزخارف حسب المهنة، ومكان لملصق NFC: يقرّب الزبون هاتفه فيفتح الرابط.',
   category: 'أعمال',
   params: [
-    { key: 'logo', label: 'اللوغو (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 600, group: 'المحل' },
-    { key: 'logoColors', label: 'ألوان اللوغو', type: 'number', min: 1, max: 4, step: 1, default: 1, group: 'المحل', show: (p) => !!p.logo,
+    { key: 'logo', label: 'الشعار (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 600, group: 'المحل' },
+    { key: 'logoColors', label: 'ألوان الشعار', type: 'number', min: 1, max: 4, step: 1, default: 1, group: 'المحل', show: (p) => !!p.logo,
       help: '1 = لون واحد من اختيارك، أو حتى 4 ألوان مأخوذة من الصورة' },
     { key: 'bgTol', label: 'حساسية إزالة خلفية الصور', type: 'number', min: 5, max: 120, step: 1, default: 40, group: 'المحل', show: (p) => !!p.logo || !!p.art },
-    { key: 'logoSize', label: 'حجم اللوغو', type: 'number', min: 10, max: 45, step: 1, unit: '%', default: 22, group: 'المحل', show: (p) => !!p.logo },
+    { key: 'logoSize', label: 'حجم الشعار', type: 'number', min: 10, max: 45, step: 1, unit: '%', default: 22, group: 'المحل', show: (p) => !!p.logo },
     { key: 'name', label: 'اسم المحل', type: 'text', default: '3DSTL', group: 'المحل', maxLength: 30 },
     { key: 'nameFont', label: 'خط الاسم', type: 'font', sample: ['name'], default: 'cairo-black', group: 'المحل' },
     { key: 'nameSize', label: 'حجم الاسم', type: 'number', min: 5, max: 20, step: 0.5, unit: '%', default: 11, group: 'المحل' },
     { key: 'tagline', label: 'سطر تعريف', type: 'text', default: 'طباعة ثلاثية الأبعاد', group: 'المحل', maxLength: 50, help: 'مثل الاختصاص أو الشعار — فارغ لإخفائه' },
     { key: 'tagFont', label: 'خط السطر', type: 'font', sample: ['tagline'], default: 'cairo', group: 'المحل', show: (p) => !!p.tagline },
-    { key: 'tagLines', label: 'خطّين على جنب السطر', type: 'checkbox', default: true, group: 'المحل', show: (p) => !!p.tagline },
+    { key: 'tagLines', label: 'خطّان بجانب السطر', type: 'checkbox', default: true, group: 'المحل', show: (p) => !!p.tagline },
     { key: 'banner', label: 'شريط فوق البطاقات', type: 'text', default: 'تابعونا على', group: 'المحل', maxLength: 30, help: 'فارغ لإخفائه' },
     { key: 'uiFont', label: 'خط الشريط والأسماء', type: 'font', sample: ['banner'], default: 'cairo', group: 'المحل' },
 
     { key: 'cards', label: 'عدد البطاقات', type: 'number', min: 1, max: MAX_CARDS, step: 1, default: 3, group: 'الروابط' },
     { key: 'cardLayout', label: 'ترتيب البطاقات', type: 'select', default: 'row', group: 'الروابط',
-      options: [{ value: 'row', label: 'جنب بعض' }, { value: 'column', label: 'تحت بعض' }] },
+      options: [{ value: 'row', label: 'بعضها بجانب بعض' }, { value: 'column', label: 'بعضها تحت بعض' }] },
     { key: 'labels', label: 'اسم المنصة تحت البطاقة', type: 'checkbox', default: true, group: 'الروابط' },
     { key: 'softQr', label: 'زوايا QR مدوّرة', type: 'checkbox', default: false, group: 'الروابط' },
     ...cardParams,
 
-    { key: 'trade', label: 'الصنعة', type: 'select', dropdown: true, default: 'general', group: 'الزخارف',
+    { key: 'trade', label: 'المهنة', type: 'select', dropdown: true, default: 'general', group: 'الزخارف',
       options: [
         { value: 'none', label: 'بدون زخارف' }, { value: 'general', label: 'عام (نجوم وقلوب وورود)' }, { value: 'medical', label: 'طبي' },
         { value: 'dental', label: 'أسنان' }, { value: 'chef', label: 'مطعم / شيف' }, { value: 'sweets', label: 'حلويات' },
@@ -175,23 +175,23 @@ export default {
     { key: 'decoSize', label: 'حجم الزخارف', type: 'number', min: 50, max: 160, step: 5, unit: '%', default: 100, group: 'الزخارف', show: (p) => p.trade !== 'none' },
     { key: 'layout', label: 'ترتيب الزخارف', type: 'number', min: 1, max: 50, step: 1, default: 1, group: 'الزخارف', show: (p) => p.trade !== 'none',
       help: 'غيّر الرقم لتجرّب توزيعاً مختلفاً' },
-    { key: 'art', label: 'رسمة على الجنب (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 600, group: 'الزخارف',
+    { key: 'art', label: 'رسمة على الجانب (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 600, group: 'الزخارف',
       help: 'مثل رسمة منتج أو شخصية المحل' },
     { key: 'artColors', label: 'ألوان الرسمة', type: 'number', min: 1, max: 4, step: 1, default: 1, group: 'الزخارف', show: (p) => !!p.art },
     { key: 'artSide', label: 'مكان الرسمة', type: 'select', default: 'right', group: 'الزخارف', show: (p) => !!p.art,
-      options: [{ value: 'right', label: 'يمين' }, { value: 'left', label: 'شمال' }] },
+      options: [{ value: 'right', label: 'يمين' }, { value: 'left', label: 'يسار' }] },
     { key: 'artSize', label: 'حجم الرسمة', type: 'number', min: 30, max: 110, step: 5, unit: '%', default: 70, group: 'الزخارف', show: (p) => !!p.art },
 
-    { key: 'nfc', label: 'ستيكر NFC', type: 'select', default: 'base', group: 'NFC',
-      options: [{ value: 'base', label: 'بالقاعدة' }, { value: 'plate', label: 'ورا اللوحة' }, { value: 'none', label: 'بدون' }],
-      help: 'منعمل جورة من تحت/من ورا بتلزق فيها الستيكر، والتلفون بيقراه من فوق' },
-    { key: 'nfcShape', label: 'شكل الستيكر', type: 'select', default: 'round', group: 'NFC', show: (p) => p.nfc !== 'none',
+    { key: 'nfc', label: 'ملصق NFC', type: 'select', default: 'base', group: 'NFC',
+      options: [{ value: 'base', label: 'بالقاعدة' }, { value: 'plate', label: 'خلف اللوحة' }, { value: 'none', label: 'بدون' }],
+      help: 'نصنع تجويفاً من الأسفل/من الخلف يُلصق فيه الملصق، ويقرؤه الهاتف من الأعلى' },
+    { key: 'nfcShape', label: 'شكل الملصق', type: 'select', default: 'round', group: 'NFC', show: (p) => p.nfc !== 'none',
       options: [{ value: 'round', label: 'مدوّر' }, { value: 'square', label: 'مربع' }] },
-    { key: 'nfcSize', label: 'قياس الستيكر', type: 'number', min: 15, max: 40, step: 0.5, unit: 'مم', default: 25, group: 'NFC', show: (p) => p.nfc !== 'none',
-      help: 'القطر أو طول الضلع — منزيد 0.6 مم سماحية' },
-    { key: 'nfcDepth', label: 'عمق الجورة', type: 'number', min: 0.4, max: 2, step: 0.1, unit: 'مم', default: 1, group: 'NFC', show: (p) => p.nfc !== 'none' },
-    { key: 'footer', label: 'عبارة تحت', type: 'text', default: 'قرّب تلفونك', group: 'NFC', maxLength: 30, help: 'فارغ لإخفائها' },
-    { key: 'footerIcon', label: 'أيقونة التلفون', type: 'checkbox', default: true, group: 'NFC' },
+    { key: 'nfcSize', label: 'قياس الملصق', type: 'number', min: 15, max: 40, step: 0.5, unit: 'مم', default: 25, group: 'NFC', show: (p) => p.nfc !== 'none',
+      help: 'القطر أو طول الضلع — نضيف 0.6 مم سماحية' },
+    { key: 'nfcDepth', label: 'عمق التجويف', type: 'number', min: 0.4, max: 2, step: 0.1, unit: 'مم', default: 1, group: 'NFC', show: (p) => p.nfc !== 'none' },
+    { key: 'footer', label: 'عبارة في الأسفل', type: 'text', default: 'قرّب هاتفك', group: 'NFC', maxLength: 30, help: 'فارغ لإخفائها' },
+    { key: 'footerIcon', label: 'أيقونة الهاتف', type: 'checkbox', default: true, group: 'NFC' },
 
     { key: 'shape', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'arch', group: 'المقاس',
       options: [...SHAPES.map((s) => ({ value: s, label: SHAPE_LABELS[s], image: shapePic(s) })), { value: 'hug', label: 'حول المحتوى', image: NAME_OUTLINE_PIC }] },
@@ -199,9 +199,9 @@ export default {
     { key: 'thickness', label: 'سماكة اللوحة', type: 'number', min: 3, max: 8, step: 0.2, unit: 'مم', default: 4, group: 'المقاس' },
     { key: 'relief', label: 'بروز العناصر', type: 'number', min: 0.4, max: 3, step: 0.2, unit: 'مم', default: 1, group: 'المقاس' },
     { key: 'accent', label: 'لمسة لون', type: 'select', default: 'swoosh', group: 'المقاس',
-      options: [{ value: 'swoosh', label: 'هلال على الجنب' }, { value: 'rim', label: 'إطار' }, { value: 'none', label: 'بدون' }] },
+      options: [{ value: 'swoosh', label: 'هلال على الجانب' }, { value: 'rim', label: 'إطار' }, { value: 'none', label: 'بدون' }] },
     { key: 'mount', label: 'طريقة العرض', type: 'select', default: 'stand', group: 'المقاس',
-      options: [{ value: 'stand', label: 'قاعدة على الطاولة' }, { value: 'wall', label: 'تعليق على الحيط' }] },
+      options: [{ value: 'stand', label: 'قاعدة على الطاولة' }, { value: 'wall', label: 'تعليق على الحائط' }] },
     { key: 'slotTol', label: 'سماحية الشق', type: 'number', min: 0.1, max: 0.8, step: 0.05, unit: 'مم', default: 0.3, group: 'المقاس', show: (p) => p.mount === 'stand' },
 
     { key: 'plateColor', label: 'لون اللوحة', type: 'color', default: '#f7f7f5', group: 'الألوان' },
@@ -211,7 +211,7 @@ export default {
     { key: 'iconColor', label: 'لون الأيقونات', type: 'color', default: '#1f2a52', group: 'الألوان' },
     { key: 'qrColor', label: 'لون الـ QR', type: 'color', default: '#111111', group: 'الألوان' },
     { key: 'qrBgColor', label: 'خلفية الـ QR', type: 'color', default: '#ffffff', group: 'الألوان' },
-    { key: 'logoColor', label: 'لون اللوغو', type: 'color', default: '#c8a47e', group: 'الألوان', show: (p) => !!p.logo && p.logoColors <= 1 },
+    { key: 'logoColor', label: 'لون الشعار', type: 'color', default: '#c8a47e', group: 'الألوان', show: (p) => !!p.logo && p.logoColors <= 1 },
     { key: 'decoColor', label: 'لون الزخارف', type: 'color', default: '#c8a47e', group: 'الألوان', show: (p) => p.trade !== 'none' },
     { key: 'artColor', label: 'لون الرسمة', type: 'color', default: '#1f2a52', group: 'الألوان', show: (p) => !!p.art && p.artColors <= 1 },
     { key: 'baseColor', label: 'لون القاعدة', type: 'color', default: '#f7f7f5', group: 'الألوان', show: (p) => p.mount === 'stand' },
@@ -394,7 +394,7 @@ export default {
 
     {
       const pb = bounds2(plate);
-      if (Math.max(pb.w, pb.h) > 300) throw new Error(`اللوحة طلعت ${Math.round(pb.w)}×${Math.round(pb.h)} مم — أكبر من سطح الطباعة، صغّر عرض المحتوى أو جرّب شكل تاني`);
+      if (Math.max(pb.w, pb.h) > 300) throw new Error(`خرجت اللوحة ${Math.round(pb.w)}×${Math.round(pb.h)} مم — أكبر من سطح الطباعة، صغّر عرض المحتوى أو جرّب شكلاً آخر`);
     }
     // ٨) لمسة اللون
     if (p.accent === 'swoosh') {
@@ -454,7 +454,7 @@ export default {
       let sh = intersection(difference(l.shape, taken), insidePlate);
       sh = offset(offset(sh, -0.15), 0.15);
       if (!sh.length) continue;
-      const label = NAMES[l.key] || (l.key.startsWith('logo') ? 'اللوغو' : l.key.startsWith('art') ? 'الرسمة' : l.key);
+      const label = NAMES[l.key] || (l.key.startsWith('logo') ? 'الشعار' : l.key.startsWith('art') ? 'الرسمة' : l.key);
       parts.push({ name: label, color: l.color, geometry: extrude(sh, R, T) });
       taken = union(taken, sh);
     }

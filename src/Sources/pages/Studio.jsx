@@ -26,7 +26,7 @@ function LinkedEditor({ tool, initial, ...rest }) {
     if (needs) restorePictures(clean).then((p) => alive && setRestored(p));
     return () => { alive = false; };
   }, [clean, needs]);
-  if (needs && !restored) return <div className="sd-loading-link">{tx('Opening the design…', 'عم نفتح التصميم…')}</div>;
+  if (needs && !restored) return <div className="sd-loading-link">{tx('Opening the design…', 'جارٍ فتح التصميم…')}</div>;
   return <Editor tool={tool} initial={needs ? restored : clean} {...rest} />;
 }
 

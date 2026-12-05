@@ -105,7 +105,7 @@ export async function emailOrderReady(id, message) {
     headers: { 'Content-Type': 'application/json', ...authHeader() },
     body: JSON.stringify({ message }),
   });
-  return json(r, 'تعذّر إرسال الإيميل');
+  return json(r, 'تعذّر إرسال البريد الإلكتروني');
 }
 
 // admin: customer accounts that match an email or a phone number (to link an order to)

@@ -71,19 +71,19 @@ function piece(p, fonts, letter, back1, back2) {
 export default {
   id: 'letter-charm',
   name: 'ميدالية حرف عربي',
-  description: 'ميدالية أو مغناطيس أو دبوس بحرف عربي كبير وكلمة تحته، وعلى ضهرها اسم الطالب. فيك تكتب أسماء كل الصف وبتطلع لكل طالب قطعة بأول حرف من اسمه — هدية حلوة ليوم اللغة العربية.',
+  description: 'ميدالية أو مغناطيس أو دبوس بحرف عربي كبير وكلمة تحته، وعلى ظهرها اسم الطالب. يمكنك كتابة أسماء الصف كلّه فتحصل على قطعة لكل طالب بأول حرف من اسمه — هدية جميلة ليوم اللغة العربية.',
   category: 'مدرسي',
   params: [
-    { key: 'mode', label: 'شو بدك', type: 'select', default: 'one', group: 'النص',
-      options: [{ value: 'one', label: 'قطعة وحدة' }, { value: 'class', label: 'لكل طلاب الصف' }] },
+    { key: 'mode', label: 'ماذا تريد', type: 'select', default: 'one', group: 'النص',
+      options: [{ value: 'one', label: 'قطعة واحدة' }, { value: 'class', label: 'لكل طلاب الصف' }] },
     { key: 'letter', label: 'الحرف أو الكلمة', type: 'text', default: 'ض', maxLength: 6, group: 'النص', show: (p) => p.mode !== 'class',
-      help: 'حرف وحد بيطلع أحلى، أو كلمة قصيرة متل «اقرأ»' },
+      help: 'حرف واحد يبدو أجمل، أو كلمة قصيرة مثل «اقرأ»' },
     { key: 'names', label: 'أسماء الطلاب', type: 'text', default: 'أحمد، ريم، يوسف، سارة', maxLength: 600, group: 'النص', show: (p) => p.mode === 'class',
-      help: 'افصل بين الأسماء بفاصلة — كل طالب بياخد أول حرف من اسمه، واسمه على الضهر (لحد 24 اسم بالطبعة)' },
+      help: 'افصل بين الأسماء بفاصلة — يأخذ كل طالب أول حرف من اسمه، واسمه على الظهر (حتى 24 اسماً في الطبعة)' },
     { key: 'caption', label: 'كلمة تحت الحرف', type: 'text', default: 'لغة الضاد', maxLength: 20, group: 'النص', help: 'فارغ لإخفائها' },
-    { key: 'back1', label: 'على الضهر (سطر 1)', type: 'text', default: 'يوم اللغة العربية', maxLength: 24, group: 'النص' },
-    { key: 'back2', label: 'على الضهر (سطر 2)', type: 'text', default: '2026', maxLength: 24, group: 'النص', show: (p) => p.mode !== 'class',
-      help: 'بوضع «لكل الصف» هون بينكتب اسم الطالب' },
+    { key: 'back1', label: 'على الظهر (سطر 1)', type: 'text', default: 'يوم اللغة العربية', maxLength: 24, group: 'النص' },
+    { key: 'back2', label: 'على الظهر (سطر 2)', type: 'text', default: '2026', maxLength: 24, group: 'النص', show: (p) => p.mode !== 'class',
+      help: 'في وضع «لكل الصف» يُكتب هنا اسم الطالب' },
     { key: 'letterFont', label: 'خط الحرف', type: 'font', sample: ['letter'], default: 'ruqaa', group: 'النص' },
     { key: 'textFont', label: 'خط الكتابة', type: 'font', sample: ['caption'], default: 'cairo', group: 'النص' },
 
@@ -93,8 +93,8 @@ export default {
     { key: 'thickness', label: 'السماكة', type: 'number', min: 2.4, max: 6, step: 0.2, unit: 'مم', default: 3.6, group: 'الشكل' },
     { key: 'frame', label: 'إطار ملوّن', type: 'checkbox', default: false, group: 'الشكل' },
     { key: 'attach', label: 'التعليقة', type: 'select', default: 'ring', group: 'الشكل',
-      options: [{ value: 'ring', label: 'ميدالية (حلقة)' }, { value: 'magnet', label: 'مغناطيس براد' }, { value: 'pin', label: 'دبوس قميص' }, { value: 'none', label: 'بدون' }],
-      help: 'مع المغناطيس والدبوس الضهر بيكون فيه جورة، فما في كتابة عليه' },
+      options: [{ value: 'ring', label: 'ميدالية (حلقة)' }, { value: 'magnet', label: 'مغناطيس للثلاجة' }, { value: 'pin', label: 'دبوس قميص' }, { value: 'none', label: 'بدون' }],
+      help: 'مع المغناطيس والدبوس يكون في الظهر تجويف، فلا كتابة عليه' },
     { key: 'magnetD', label: 'قطر المغناطيس', type: 'number', min: 5, max: 20, step: 0.5, unit: 'مم', default: 10, group: 'الشكل', show: (p) => p.attach === 'magnet' },
     { key: 'magnetH', label: 'سماكة المغناطيس', type: 'number', min: 1, max: 4, step: 0.1, unit: 'مم', default: 2, group: 'الشكل', show: (p) => p.attach === 'magnet' },
 
@@ -154,7 +154,7 @@ export default {
     });
     const parts = [
       { name: 'القطعة', color: p.baseColor, geometry: merge([...acc.bottom, ...acc.base, ...acc.top]) },
-      { name: 'كتابة الضهر', color: p.textColor, geometry: merge(acc.back) },
+      { name: 'كتابة الظهر', color: p.textColor, geometry: merge(acc.back) },
       ...['letter', 'caption', 'frame'].map((key) => ({ name: nameOf[key], color: colorOf[key], geometry: merge(acc[key]) })),
     ].filter((x) => x.geometry);
     return parts;

@@ -48,7 +48,7 @@ function qrContours(payload, size, ecc, soft) {
   const n = qr.modules.size;
   const m = size / n;
   if (m < MIN_MODULE) {
-    throw new Error(`الكود كثيف على هالحجم (كل مربع ${m.toFixed(2)} مم) — كبّر الحجم لـ ${Math.ceil(MIN_MODULE * n)} مم أو قصّر النص`);
+    throw new Error(`الرمز كثيف على هذا الحجم (كل مربع ${m.toFixed(2)} مم) — كبّر الحجم إلى ${Math.ceil(MIN_MODULE * n)} مم أو قصّر النص`);
   }
   const x = (c) => -size / 2 + c * m;
   const y = (r) => size / 2 - r * m;
@@ -104,9 +104,9 @@ export default {
       ] },
     { key: 'qrImage', label: 'صورة الكود (أو SVG)', type: 'image', default: '', samplePic: false, maxSize: 700, group: 'المحتوى', show: (p) => p.kind === 'image' },
     { key: 'qrDark', label: 'قتامة الكود بالصورة', type: 'number', min: 20, max: 80, step: 1, unit: '%', default: 50, group: 'المحتوى', show: (p) => p.kind === 'image' && !!p.qrImage },
-    { key: 'logo', label: 'لوغو بنص الكود (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 400, group: 'اللوغو', show: (p) => p.kind !== 'image' },
-    { key: 'logoSize', label: 'حجم اللوغو', type: 'number', min: 12, max: 30, step: 1, unit: '%', default: 22, group: 'اللوغو', show: (p) => p.kind !== 'image' && !!p.logo },
-    { key: 'logoDark', label: 'قتامة اللوغو', type: 'number', min: 20, max: 80, step: 1, unit: '%', default: 50, group: 'اللوغو', show: (p) => p.kind !== 'image' && !!p.logo },
+    { key: 'logo', label: 'شعار في وسط الرمز (اختياري)', type: 'image', default: '', samplePic: false, maxSize: 400, group: 'الشعار', show: (p) => p.kind !== 'image' },
+    { key: 'logoSize', label: 'حجم الشعار', type: 'number', min: 12, max: 30, step: 1, unit: '%', default: 22, group: 'الشعار', show: (p) => p.kind !== 'image' && !!p.logo },
+    { key: 'logoDark', label: 'قتامة الشعار', type: 'number', min: 20, max: 80, step: 1, unit: '%', default: 50, group: 'الشعار', show: (p) => p.kind !== 'image' && !!p.logo },
     { key: 'url', label: 'الرابط', type: 'text', default: 'www.3dpstl.com', maxLength: 300, dir: 'ltr', group: 'المحتوى', show: (p) => p.kind === 'link' },
     { key: 'ssid', label: 'اسم الشبكة', type: 'text', default: '', maxLength: 32, dir: 'ltr', group: 'المحتوى', show: (p) => p.kind === 'wifi' },
     { key: 'password', label: 'كلمة السر', type: 'text', default: '', maxLength: 63, dir: 'ltr', group: 'المحتوى', show: (p) => p.kind === 'wifi' && p.security !== 'nopass' },
@@ -118,10 +118,10 @@ export default {
     { key: 'handle', label: 'اسم الحساب', type: 'text', default: '', maxLength: 40, dir: 'ltr', group: 'المحتوى', show: (p) => p.kind === 'instagram' },
     { key: 'text', label: 'النص', type: 'text', default: '', maxLength: 300, group: 'المحتوى', show: (p) => p.kind === 'text' },
 
-    { key: 'label', label: 'كتابة مع الكود (اختياري)', type: 'text', default: 'Scan me', maxLength: 30, group: 'الكتابة' },
+    { key: 'label', label: 'كتابة مع الرمز (اختياري)', type: 'text', default: 'Scan me', maxLength: 30, group: 'الكتابة' },
     { key: 'labelFont', label: 'خط الكتابة', type: 'font', sample: ['label'], default: 'cairo-black', group: 'الكتابة', show: (p) => !!p.label?.trim() },
     { key: 'labelPos', label: 'مكان الكتابة', type: 'select', default: 'below', group: 'الكتابة', show: (p) => !!p.label?.trim(),
-      options: [{ value: 'below', label: 'تحت' }, { value: 'above', label: 'فوق' }, { value: 'right', label: 'يمين' }, { value: 'left', label: 'شمال' }] },
+      options: [{ value: 'below', label: 'أسفل' }, { value: 'above', label: 'أعلى' }, { value: 'right', label: 'يمين' }, { value: 'left', label: 'يسار' }] },
     { key: 'labelSize', label: 'حجم الكتابة', type: 'number', min: 4, max: 20, step: 0.5, unit: 'مم', default: 8, group: 'الكتابة', show: (p) => !!p.label?.trim() },
 
     { key: 'size', label: 'حجم الكود', type: 'number', min: 30, max: 150, step: 1, unit: 'مم', default: 60, group: 'الشكل' },
@@ -131,7 +131,7 @@ export default {
     { key: 'ecc', label: 'قوة التصحيح', type: 'select', default: 'M', group: 'الشكل', show: (p) => p.kind !== 'image' && !p.logo,
       options: [{ value: 'L', label: 'منخفضة (كود أبسط)' }, { value: 'M', label: 'متوسطة (موصى بها)' }, { value: 'Q', label: 'عالية' }, { value: 'H', label: 'عالية جداً' }] },
     { key: 'mount', label: 'التعليق', type: 'select', default: 'none', group: 'الشكل',
-      options: [{ value: 'none', label: 'بدون' }, { value: 'tab', label: 'حلقة ميدالية' }, { value: 'screws', label: 'ثقبين للتعليق على الحائط' }, { value: 'stand', label: 'ستاند (واقفة عالطاولة)' }] },
+      options: [{ value: 'none', label: 'بدون' }, { value: 'tab', label: 'حلقة ميدالية' }, { value: 'screws', label: 'ثقبين للتعليق على الحائط' }, { value: 'stand', label: 'حامل (واقفة على الطاولة)' }] },
 
     { key: 'mode', label: 'طريقة الطباعة', type: 'select', default: 'inlay', group: 'السماكة',
       options: [{ value: 'inlay', label: 'مسطّح بلونين (أسهل للمسح)' }, { value: 'raised', label: 'الكود بارز' }] },
@@ -147,9 +147,9 @@ export default {
     let dark, m;
     if (p.kind === 'image') {
       // a ready code (e.g. a payment or menu QR): its dark parts are traced and sized to the plate
-      if (!p.qrImage) throw new Error('ارفع صورة الكود (مقصوصة على قدّ الكود)');
+      if (!p.qrImage) throw new Error('ارفع صورة الرمز (مقصوصة على حدود الرمز)');
       const t = await traceImage(p.qrImage, { threshold: p.qrDark });
-      if (!t.contours.length) throw new Error('ما لقينا الكود بالصورة — جرّب تغيّر «قتامة الكود»');
+      if (!t.contours.length) throw new Error('لم نجد الرمز في الصورة — جرّب تغيير «قتامة الكود»');
       const b = bounds2(t.contours);
       const k = S / Math.max(b.maxX - b.minX, b.maxY - b.minY);
       dark = union(t.contours.map((c) => c.map(([x, y]) => [(x - b.cx) * k, (y - b.cy) * k])));
@@ -160,7 +160,7 @@ export default {
       ({ dark, m } = qrContours(qrPayload(p), S, p.logo ? 'H' : p.ecc, p.soft));
       if (p.logo) {
         const t = await traceImage(p.logo, { threshold: p.logoDark });
-        if (!t.contours.length) throw new Error('ما لقينا شي باللوغو — جرّب تغيّر «قتامة اللوغو»');
+        if (!t.contours.length) throw new Error('لم نجد شيئاً في الشعار — جرّب تغيير «قتامة الشعار»');
         const L = (S * p.logoSize) / 100;
         const b = bounds2(t.contours);
         const k = L / Math.max(b.maxX - b.minX, b.maxY - b.minY);
@@ -217,7 +217,7 @@ export default {
       parts.push({ name: 'اللوحة (الطبقة العليا)', color: p.baseColor, geometry: extrude(difference(plate, ink), h, T - h) });
       parts.push({ name: 'الكود', color: p.codeColor, geometry: extrude(ink, h, T - h) });
     }
-    if (p.mount === 'stand') parts.push({ name: 'الستاند', color: p.baseColor, geometry: stand(x1 - x0, T, SLOT, y0) });
+    if (p.mount === 'stand') parts.push({ name: 'الحامل', color: p.baseColor, geometry: stand(x1 - x0, T, SLOT, y0) });
     return parts.filter((x) => x.geometry);
   },
 };

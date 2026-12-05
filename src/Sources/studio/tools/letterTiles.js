@@ -41,18 +41,18 @@ function splitDots(shape) {
 export default {
   id: 'letter-tiles',
   name: 'حروف تعليمية',
-  description: 'أدوات للصف: بلاطات حروف وحركات بمغناطيس للوح، أو أشكال الحرف بأول ووسط وآخر الكلمة (بلاطات أو مكعب)، أو بازل نقاط الحروف بيركّب فيه الطالب النقطة بمكانها الصح.',
+  description: 'أدوات للصف: بلاطات حروف وحركات بمغناطيس للّوح، أو أشكال الحرف في أول الكلمة ووسطها وآخرها (بلاطات أو مكعّب)، أو أحجية نقاط الحروف يضع فيها الطالب النقطة في مكانها الصحيح.',
   category: 'مدرسي',
   params: [
     { key: 'mode', label: 'الأداة', type: 'select', default: 'harakat', group: 'الأداة',
-      options: [{ value: 'harakat', label: 'حروف وحركات' }, { value: 'forms', label: 'أشكال الحرف' }, { value: 'dots', label: 'بازل النقاط' }] },
+      options: [{ value: 'harakat', label: 'حروف وحركات' }, { value: 'forms', label: 'أشكال الحرف' }, { value: 'dots', label: 'أحجية النقاط' }] },
     { key: 'letters', label: 'الحروف', type: 'text', default: 'ب', maxLength: 30, group: 'الأداة',
-      help: 'حرف أو أكتر (لحد 12) — كل حرف إله بلاطته' },
+      help: 'حرف أو أكثر (حتى 12) — لكل حرف بلاطته' },
     { key: 'haraka', label: 'الحركة', type: 'select', default: 'all', group: 'الأداة', show: (p) => p.mode === 'harakat',
       options: [{ value: 'all', label: 'كل الحركات (4 بلاطات لكل حرف)' }, { value: 'none', label: 'بدون' }, { value: 'fatha', label: 'فتحة' },
         { value: 'damma', label: 'ضمة' }, { value: 'kasra', label: 'كسرة' }, { value: 'sukun', label: 'سكون' }] },
     { key: 'formsAs', label: 'شكل القطعة', type: 'select', default: 'tiles', group: 'الأداة', show: (p) => p.mode === 'forms',
-      options: [{ value: 'tiles', label: 'بلاطات' }, { value: 'cube', label: 'مكعب' }] },
+      options: [{ value: 'tiles', label: 'بلاطات' }, { value: 'cube', label: 'مكعّب' }] },
     { key: 'labels', label: 'اسم الشكل تحت الحرف', type: 'checkbox', default: true, group: 'الأداة', show: (p) => p.mode === 'forms' && p.formsAs === 'tiles' },
     { key: 'font', label: 'الخط', type: 'font', sample: ['letters'], default: 'lalezar', group: 'الأداة' },
 
@@ -61,7 +61,7 @@ export default {
     { key: 'size', label: 'الحجم', type: 'number', min: 25, max: 80, step: 1, unit: 'مم', default: 45, group: 'المقاس' },
     { key: 'thickness', label: 'سماكة البلاطة', type: 'number', min: 3, max: 10, step: 0.5, unit: 'مم', default: 5, group: 'المقاس', show: (p) => !(p.mode === 'forms' && p.formsAs === 'cube') },
     { key: 'relief', label: 'بروز الحرف', type: 'number', min: 0.6, max: 4, step: 0.2, unit: 'مم', default: 1.6, group: 'المقاس' },
-    { key: 'magnet', label: 'جورة مغناطيس من ورا', type: 'checkbox', default: true, group: 'المقاس', show: (p) => !(p.mode === 'forms' && p.formsAs === 'cube') },
+    { key: 'magnet', label: 'تجويف مغناطيس من الخلف', type: 'checkbox', default: true, group: 'المقاس', show: (p) => !(p.mode === 'forms' && p.formsAs === 'cube') },
     { key: 'magnetD', label: 'قطر المغناطيس', type: 'number', min: 5, max: 20, step: 0.5, unit: 'مم', default: 10, group: 'المقاس', show: (p) => p.magnet && !(p.mode === 'forms' && p.formsAs === 'cube') },
     { key: 'magnetH', label: 'سماكة المغناطيس', type: 'number', min: 1, max: 4, step: 0.1, unit: 'مم', default: 2, group: 'المقاس', show: (p) => p.magnet && !(p.mode === 'forms' && p.formsAs === 'cube') },
     { key: 'dotTol', label: 'سماحية النقاط', type: 'number', min: 0.1, max: 0.6, step: 0.05, unit: 'مم', default: 0.25, group: 'المقاس', show: (p) => p.mode === 'dots' },
@@ -76,7 +76,7 @@ export default {
   fonts: (p) => [p.font, 'cairo'],
   build(p, fonts) {
     const chars = letters(p.letters).slice(0, 12);
-    if (!chars.length) throw new Error('اكتب حرف');
+    if (!chars.length) throw new Error('اكتب حرفاً');
     const f = fonts[p.font];
     const S = p.size, T = p.thickness, R = p.relief;
     const tileColors = [p.color1, p.color2, p.color3, p.color4];
@@ -119,7 +119,7 @@ export default {
         for (const fm of forms) tiles.push({ text: fm.make(c), label: p.labels ? fm.label : '' });
       } else tiles.push({ text: c });
     }
-    if (tiles.length > 36) throw new Error('كتير بلاطات بطبعة وحدة — خفّف الحروف');
+    if (tiles.length > 36) throw new Error('بلاطات كثيرة جداً في طبعة واحدة — خفّف الحروف');
 
     const outline = outlineShape(p.shape, S, S);
     const cols = Math.ceil(Math.sqrt(tiles.length));

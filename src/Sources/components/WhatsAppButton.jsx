@@ -5,7 +5,7 @@ import { useLang } from '../i18n/LanguageContext';
 const WhatsAppButton = () => {
   const { tx } = useLang();
   const phoneNumber = "96176118290"; // 🔑 Replace with your actual number (International format, no +)
-  const message = encodeURIComponent(tx("Hello 3DSTL! I saw your work and I'd like to ask about a piece.", 'مرحبا 3DSTL! شفت شغلكن وحابب إسأل عن قطعة.'));
+  const message = encodeURIComponent(tx("Hello 3DSTL! I saw your work and I'd like to ask about a piece.", 'مرحباً 3DSTL! شاهدت أعمالكم وأودّ السؤال عن قطعة.'));
 
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 

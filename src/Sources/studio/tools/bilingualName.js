@@ -19,12 +19,12 @@ export default {
   category: 'هدايا',
   params: [
     { key: 'arName', label: 'الاسم بالعربي', type: 'text', default: 'محمد', group: 'الأسماء', maxLength: 16 },
-    { key: 'enName', label: 'الاسم بالإنكليزي', type: 'text', default: 'Mohamad', group: 'الأسماء', maxLength: 20, dir: 'ltr', help: 'فارغ = العربي لحالو' },
+    { key: 'enName', label: 'الاسم بالإنكليزي', type: 'text', default: 'Mohamad', group: 'الأسماء', maxLength: 20, dir: 'ltr', help: 'فارغ = العربي وحده' },
     { key: 'arFont', label: 'خط العربي', type: 'font', sample: ['arName'], default: 'nastaliq', group: 'الأسماء' },
     { key: 'enFont', label: 'خط الإنكليزي', type: 'font', sample: ['enName'], default: 'pacifico', group: 'الأسماء' },
 
     { key: 'layout', label: 'الإنكليزي', type: 'select', default: 'separate', group: 'التداخل',
-      options: [{ value: 'separate', label: 'قطعة منفصلة قدّام' }, { value: 'attached', label: 'لازق عالعربي (قطعة وحدة)' }] },
+      options: [{ value: 'separate', label: 'قطعة منفصلة في الأمام' }, { value: 'attached', label: 'ملتصق بالعربي (قطعة واحدة)' }] },
     { key: 'enWidth', label: 'عرض الإنكليزي', type: 'number', min: 40, max: 130, step: 1, unit: '%', default: 85, group: 'التداخل', help: 'نسبةً لعرض الاسم العربي' },
     { key: 'enShift', label: 'إزاحة الإنكليزي أفقياً', type: 'number', min: -50, max: 50, step: 1, unit: '%', default: 12, group: 'التداخل' },
     { key: 'enPos', label: 'ارتفاع الإنكليزي', type: 'number', min: 0, max: 80, step: 1, unit: '%', default: 22, group: 'التداخل', show: (p) => p.layout === 'attached' },
@@ -35,8 +35,8 @@ export default {
     { key: 'enThickness', label: 'سماكة الإنكليزي', type: 'number', min: 3, max: 20, step: 0.5, unit: 'مم', default: 6, group: 'المقاس', show: (p) => p.layout === 'separate' },
     { key: 'proud', label: 'بروز الإنكليزي', type: 'number', min: 0.6, max: 8, step: 0.2, unit: 'مم', default: 2.4, group: 'المقاس', show: (p) => p.layout === 'attached' },
     { key: 'halo', label: 'إطار حول الإنكليزي', type: 'number', min: 0, max: 5, step: 0.1, unit: 'مم', default: 1.6, group: 'المقاس', show: (p) => p.layout === 'attached',
-      help: 'حافة بلون العربي بتمسك الإنكليزي لما يطلع برّا الحروف' },
-    { key: 'cut', label: 'قصّة القعدة', type: 'number', min: 0, max: 6, step: 0.5, unit: 'مم', default: 2, group: 'المقاس', help: 'منقصّ من تحت حتى يوقف ثابت على الطاولة' },
+      help: 'حافة بلون العربي تمسك الإنكليزي حين يخرج عن الحروف' },
+    { key: 'cut', label: 'قصّة القاعدة', type: 'number', min: 0, max: 6, step: 0.5, unit: 'مم', default: 2, group: 'المقاس', help: 'نقصّ من الأسفل ليقف ثابتاً على الطاولة' },
 
     { key: 'arColor', label: 'لون العربي', type: 'color', default: '#8fc9b5', group: 'الألوان' },
     { key: 'enColor', label: 'لون الإنكليزي', type: 'color', default: '#f6f6f2', group: 'الألوان' },

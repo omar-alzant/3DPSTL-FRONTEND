@@ -29,7 +29,7 @@ function outline(shape, D, corner) {
 export default {
   id: 'coaster',
   name: 'كوستر (قاعدة كاسة)',
-  description: 'قاعدة كاسة من صورتك أو باسمك، بلونين لأربعة ألوان مدموجة بالسطح فيبقى مستوياً، مع حافة بارزة اختيارية. هدية حلوة للبيت والمكتب.',
+  description: 'قاعدة كأس من صورتك أو باسمك، بلونين إلى أربعة ألوان مدمجة في السطح فتبقى مستوية، مع حافة بارزة اختيارية. هدية جميلة للبيت والمكتب.',
   category: 'هدايا',
   params: [
     { key: 'design', label: 'التصميم', type: 'select', default: 'text', group: 'التصميم',
@@ -72,7 +72,7 @@ export default {
     } else if (p.image) {
       const n = Math.round(p.imageColors);
       const im = await imageShape(p.image, { tol: p.bgTol, colors: n > 1 ? n : 0 });
-      if (!im.contours.length) throw new Error('ما لقينا شكل بالصورة — جرّب تغيّر حساسية إزالة الخلفية');
+      if (!im.contours.length) throw new Error('لم نجد شكلاً في الصورة — جرّب تغيير حساسية إزالة الخلفية');
       const b0 = bounds2(im.contours);
       const s = Math.min((fb.w * scale) / b0.w, (fb.h * scale) / b0.h);
       const tf = (cs) => cs.map((c) => c.map(([x, y]) => [(x - b0.cx) * s, (y - b0.cy) * s]));

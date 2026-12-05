@@ -78,12 +78,12 @@ function pattern(kind, region, cell, line) {
 
 export default {
   id: 'phone-case',
-  name: 'كفر هاتف',
-  description: 'اختر موديل هاتفك فيُبنى كفر على مقاسه: إطار TPU مرن يحمي الأطراف والشاشة، وظهر قاسٍ يحمل اسمك أو صورتك أو نقشاً.',
+  name: 'غطاء هاتف',
+  description: 'اختر طراز هاتفك فيُبنى غطاء على مقاسه: إطار TPU مرن يحمي الأطراف والشاشة، وظهر صلب يحمل اسمك أو صورتك أو نقشاً.',
   category: 'إكسسوارات',
   params: [
     { key: 'phone', label: 'الهاتف', type: 'select', dropdown: true, default: 'ip16', group: 'الهاتف', options: phoneOptions,
-      help: '✓ = أماكن الكاميرا والأزرار مقيسة من كفرات مجرَّبة. الباقي تقديري — جرّب «قطعة تجربة» أولاً' },
+      help: '✓ = أماكن الكاميرا والأزرار مقيسة من أغطية مجرَّبة. الباقي تقديري — جرّب «قطعة تجربة» أولاً' },
 
     { key: 'mH', label: 'الطول', type: 'number', min: 100, max: 190, step: 0.1, unit: 'مم', default: 150, group: 'الهاتف', show: (p) => p.phone === 'manual' },
     { key: 'mW', label: 'العرض', type: 'number', min: 55, max: 95, step: 0.1, unit: 'مم', default: 72, group: 'الهاتف', show: (p) => p.phone === 'manual' },
@@ -124,9 +124,9 @@ export default {
 
     { key: 'parts', label: 'القطع', type: 'select', default: 'both', group: 'الطباعة',
       options: [{ value: 'both', label: 'الاثنتان' }, { value: 'frame', label: 'الإطار فقط' }, { value: 'back', label: 'الظهر فقط' }, { value: 'test', label: 'قطعة تجربة' }],
-      help: 'الإطار TPU والظهر PLA — اطبع كل واحدة بمهمة منفصلة. «قطعة تجربة»: قالب رفيع يُطبع بدقائق، ضعه على ظهر الهاتف لتتأكد من مكان الكاميرا والأزرار قبل طباعة الكفر' },
+      help: 'الإطار TPU والظهر PLA — اطبع كلاً منهما في مهمة منفصلة. «قطعة تجربة»: قالب رفيع يُطبع في دقائق، ضعه على ظهر الهاتف لتتأكد من مكان الكاميرا والأزرار قبل طباعة الغطاء' },
     { key: 'tol', label: 'خلوص الإطار', type: 'number', min: -0.4, max: 0.8, step: 0.05, unit: 'مم', default: 0.1, group: 'تعديل دقيق',
-      help: 'زِد إذا كان الكفر ضيقاً، وأنقص إذا كان رخواً' },
+      help: 'زِد إذا كان الغطاء ضيقاً، وأنقص إذا كان رخواً' },
     { key: 'camDX', label: 'تحريك فتحة الكاميرا أفقياً', type: 'number', min: -15, max: 15, step: 0.5, unit: 'مم', default: 0, group: 'تعديل دقيق' },
     { key: 'camDY', label: 'تحريك فتحة الكاميرا عمودياً', type: 'number', min: -15, max: 15, step: 0.5, unit: 'مم', default: 0, group: 'تعديل دقيق' },
     { key: 'camGrow', label: 'توسيع فتحة الكاميرا', type: 'number', min: 0, max: 6, step: 0.25, unit: 'مم', default: 1, group: 'تعديل دقيق' },

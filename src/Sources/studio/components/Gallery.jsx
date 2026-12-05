@@ -57,7 +57,7 @@ export default function Gallery({ config }) {
           <div>
             <span className="sd-chip">{tx('New', 'جديد')}</span>
             <h3>{tx(SPLIT_TOOL.name, SPLIT_TOOL.nameAr)}</h3>
-            <p>{tx('Upload your own STL or 3MF, draw a line around any area and cut it into its own part — then print every part in its own colour.', 'ارفع ملف STL أو 3MF تبعك، ارسم خط حوالين أي منطقة وقصّها لقطعة لحالها — وبعدين اطبع كل قطعة بلونها.')}</p>
+            <p>{tx('Upload your own STL or 3MF, draw a line around any area and cut it into its own part — then print every part in its own colour.', 'ارفع ملف STL أو 3MF الخاص بك، وارسم خطاً حول أي منطقة واقطعها كقطعة مستقلة — ثم اطبع كل قطعة بلونها.')}</p>
           </div>
         </Link>
       )}

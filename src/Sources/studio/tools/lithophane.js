@@ -74,7 +74,7 @@ export function buildFromGray(p, gray) {
 export default {
   id: 'lithophane',
   name: 'لوحة صورة مضيئة (Lithophane)',
-  description: 'صورتك على لوحة رفيعة سماكتها تتبع الصورة، فتبيّن الصورة بوضوح لما يضوي وراها ضو. مسطّحة بإطار وقاعدة أو مقوّسة. اطبعها بالأبيض.',
+  description: 'صورتك على لوحة رفيعة تتبع سماكتها الصورة، فتظهر الصورة بوضوح عندما يُضاء خلفها ضوء. مسطّحة بإطار وقاعدة أو مقوّسة. اطبعها بالأبيض.',
   category: 'هدايا',
   params: [
     { key: 'image', label: 'الصورة', type: 'image', default: '', group: 'الصورة', maxSize: 900 },
@@ -85,7 +85,7 @@ export default {
     { key: 'arc', label: 'زاوية التقويس', type: 'number', min: 60, max: 180, step: 5, unit: '°', default: 120, group: 'الشكل', show: (p) => p.shape === 'curved' },
     { key: 'frame', label: 'إطار', type: 'checkbox', default: true, group: 'الشكل' },
     { key: 'frameW', label: 'عرض الإطار', type: 'number', min: 2, max: 10, step: 0.5, unit: 'مم', default: 4, group: 'الشكل', show: (p) => p.frame },
-    { key: 'foot', label: 'قاعدة ليوقف', type: 'checkbox', default: true, group: 'الشكل', show: (p) => p.shape === 'flat' },
+    { key: 'foot', label: 'قاعدة لتقف', type: 'checkbox', default: true, group: 'الشكل', show: (p) => p.shape === 'flat' },
     { key: 'minT', label: 'أرفع سماكة (الأبيض)', type: 'number', min: 0.4, max: 1.6, step: 0.1, unit: 'مم', default: 0.8, group: 'السماكة' },
     { key: 'maxT', label: 'أعرض سماكة (الأسود)', type: 'number', min: 2, max: 5, step: 0.1, unit: 'مم', default: 3, group: 'السماكة' },
     { key: 'detail', label: 'الدقّة', type: 'select', default: '0.4', group: 'السماكة',
@@ -94,14 +94,14 @@ export default {
   ],
   fonts: () => [],
   async build(p) {
-    if (!p.image) throw new Error('ارفع صورة — الصور الواضحة بإضاءة حلوة بتطلع أحلى');
-    if (p.maxT <= p.minT + 0.4) throw new Error('«أعرض سماكة» لازم تكون أكبر من «أرفع سماكة» بـ 0.5 مم على الأقل');
+    if (!p.image) throw new Error('ارفع صورة — الصور الواضحة بإضاءة جيدة تبدو أجمل');
+    if (p.maxT <= p.minT + 0.4) throw new Error('«أعرض سماكة» يجب أن تكون أكبر من «أرفع سماكة» بـ 0.5 مم على الأقل');
     let cols = Math.round(p.width / Number(p.detail)) + 1;
     // first read to know the picture's shape, then limit the grid size
     const probe = await loadGray(p.image, 16);
     const rowsFor = (c) => Math.round(c * probe.aspect);
     while (cols * rowsFor(cols) > MAX_CELLS) cols = Math.floor(cols * 0.9);
-    if (p.width * probe.aspect > 250) throw new Error('الصورة طويلة كتير على هالعرض — صغّر العرض');
+    if (p.width * probe.aspect > 250) throw new Error('الصورة طويلة جداً على هذا العرض — صغّر العرض');
     const gray = await loadGray(p.image, cols);
     return buildFromGray(p, gray);
   },

@@ -25,7 +25,7 @@ const OrderSuccess = () => {
         </p>
 
         <Link to="/" className="btn btn-primary px-5 shadow-sm">
-          {tx('Return to Shop', 'رجوع للمتجر')}
+          {tx('Return to Shop', 'العودة إلى المتجر')}
         </Link>
       </div>
     </div>

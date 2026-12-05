@@ -114,7 +114,7 @@ function cornerRing(cx, cy, sx, sy, R, t, seg = 24) {
 export default {
   id: 'tpu-tote',
   name: 'حقيبة TPU',
-  description: 'حقيبة يد مرنة تُطبع قطعة واحدة بخيط TPU، بجدران مثقّبة بنمط تختاره ومقبضين. تُطبع واقفة بلا دعامات.',
+  description: 'حقيبة يد مرنة تُطبع قطعة واحدة بخيط TPU، بجدران مثقّبة بنمط تختاره ومقبضين. تُطبع واقفة دون دعامات.',
   category: 'حقائب',
   params: [
     { key: 'width', label: 'العرض', type: 'number', min: (p) => (p.handles ? Math.max(100, p.handleWidth + 2 * p.strap + 36) : 100), max: 240, step: 1, unit: 'مم', default: 200, group: 'المقاس' },

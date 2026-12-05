@@ -68,8 +68,8 @@ export default function SplitEditor({ config }) {
   const openFile = async (file) => {
     if (!file) return;
     setError('');
-    if (!/\.(stl|3mf)$/i.test(file.name)) return setError(tx('Choose an .stl or .3mf file.', 'اختار ملف ‎.stl أو ‎.3mf.'));
-    if (file.size > MAX_BYTES) return setError(tx('This file is too big (over 120 MB).', 'الملف كبير كتير (أكتر من 120 MB).'));
+    if (!/\.(stl|3mf)$/i.test(file.name)) return setError(tx('Choose an .stl or .3mf file.', 'اختر ملف ‎.stl أو ‎.3mf.'));
+    if (file.size > MAX_BYTES) return setError(tx('This file is too big (over 120 MB).', 'الملف كبير جداً (أكثر من 120 MB).'));
     setBusy('loading');
     try {
       const m = await loadModelFile(file);
@@ -89,8 +89,8 @@ export default function SplitEditor({ config }) {
       setExplode(false);
       setFitKey((k) => k + 1);
     } catch (e) {
-      setError(e.message === 'type' ? tx('Choose an .stl or .3mf file.', 'اختار ملف ‎.stl أو ‎.3mf.')
-        : tx('Couldn’t read this file. Is it a valid STL / 3MF?', 'ما قدرنا نقرا هالملف. متأكد إنو STL أو 3MF سليم؟'));
+      setError(e.message === 'type' ? tx('Choose an .stl or .3mf file.', 'اختر ملف ‎.stl أو ‎.3mf.')
+        : tx('Couldn’t read this file. Is it a valid STL / 3MF?', 'لم نتمكن من قراءة هذا الملف. هل أنت متأكد أنه STL أو 3MF سليم؟'));
     } finally {
       setBusy(null);
     }
@@ -116,13 +116,13 @@ export default function SplitEditor({ config }) {
       const r = await runSplit(target.geometry, opts);
       if (r.error) {
         const msg = {
-          need3: tx('Place at least 3 points.', 'حط 3 نقاط عالأقل.'),
-          tooSmall: tx('The loop is too small. Spread the points out more.', 'الحلقة صغيرة كتير. بعّد النقاط عن بعض.'),
-          missed: tx('From this angle the loop doesn’t cover the model. Turn the view to look straight at the area and try again.', 'من هالزاوية الحلقة ما بتغطّي المجسّم. لفّ الشوف لتطلّع عالمنطقة من قدّام وجرّب مرة تانية.'),
-          everything: tx('That cut would take the whole part. Draw a smaller loop.', 'هالقصة بتاخد القطعة كلها. ارسم حلقة أصغر.'),
-          tooShort: tx('Draw a longer line across the part.', 'ارسم خط أطول عبر القطعة.'),
-          ...(isLine ? { missed: tx('The line doesn’t cross the part from this angle. Draw it right across the part, from one side to the other.', 'الخط ما بيقطع القطعة من هالزاوية. ارسمه من جهة لجهة عبر القطعة كلها.') } : {}),
-        }[r.error] || tx('The cut failed. Try a slightly different loop or angle.', 'القص ما زبط. جرّب حلقة أو زاوية مختلفة شوي.');
+          need3: tx('Place at least 3 points.', 'ضع 3 نقاط على الأقل.'),
+          tooSmall: tx('The loop is too small. Spread the points out more.', 'الحلقة صغيرة جداً. باعِد بين النقاط.'),
+          missed: tx('From this angle the loop doesn’t cover the model. Turn the view to look straight at the area and try again.', 'من هذه الزاوية لا تغطّي الحلقة المجسّم. أدِر العرض لتنظر إلى المنطقة من الأمام وحاول مرة أخرى.'),
+          everything: tx('That cut would take the whole part. Draw a smaller loop.', 'هذا القصّ يأخذ القطعة كلها. ارسم حلقة أصغر.'),
+          tooShort: tx('Draw a longer line across the part.', 'ارسم خطاً أطول عبر القطعة.'),
+          ...(isLine ? { missed: tx('The line doesn’t cross the part from this angle. Draw it right across the part, from one side to the other.', 'الخط لا يقطع القطعة من هذه الزاوية. ارسمه من جهة إلى أخرى عبر القطعة كلها.') } : {}),
+        }[r.error] || tx('The cut failed. Try a slightly different loop or angle.', 'لم ينجح القصّ. جرّب حلقة أو زاوية مختلفة قليلاً.');
         setError(msg);
         return;
       }
@@ -132,7 +132,7 @@ export default function SplitEditor({ config }) {
       setHistory((h) => [...h.slice(-9), { parts, cuts }]);
       setParts((ps) => [...ps.map((p) => (p.id === target.id ? { ...p, geometry: r.rest } : p)), piece, ...pins]);
       setCuts((cs) => [...cs, { part: target.id, mode, ...(isLine ? { conn: connector } : { depth: r2(depth) }), tol: r2(tolerance), dir: [r2(dir.x), r2(dir.y), r2(dir.z)], pts: opts.points.map((p) => [r2(p.x), r2(p.y), r2(p.z)]) }]);
-      if (r.note === 'thin') setError(tx('Cut done. The face is too thin for a connector, so none was added.', 'تمّت القصة. الوجه رفيع كتير على مسمار وصل، فما زدنا.'));
+      if (r.note === 'thin') setError(tx('Cut done. The face is too thin for a connector, so none was added.', 'تم القصّ. الوجه رفيع جداً على مسمار الوصل، فلم نُضفه.'));
       setSelectedId(piece.id);
       setPoints([]);
     } finally {
@@ -209,35 +209,35 @@ export default function SplitEditor({ config }) {
         <Link className="sd-back" to="/studio">{tx('← All templates', '→ كل الأدوات')}</Link>
         <h1>{toolName}</h1>
         <button type="button" className="sd-btn sd-ghost sd-guide-btn" onClick={() => setGuide(true)}>
-          ▶ {tx('Watch how it works (1 min)', 'شوف كيف بتشتغل (دقيقة)')}
+          ▶ {tx('Watch how it works (1 min)', 'شاهد كيف تعمل (دقيقة)')}
         </button>
         <p className="sd-muted">
           {tx('Upload your STL or 3MF, draw a loop around an area, and cut it into its own part — then give every part a colour and print it as one multicolour piece, or print the parts separately and put them together.',
-            'ارفع ملف STL أو 3MF، ارسم حلقة حوالين أي منطقة وقصّها لقطعة لحالها، وبعدين اعطي كل قطعة لون واطبعها قطعة وحدة بكذا لون، أو اطبع القطع لحالها وركّبها.')}
+            'ارفع ملف STL أو 3MF، وارسم حلقة حول أي منطقة واقطعها كقطعة مستقلة، ثم أعطِ كل قطعة لوناً واطبعها قطعة واحدة بعدّة ألوان، أو اطبع القطع منفصلة وركّبها.')}
         </p>
 
         {!model ? null : (
           <>
             <fieldset>
-              <legend>{tx('1 · Draw the cut', '١ · ارسم القصة')}</legend>
+              <legend>{tx('1 · Draw the cut', '١ · ارسم القصّ')}</legend>
               <p className="sd-help">
                 {isLine
                   ? tx('Turn the model so you see the cut from the side. Click two points, one on each side of the part: the line cuts straight through it, front to back. Drag a point to move it.',
-                    'لفّ المجسّم لتشوف مكان القصة من الجنب. كبوس نقطتين، وحدة من كل جهة من القطعة: الخط بيقصها مستقيم من قدّام لورا. اسحب أي نقطة لتحرّكها.')
+                    'أدِر المجسّم لترى مكان القصّ من الجانب. اضغط نقطتين، واحدة من كل جهة من القطعة: يقطعها الخط مستقيماً من الأمام إلى الخلف. اسحب أي نقطة لتحريكها.')
                   : tx('Turn the model so you look straight at the area. Click to place points around it — at least 3 — and drag a point to move it. To cut off a whole piece (a base, an arm), put the points beside the model, all around it.',
-                    'لفّ المجسّم لتطلّع عالمنطقة من قدّام. كبوس لتحط نقاط حواليها — 3 عالأقل — واسحب أي نقطة لتحرّكها. لتقص قطعة كاملة (قاعدة، إيد)، حط النقاط برّا المجسّم، حواليها كلها.')}
+                    'أدِر المجسّم لتنظر إلى المنطقة من الأمام. اضغط لوضع نقاط حولها — 3 على الأقل — واسحب أي نقطة لتحريكها. لقطع جزء كامل (قاعدة، يد)، ضع النقاط خارج المجسّم، حوله كله.')}
               </p>
               <div className="sd-seg" role="group" aria-label={tx('Cut type', 'نوع القص')}>
                 <button type="button" className={mode === 'through' ? 'on' : ''} aria-pressed={mode === 'through'} onClick={() => setMode('through')}>{tx('Through', 'قص كامل')}</button>
-                <button type="button" className={mode === 'depth' ? 'on' : ''} aria-pressed={mode === 'depth'} onClick={() => setMode('depth')}>{tx('Depth (inlay)', 'قص بعمق (تلبيسة)')}</button>
+                <button type="button" className={mode === 'depth' ? 'on' : ''} aria-pressed={mode === 'depth'} onClick={() => setMode('depth')}>{tx('Depth (inlay)', 'قصّ بعمق (تلبيسة)')}</button>
                 <button type="button" className={mode === 'line' ? 'on' : ''} aria-pressed={mode === 'line'} onClick={() => { setMode('line'); setPoints((p) => p.slice(0, 2)); }}>{tx('Straight line', 'خط مستقيم')}</button>
               </div>
               <small className="sd-hint">
                 {mode === 'through'
-                  ? tx('Cuts straight through the whole model, along your view.', 'بيقص عالمجسّم كلو من قدّام لورا، باتجاه نظرك.')
+                  ? tx('Cuts straight through the whole model, along your view.', 'يقطع المجسّم كله من الأمام إلى الخلف، باتجاه نظرك.')
                   : mode === 'line'
-                    ? tx('Splits a part in two along a flat cut — for big models that don’t fit the printer, or to print without supports.', 'بيقسم القطعة لتنين بقصة مسطّحة — للمجسّمات الكبيرة اللي ما بتساع بالطابعة، أو لتنطبع بلا سبورت.')
-                    : tx('Cuts only a layer from the surface — great for faces, eyes, logos.', 'بيقص طبقة من الوجه بس — حلو للوجوه والعيون والشعارات.')}
+                    ? tx('Splits a part in two along a flat cut — for big models that don’t fit the printer, or to print without supports.', 'يقسم القطعة إلى اثنتين بقصّ مسطّح — للمجسّمات الكبيرة التي لا تتّسع في الطابعة، أو لتُطبع دون دعامات.')
+                    : tx('Cuts only a layer from the surface — great for faces, eyes, logos.', 'يقطع طبقة من الوجه فقط — مناسب للوجوه والعيون والشعارات.')}
               </small>
               {mode === 'depth' && (
                 <div className="sd-field">
@@ -251,18 +251,18 @@ export default function SplitEditor({ config }) {
               )}
               {isLine && (
                 <div className="sd-field">
-                  <label>{tx('Connectors on the cut', 'وصلات عالقصة')}</label>
-                  <div className="sd-seg" role="group" aria-label={tx('Connectors on the cut', 'وصلات عالقصة')}>
+                  <label>{tx('Connectors on the cut', 'وصلات على القصّ')}</label>
+                  <div className="sd-seg" role="group" aria-label={tx('Connectors on the cut', 'وصلات على القصّ')}>
                     <button type="button" className={connector === 'pins' ? 'on' : ''} aria-pressed={connector === 'pins'} onClick={() => setConnector('pins')}>{tx('Pins', 'مسامير')}</button>
-                    <button type="button" className={connector === 'peg' ? 'on' : ''} aria-pressed={connector === 'peg'} onClick={() => setConnector('peg')}>{tx('Peg + hole', 'لسان وجورة')}</button>
-                    <button type="button" className={connector === 'none' ? 'on' : ''} aria-pressed={connector === 'none'} onClick={() => setConnector('none')}>{tx('None', 'بلا')}</button>
+                    <button type="button" className={connector === 'peg' ? 'on' : ''} aria-pressed={connector === 'peg'} onClick={() => setConnector('peg')}>{tx('Peg + hole', 'لسان وتجويف')}</button>
+                    <button type="button" className={connector === 'none' ? 'on' : ''} aria-pressed={connector === 'none'} onClick={() => setConnector('none')}>{tx('None', 'دون')}</button>
                   </div>
                   <small>
                     {connector === 'pins'
-                      ? tx('A hole in both faces and a loose pin to print: the pieces line up exactly when you glue them.', 'جورة بالوجهين ومسمار بينطبع لحالو: القطع بتركب مظبوط وقت تلزقها.')
+                      ? tx('A hole in both faces and a loose pin to print: the pieces line up exactly when you glue them.', 'تجويف في الوجهين ومسمار يُطبع منفصلاً: تركب القطع بدقة عند لصقها.')
                       : connector === 'peg'
-                        ? tx('A peg on one face and a hole in the other — no extra part to print.', 'لسان على وجه وجورة بالتاني — بلا قطعة زيادة للطباعة.')
-                        : tx('Flat faces, nothing added.', 'وجوه مسطّحة، بلا إضافات.')}
+                        ? tx('A peg on one face and a hole in the other — no extra part to print.', 'لسان على وجه وتجويف في الآخر — دون قطعة إضافية للطباعة.')
+                        : tx('Flat faces, nothing added.', 'وجوه مسطّحة، دون إضافات.')}
                   </small>
                 </div>
               )}
@@ -270,23 +270,23 @@ export default function SplitEditor({ config }) {
                 <label htmlFor="split-gap">{tx('Fit gap', 'فراغ التركيب')}</label>
                 <div className="sd-range">
                   <input id="split-gap" type="range" min="0" max="0.5" step="0.05" value={tolerance} onChange={(e) => setTolerance(e.target.value)} />
-                  <input type="number" min="0" max="1" step="0.05" value={tolerance} onChange={(e) => setTolerance(e.target.value)} aria-label={tx('Fit gap in mm', 'فراغ التركيب بالمم')} />
+                  <input type="number" min="0" max="1" step="0.05" value={tolerance} onChange={(e) => setTolerance(e.target.value)} aria-label={tx('Fit gap in mm', 'فراغ التركيب بالمليمتر')} />
                   <span className="sd-unit">mm</span>
                 </div>
-                <small>{tx('A small gap so the printed parts slide into each other. 0 for one multicolour print.', 'فراغ صغير حتى القطع المطبوعة تفوت ببعض. خلّيه 0 إذا رح تطبعها قطعة وحدة بكذا لون.')}</small>
+                <small>{tx('A small gap so the printed parts slide into each other. 0 for one multicolour print.', 'فراغ صغير لتدخل القطع المطبوعة في بعضها. اجعله 0 إذا كنت ستطبعها قطعة واحدة بعدّة ألوان.')}</small>
               </div>
               <div className="sd-actions">
                 <button type="button" className={`sd-btn ${drawing ? 'sd-ghost' : ''}`} aria-pressed={drawing} onClick={() => setDrawing((d) => !d)}>
-                  {drawing ? tx('Drawing: on', 'الرسم: شغّال') : tx('Drawing: off (rotate only)', 'الرسم: موقّف (تدوير بس)')}
+                  {drawing ? tx('Drawing: on', 'الرسم: يعمل') : tx('Drawing: off (rotate only)', 'الرسم: متوقّف (تدوير فقط)')}
                 </button>
-                <button type="button" className="sd-btn" disabled={!points.length} onClick={() => setPoints((p) => p.slice(0, -1))}>{tx('Undo point', 'شيل آخر نقطة')}</button>
+                <button type="button" className="sd-btn" disabled={!points.length} onClick={() => setPoints((p) => p.slice(0, -1))}>{tx('Undo point', 'احذف آخر نقطة')}</button>
                 <button type="button" className="sd-btn" disabled={!points.length} onClick={() => setPoints([])}>{tx('Clear', 'امسح')}</button>
               </div>
               <div className="sd-actions mt-2">
                 <button type="button" className="sd-btn sd-primary" disabled={points.length < (isLine ? 2 : 3) || !target || !!busy || explode} onClick={doSplit}>
-                  {busy === 'cutting' ? tx('Cutting…', 'عم يقص…') : isLine ? tx('Cut along the line', 'قص عالخط') : tx(`Cut (${points.length} points)`, `قص (${points.length} نقاط)`)}
+                  {busy === 'cutting' ? tx('Cutting…', 'جارٍ القصّ…') : isLine ? tx('Cut along the line', 'قصّ على الخط') : tx(`Cut (${points.length} points)`, `قصّ (${points.length} نقاط)`)}
                 </button>
-                <button type="button" className="sd-btn sd-link" disabled={!history.length || !!busy} onClick={undoSplit}>{tx('Undo last cut', 'رجّع آخر قصة')}</button>
+                <button type="button" className="sd-btn sd-link" disabled={!history.length || !!busy} onClick={undoSplit}>{tx('Undo last cut', 'تراجع عن آخر قصّ')}</button>
               </div>
             </fieldset>
 
@@ -306,22 +306,22 @@ export default function SplitEditor({ config }) {
                         <input type="color" value={p.color} onChange={(e) => setPart(p.id, { color: e.target.value })} aria-label={p.name} />
                       )}
                       <button type="button" className="sd-btn sd-split-eye" aria-pressed={!p.hidden} onClick={() => setPart(p.id, { hidden: !p.hidden })}
-                        title={p.hidden ? tx('Show', 'بيّن') : tx('Hide', 'خبّي')} aria-label={p.hidden ? tx('Show part', 'بيّن القطعة') : tx('Hide part', 'خبّي القطعة')}>
+                        title={p.hidden ? tx('Show', 'أظهر') : tx('Hide', 'أخفِ')} aria-label={p.hidden ? tx('Show part', 'أظهر القطعة') : tx('Hide part', 'أخفِ القطعة')}>
                         {p.hidden ? '◌' : '●'}
                       </button>
                     </div>
                   </li>
                 ))}
               </ul>
-              <small className="sd-hint">{tx('Hide a part to reach the area behind it.', 'خبّي قطعة لتوصل للمنطقة اللي وراها.')}</small>
+              <small className="sd-hint">{tx('Hide a part to reach the area behind it.', 'أخفِ قطعة لتصل إلى المنطقة التي خلفها.')}</small>
               {parts.length > 1 && (
                 <button type="button" className={`sd-btn mt-2 ${explode ? 'sd-primary' : ''}`} aria-pressed={explode} onClick={() => setExplode((x) => !x)}>
-                  {explode ? tx('Put the parts back together', 'رجّع القطع لمحلها') : tx('Pull the parts apart (view only)', 'فكّ القطع عن بعض (للعرض)')}
+                  {explode ? tx('Put the parts back together', 'أعِد القطع إلى مكانها') : tx('Pull the parts apart (view only)', 'فكّ القطع عن بعضها (للعرض)')}
                 </button>
               )}
             </fieldset>
 
-            <button type="button" className="sd-btn sd-link" onClick={() => fileRef.current?.click()}>{tx('Open another file', 'افتح ملف تاني')}</button>
+            <button type="button" className="sd-btn sd-link" onClick={() => fileRef.current?.click()}>{tx('Open another file', 'افتح ملفاً آخر')}</button>
           </>
         )}
         <input ref={fileRef} type="file" accept=".stl,.3mf,model/stl,model/3mf" hidden onChange={onPick} />
@@ -346,29 +346,29 @@ export default function SplitEditor({ config }) {
               >
                 <span className="photo-drop-icon" aria-hidden="true">⬡</span>
                 <div className="photo-drop-text">
-                  {busy === 'loading' ? tx('Opening your model…', 'عم نفتح المجسّم…') : (
+                  {busy === 'loading' ? tx('Opening your model…', 'جارٍ فتح المجسّم…') : (
                     <>
-                      {tx('Drag your STL or 3MF here, or', 'اسحب ملف STL أو 3MF لهون، أو')}{' '}
-                      <span className="photo-drop-link">{tx('choose a file', 'اختار ملف')}</span>
+                      {tx('Drag your STL or 3MF here, or', 'اسحب ملف STL أو 3MF إلى هنا، أو')}{' '}
+                      <span className="photo-drop-link">{tx('choose a file', 'اختر ملفاً')}</span>
                     </>
                   )}
                 </div>
-                <small className="sd-muted">{tx('Up to 120 MB. Big, detailed models (over a million triangles) can be slow to cut.', 'لحد 120 MB. المجسّمات الكبيرة كتير (أكتر من مليون مثلث) ممكن يطوّل قصها.')}</small>
+                <small className="sd-muted">{tx('Up to 120 MB. Big, detailed models (over a million triangles) can be slow to cut.', 'حتى 120 MB. قد يستغرق قصّ المجسّمات الكبيرة جداً (أكثر من مليون مثلث) وقتاً أطول.')}</small>
               </div>
               <button type="button" className="sd-guide-card" onClick={() => setGuide(true)}>
                 <img src={`/media/split-guide-${lang === 'ar' ? 'ar' : 'en'}.jpg`} alt="" loading="lazy" />
                 <span className="sd-guide-play" aria-hidden="true">▶</span>
-                <span className="sd-guide-label">{tx('First time? Watch the 1-minute guide', 'أول مرة؟ شوف الشرح (دقيقة وحدة)')}</span>
+                <span className="sd-guide-label">{tx('First time? Watch the 1-minute guide', 'أول مرة؟ شاهد الشرح (دقيقة واحدة)')}</span>
               </button>
             </div>
           )}
-          {busy === 'cutting' && <div className="sd-badge">{tx('Cutting… big models can take a little while', 'عم يقص… المجسّمات الكبيرة بتاخد شوي وقت')}</div>}
+          {busy === 'cutting' && <div className="sd-badge">{tx('Cutting… big models can take a little while', 'جارٍ القصّ… المجسّمات الكبيرة تستغرق بعض الوقت')}</div>}
           {error && <div className="sd-badge sd-err" role="alert">{error}</div>}
           {model && explode && !busy && !error && (
-            <div className="sd-badge">{tx('Parts pulled apart to look at them. Put them back to keep cutting.', 'القطع مفكوكة للعرض. رجّعها لتكمّل قص.')}</div>
+            <div className="sd-badge">{tx('Parts pulled apart to look at them. Put them back to keep cutting.', 'القطع مفكوكة للعرض. أعِدها لتتابع القصّ.')}</div>
           )}
           {model && drawing && !explode && !points.length && !busy && !error && (
-            <div className="sd-badge">{tx('Click to place the first point', 'كبوس لتحط أول نقطة')}</div>
+            <div className="sd-badge">{tx('Click to place the first point', 'اضغط لوضع أول نقطة')}</div>
           )}
         </div>
         {model && (
@@ -384,17 +384,17 @@ export default function SplitEditor({ config }) {
             )}
             <div className="sd-actions">
               <button className="sd-btn sd-primary" disabled={!visible.length || !!busy} onClick={() => download(() => exportBambu3MF(parts, fileName))}
-                title={tx('One multicolour file for Bambu Studio / Orca: the parts stay in place, each in its colour', 'ملف واحد بكذا لون لـ Bambu Studio / Orca: القطع بمحلها وكل وحدة بلونها')}>
-                {tx('3MF, multicolour', '3MF بكذا لون')}{tag}
+                title={tx('One multicolour file for Bambu Studio / Orca: the parts stay in place, each in its colour', 'ملف واحد بعدّة ألوان لـ Bambu Studio / Orca: القطع في مكانها وكلّ منها بلونها')}>
+                {tx('3MF, multicolour', '3MF بعدّة ألوان')}{tag}
               </button>
               <button className="sd-btn" disabled={!visible.length || !!busy} onClick={() => download(() => exportSTLParts(parts, fileName))}
-                title={tx('A ZIP with one STL per part, to print them separately', 'ZIP فيه STL لكل قطعة، لتطبعهن لحالهن')}>
+                title={tx('A ZIP with one STL per part, to print them separately', 'ZIP فيه STL لكل قطعة، لطباعتها منفصلة')}>
                 {tx('STL per part (ZIP)', 'STL لكل قطعة (ZIP)')}{tag}
               </button>
             </div>
             {cost > 0 && (
               <p className="sd-credit-line">
-                {tx('Downloading costs', 'التنزيل بيكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('(once, for both formats). Changing the colours afterwards is free.', '(مرة وحدة للصيغتين). تغيير الألوان بعدها ببلاش.')}
+                {tx('Downloading costs', 'التنزيل يكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('(once, for both formats). Changing the colours afterwards is free.', '(مرة واحدة للصيغتين). تغيير الألوان بعدها مجاني.')}
                 {token && balance !== null && <> {tx('Your balance:', 'رصيدك:')} <b>{balance}</b>.</>} <Link to="/credits">{tx('Top up', 'اشحن رصيدك')}</Link>
               </p>
             )}
@@ -404,9 +404,9 @@ export default function SplitEditor({ config }) {
 
       {guide && (
         <div className="sd-modal-bg" onClick={() => setGuide(false)}>
-          <div className="sd-modal sd-guide-modal" role="dialog" aria-label={tx('How the split tool works', 'كيف بيشتغل قص المجسّم')} onClick={(e) => e.stopPropagation()}>
+          <div className="sd-modal sd-guide-modal" role="dialog" aria-label={tx('How the split tool works', 'كيف يعمل قصّ المجسّم')} onClick={(e) => e.stopPropagation()}>
             <button className="sd-x" onClick={() => setGuide(false)} aria-label={tx('Close', 'إغلاق')}>×</button>
-            <h3>{tx('How it works', 'كيف بتشتغل')}</h3>
+            <h3>{tx('How it works', 'كيف تعمل')}</h3>
             <video
               key={lang}
               src={`/media/split-guide-${lang === 'ar' ? 'ar' : 'en'}.mp4`}
@@ -427,8 +427,8 @@ export default function SplitEditor({ config }) {
             <button className="sd-x" onClick={() => setGate(null)} aria-label={tx('Close', 'إغلاق')}>×</button>
             {gate.step === 'login' ? (
               <>
-                <h3>{tx('Log in to download the files', 'سجّل الدخول لتنزّل الملفات')}</h3>
-                <p className="sd-muted">{tx('Downloading costs', 'التنزيل بيكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b>. {tx('Your cuts are lost if you leave this page, so log in in a new tab, then come back and download.', 'القصّات بتروح إذا تركت الصفحة، فسجّل الدخول بتبويب جديد وارجع نزّل.')}</p>
+                <h3>{tx('Log in to download the files', 'سجّل الدخول لتنزيل الملفات')}</h3>
+                <p className="sd-muted">{tx('Downloading costs', 'التنزيل يكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b>. {tx('Your cuts are lost if you leave this page, so log in in a new tab, then come back and download.', 'تضيع القصّات إذا غادرت الصفحة، لذا سجّل الدخول في تبويب جديد ثم عُد ونزّل.')}</p>
                 <div className="sd-row">
                   <a className="sd-btn sd-primary" href="/login" target="_blank" rel="noreferrer">{tx('Log in (new tab)', 'تسجيل الدخول (تبويب جديد)')}</a>
                 </div>
@@ -436,7 +436,7 @@ export default function SplitEditor({ config }) {
             ) : gate.step === 'low' ? (
               <>
                 <h3>{tx('Not enough credits', 'رصيدك لا يكفي')}</h3>
-                <p className="sd-muted">{tx('Downloading needs', 'التنزيل بيحتاج')} <b>{cost} {tx('credits', 'كريدت')}</b>{tx(', and you have', '، ورصيدك')} <b>{balance ?? 0}</b>.</p>
+                <p className="sd-muted">{tx('Downloading needs', 'التنزيل يحتاج')} <b>{cost} {tx('credits', 'كريدت')}</b>{tx(', and you have', '، ورصيدك')} <b>{balance ?? 0}</b>.</p>
                 <div className="sd-row">
                   <a className="sd-btn sd-primary" href="/credits" target="_blank" rel="noreferrer">{tx('Top up (new tab)', 'اشحن رصيدك (تبويب جديد)')}</a>
                   <button className="sd-btn" onClick={() => setGate(null)}>{tx('Later', 'لاحقاً')}</button>
@@ -446,7 +446,7 @@ export default function SplitEditor({ config }) {
               <>
                 <h3>{tx('Download the files', 'تنزيل الملفات')}</h3>
                 <p>{tx('This uses', 'سيُخصم')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('from your balance', 'من رصيدك')}{balance !== null && <> (<span dir="ltr">{balance} → {Math.max(0, balance - cost)}</span>)</>}.</p>
-                <p className="sd-muted small">{tx('After that, both formats of these same cuts download free, even after you change the colours.', 'بعدها الصيغتين لنفس القصّات بينزلوا ببلاش، حتى لو غيّرت الألوان.')}</p>
+                <p className="sd-muted small">{tx('After that, both formats of these same cuts download free, even after you change the colours.', 'بعدها تُنزَّل الصيغتان للقصّات نفسها مجاناً، حتى لو غيّرت الألوان.')}</p>
                 {gate.error && <p className="sd-error">{gate.error}</p>}
                 <div className="sd-row">
                   <button className="sd-btn sd-primary" disabled={gate.step === 'busy'} onClick={confirmDownload}>

@@ -33,7 +33,7 @@ function cone(xBase, xTip, rBase, r) {
 export default {
   id: 'embosser',
   name: 'ختم نافر للورق',
-  description: 'كبّاسة بمفصلة بتنطبع جاهزة: الاسم أو الشعار بارز بجهة وغاطس بالجهة التانية. بتحط الورقة بالنص وبتكبس، فبيطلع الاسم نافر عالورق. للبطاقات والأكياس وعلب الهدايا.',
+  description: 'مكبس بمفصلة يُطبع جاهزاً: الاسم أو الشعار بارز في جهة وغائر في الجهة الأخرى. تضع الورقة في الوسط وتضغط، فيظهر الاسم نافراً على الورق. للبطاقات والأكياس وعلب الهدايا.',
   category: 'أعمال',
   params: [
     { key: 'line1', label: 'السطر الأول', type: 'text', default: '3DSTL', maxLength: 24, group: 'النص' },
@@ -74,13 +74,13 @@ export default {
     const lines = [p.line1, p.line2].map((t) => (t || '').trim()).filter(Boolean);
     const useLogo = !!p.logo;
     const logoOnly = useLogo && p.logoPos === 'only';
-    if (!lines.length && !useLogo) throw new Error('اكتب الاسم أو ارفع شعار');
+    if (!lines.length && !useLogo) throw new Error('اكتب الاسم أو ارفع شعاراً');
 
     let logo = [];
     let area = { cx: 0, cy, w: ib.w, h: ib.h };
     if (useLogo) {
       const t = await traceImage(p.logo, { threshold: p.logoDark });
-      if (!t.contours.length) throw new Error('ما لقينا شي بالشعار — جرّب تغيّر «قتامة الشعار»');
+      if (!t.contours.length) throw new Error('لم نجد شيئاً في الشعار — جرّب تغيير «قتامة الشعار»');
       const lb = bounds2(t.contours);
       let la;
       if (logoOnly || !lines.length) la = { cx: 0, cy, w: ib.w, h: ib.h };
@@ -110,7 +110,7 @@ export default {
     }
     // very thin strokes don't emboss: thicken them a touch, then keep inside the pad
     const art = intersection(offset(union(text, logo), 0.15), inner);
-    if (!art.length) throw new Error('الكتابة صغيرة كتير على هالحجم — كبّر الختم');
+    if (!art.length) throw new Error('الكتابة صغيرة جداً على هذا الحجم — كبّر الختم');
 
     // plate B: the mirror of A across the hinge, with the art sunk in (a little wider for the paper)
     const plateB = flipY(plateA);
@@ -128,7 +128,7 @@ export default {
     const pieces = (n) => (L - (n - 1) * xg) / n;
     const n = pieces(5) >= 2 * sockDepth + 2 ? 5 : 3; // narrow embossers get 3 pieces
     const seg = pieces(n);
-    if (seg < 2 * sockDepth + 1.2) throw new Error('الختم ضيّق كتير على المفصلة — كبّر العرض');
+    if (seg < 2 * sockDepth + 1.2) throw new Error('الختم ضيّق جداً على المفصلة — كبّر العرض');
     const xs = Array.from({ length: n }, (_, k) => { const x0 = -L / 2 + k * (seg + xg); return [x0, x0 + seg]; });
 
     const hingeA = [];

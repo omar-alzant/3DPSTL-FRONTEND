@@ -79,7 +79,7 @@ function tree(R) {
 export default {
   id: 'christmas-ornament',
   name: 'زينة الميلاد',
-  description: 'ندفة ثلج مختلفة لكل رقم تصميم، أو نجمة أو شجرة أو كرة، مع اسم اختياري وحلقة للتعليق على الشجرة. هدية حلوة لموسم الأعياد.',
+  description: 'ندفة ثلج مختلفة لكل رقم تصميم، أو نجمة أو شجرة أو كرة، مع اسم اختياري وحلقة للتعليق على الشجرة. هدية جميلة لموسم الأعياد.',
   category: 'مناسبات',
   params: [
     { key: 'kind', label: 'الشكل', type: 'select', default: 'snowflake', group: 'الشكل',

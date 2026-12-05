@@ -35,7 +35,7 @@ export function buildFromGray(p, gray) {
     const bx = R + p.maxT + outerR + 10; // beside the shade on the bed
     const floorT = 2;
     const pocketR = p.puckD / 2 + 0.6;
-    if (pocketR > R - 3) throw new Error('الضو أعرض من الأباجورة — كبّر القطر أو صغّر قطر الضو');
+    if (pocketR > R - 3) throw new Error('الضوء أعرض من الأباجورة — كبّر القطر أو صغّر قطر الضوء');
     const disc = circle(bx, 0, outerR, 128);
     const pocket = circle(bx, 0, pocketR, 96);
     const cable = roundRect(bx + outerR / 2, 0, outerR + 2, 7, 1); // slot from the pocket to the edge
@@ -51,36 +51,36 @@ export function buildFromGray(p, gray) {
 export default {
   id: 'photo-lampshade',
   name: 'أباجورة من صورة',
-  description: 'صورتك ملفوفة على أسطوانة مضيئة: بتبيّن الصورة لما يضوي جوّاتها ضو LED. مع قاعدة فيها محل للضو وللشريط. اطبعها بالأبيض.',
+  description: 'صورتك ملفوفة على أسطوانة مضيئة: تظهر الصورة عندما يُضاء ضوء LED داخلها. مع قاعدة فيها مكان للضوء وللسلك. اطبعها بالأبيض.',
   category: 'هدايا',
   params: [
     { key: 'image', label: 'الصورة', type: 'image', default: '', group: 'الصورة', maxSize: 1200 },
-    { key: 'repeat', label: 'كم مرة تتكرّر الصورة حوالين', type: 'number', min: 1, max: 4, step: 1, default: 1, group: 'الصورة' },
+    { key: 'repeat', label: 'كم مرة تتكرّر الصورة حول', type: 'number', min: 1, max: 4, step: 1, default: 1, group: 'الصورة' },
     { key: 'contrast', label: 'التباين', type: 'number', min: 0.6, max: 2, step: 0.05, default: 1, group: 'الصورة' },
-    { key: 'diameter', label: 'القطر من جوّا', type: 'number', min: (p) => (p.base ? Math.max(60, p.puckD + 8) : 60), max: 160, step: 1, unit: 'مم', default: 80, group: 'المقاس' },
+    { key: 'diameter', label: 'القطر الداخلي', type: 'number', min: (p) => (p.base ? Math.max(60, p.puckD + 8) : 60), max: 160, step: 1, unit: 'مم', default: 80, group: 'المقاس' },
     { key: 'rim', label: 'عرض الحافة فوق وتحت', type: 'number', min: 0, max: 10, step: 0.5, unit: 'مم', default: 3, group: 'المقاس' },
     { key: 'minT', label: 'أرفع سماكة (الأبيض)', type: 'number', min: 0.4, max: 1.6, step: 0.1, unit: 'مم', default: 0.8, group: 'السماكة' },
     { key: 'maxT', label: 'أعرض سماكة (الأسود)', type: 'number', min: 2, max: 5, step: 0.1, unit: 'مم', default: 3, group: 'السماكة' },
     { key: 'detail', label: 'الدقّة', type: 'select', default: '0.45', group: 'السماكة',
       options: [{ value: '0.6', label: 'عادية (أسرع)' }, { value: '0.45', label: 'عالية' }, { value: '0.35', label: 'عالية جداً (أبطأ)' }] },
-    { key: 'base', label: 'قاعدة للضو', type: 'checkbox', default: true, group: 'القاعدة' },
-    { key: 'puckD', label: 'قطر ضو الـ LED', type: 'number', min: 30, max: (p) => Math.min(120, p.diameter - 8), step: 1, unit: 'مم', default: 60, group: 'القاعدة', show: (p) => p.base },
-    { key: 'puckH', label: 'سماكة ضو الـ LED', type: 'number', min: 5, max: 30, step: 0.5, unit: 'مم', default: 12, group: 'القاعدة', show: (p) => p.base },
+    { key: 'base', label: 'قاعدة للضوء', type: 'checkbox', default: true, group: 'القاعدة' },
+    { key: 'puckD', label: 'قطر ضوء الـ LED', type: 'number', min: 30, max: (p) => Math.min(120, p.diameter - 8), step: 1, unit: 'مم', default: 60, group: 'القاعدة', show: (p) => p.base },
+    { key: 'puckH', label: 'سماكة ضوء الـ LED', type: 'number', min: 5, max: 30, step: 0.5, unit: 'مم', default: 12, group: 'القاعدة', show: (p) => p.base },
     { key: 'color', label: 'لون الأباجورة (الأبيض أفضل)', type: 'color', default: '#f5f5f5', group: 'الألوان' },
     { key: 'baseColor', label: 'لون القاعدة', type: 'color', default: '#111111', group: 'الألوان', show: (p) => p.base },
   ],
   fonts: () => [],
   async build(p) {
-    if (!p.image) throw new Error('ارفع صورة — الصور العريضة (بانوراما) بتطلع أحلى حوالين الأباجورة');
-    if (p.maxT <= p.minT + 0.4) throw new Error('«أعرض سماكة» لازم تكون أكبر من «أرفع سماكة» بـ 0.5 مم على الأقل');
+    if (!p.image) throw new Error('ارفع صورة — الصور العريضة (بانوراما) تبدو أجمل حول الأباجورة');
+    if (p.maxT <= p.minT + 0.4) throw new Error('«أعرض سماكة» يجب أن تكون أكبر من «أرفع سماكة» بـ 0.5 مم على الأقل');
     const C = Math.PI * p.diameter;
     let cols = Math.round(C / Math.round(p.repeat) / Number(p.detail));
     const probe = await loadGray(p.image, 16);
     const rowsFor = (c) => Math.round(c * probe.aspect);
     while (cols * Math.round(p.repeat) * rowsFor(cols) > MAX_CELLS) cols = Math.floor(cols * 0.9);
     const H = (C / Math.round(p.repeat)) * probe.aspect + 2 * p.rim;
-    if (H > 240) throw new Error(`الأباجورة رح تطلع ${Math.round(H)} مم طول — صغّر القطر أو كرّر الصورة أكتر`);
-    if (H < 30) throw new Error('الصورة عريضة كتير — الأباجورة رح تطلع قصيرة؛ خفّف التكرار أو استعمل صورة أطول');
+    if (H > 240) throw new Error(`ستخرج الأباجورة ${Math.round(H)} مم طولاً — صغّر القطر أو كرّر الصورة أكثر`);
+    if (H < 30) throw new Error('الصورة عريضة جداً — ستخرج الأباجورة قصيرة؛ خفّف التكرار أو استعمل صورة أطول');
     const gray = await loadGray(p.image, cols);
     return buildFromGray(p, gray).parts;
   },

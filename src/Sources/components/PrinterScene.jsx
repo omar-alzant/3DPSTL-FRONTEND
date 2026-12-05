@@ -69,7 +69,7 @@ export default function PrinterScene() {
   const tubeStart = active >= 0 ? SP[active] : SP[spoolOf(N - 1)];
 
   return (
-    <figure className="hm-printer" role="img" aria-label={tx('A 3D printer printing a colourful vase, layer by layer', 'طابعة ثلاثية الأبعاد عم تطبع مزهرية ملوّنة طبقة طبقة')}>
+    <figure className="hm-printer" role="img" aria-label={tx('A 3D printer printing a colourful vase, layer by layer', 'طابعة ثلاثية الأبعاد تطبع مزهرية ملوّنة طبقةً طبقة')}>
       <svg viewBox="0 0 400 460" aria-hidden="true">
         <defs>
           <linearGradient id="pr-chamber" x1="0" y1="0" x2="0" y2="1">

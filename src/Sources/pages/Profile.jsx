@@ -125,7 +125,7 @@ export default function ProfilePage() {
       localStorage.setItem("Profile", JSON.stringify(merged));
       localStorage.removeItem("profile"); // old wrong key
       setAuthProfile(merged);
-      showToast(tx('Profile updated!', 'تحدّث الحساب!'), "success");
+      showToast(tx('Profile updated!', 'تم تحديث الحساب!'), "success");
     } catch (err) {
       showToast(err.message || tx('Failed to update the profile!', 'تعذّر تحديث الحساب!'), "danger");
     }
@@ -150,9 +150,9 @@ export default function ProfilePage() {
   
 
   const changePassword = async () => {
-    if (!currentEmail.trim()) return showToast(tx('Please type your email to confirm.', 'اكتب إيميلك للتأكيد.'), "danger");
-    if (password.length < 6) return showToast(tx('Password must be at least 6 characters.', 'كلمة السر لازم تكون 6 أحرف على الأقل.'), "danger");
-    if (password !== confirmPassword) return showToast(tx('The two passwords don\'t match.', 'كلمتين السر مش متل بعض.'), "danger");
+    if (!currentEmail.trim()) return showToast(tx('Please type your email to confirm.', 'اكتب بريدك الإلكتروني للتأكيد.'), "danger");
+    if (password.length < 6) return showToast(tx('Password must be at least 6 characters.', 'يجب أن تكون كلمة السر 6 أحرف على الأقل.'), "danger");
+    if (password !== confirmPassword) return showToast(tx('The two passwords don\'t match.', 'كلمتا السر غير متطابقتين.'), "danger");
     const res = await fetch(
       `${authUrl}/updatePwd`,
       {
@@ -169,7 +169,7 @@ export default function ProfilePage() {
     if (res.ok && !data.error) {
         // the server issues a new session token — keep it, otherwise the next request logs the user out
         if (data.token) saveToken(data.token);
-        showToast(tx('Password updated successfully!', 'تغيّرت كلمة السر!'), "success");
+        showToast(tx('Password updated successfully!', 'تم تغيير كلمة السر!'), "success");
         setPassword("")
         setConfirmPassword("")
         setCurrentEmail("")
@@ -253,7 +253,7 @@ export default function ProfilePage() {
             <InputGroup>
               <Form.Control
                 type={'text' }
-                placeholder={tx('Your Email', 'إيميلك')}
+                placeholder={tx('Your Email', 'بريدك الإلكتروني')}
                 value={currentEmail}
                 onChange={e => setCurrentEmail(e.target.value)}
                 required
@@ -312,7 +312,7 @@ export default function ProfilePage() {
       <h6 className="mt-3 mb-2">{tx('Shop orders', 'طلبات المتجر')}</h6>
 
       {orders.length === 0 ? (
-        <p>{tx('No orders found.', 'ما في طلبات.')}</p>
+        <p>{tx('No orders found.', 'لا توجد طلبات.')}</p>
       ) : (
         orders.map((order) => (
           <Card key={order.id} className="mb-3 p-3 shadow-sm">

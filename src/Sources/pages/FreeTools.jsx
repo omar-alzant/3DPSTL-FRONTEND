@@ -19,12 +19,12 @@ function Fix3mf() {
     setState({ msg: tx('Checking…', 'جارٍ الفحص…'), ok: null });
     try {
       const buf = new Uint8Array(await file.arrayBuffer());
-      if (buf.length < 4 || buf[0] !== 0x50 || buf[1] !== 0x4b) throw new Error(tx('This isn\'t a 3MF or ZIP file — make sure you picked the file you got on WhatsApp', 'هالملف مش ملف 3MF ولا ZIP — تأكّد إنك اخترت الملف يلي وصلك على واتساب'));
+      if (buf.length < 4 || buf[0] !== 0x50 || buf[1] !== 0x4b) throw new Error(tx('This isn\'t a 3MF or ZIP file — make sure you picked the file you got on WhatsApp', 'هذا الملف ليس ملف 3MF ولا ZIP — تأكّد أنك اخترت الملف الذي وصلك عبر واتساب'));
       let names = [];
       unzipSync(buf, { filter: (f) => { names.push(f.name); return false; } }); // list only, nothing extracted
       names = names.map((n) => n.toLowerCase());
       const is3mf = names.some((n) => n.endsWith('3dmodel.model')) || names.includes('[content_types].xml');
-      if (!is3mf) throw new Error(tx('This ZIP has no 3MF inside — it may be a normal zip with other files', 'هالـ ZIP ما فيه ملف 3MF — ممكن يكون ملف مضغوط عادي فيه ملفات تانية'));
+      if (!is3mf) throw new Error(tx('This ZIP has no 3MF inside — it may be a normal zip with other files', 'ملف الـ ZIP هذا لا يحتوي على ملف 3MF — قد يكون ملفاً مضغوطاً عادياً فيه ملفات أخرى'));
       const base = file.name.replace(/(\.3mf)?(\.zip)?$/i, '') || 'model';
       const blob = new Blob([buf], { type: 'model/3mf' });
       const a = document.createElement('a');
@@ -34,7 +34,7 @@ function Fix3mf() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      setState({ msg: tx(`✓ Done — «${base}.3mf» downloaded. Open it in your slicer as usual.`, `✓ تم — نزل «${base}.3mf». افتحه بالـ slicer متل العادة.`), ok: true });
+      setState({ msg: tx(`✓ Done — «${base}.3mf» downloaded. Open it in your slicer as usual.`, `✓ تم — نُزّل «${base}.3mf». افتحه في برنامج التقطيع كالمعتاد.`), ok: true });
     } catch (e) {
       setState({ msg: e.message || tx('Couldn\'t open the file', 'تعذّر فتح الملف'), ok: false });
     }
@@ -42,9 +42,9 @@ function Fix3mf() {
 
   return (
     <section className="hm-section ft-tool" id="fix-3mf">
-      <h2 className="hm-h2">{tx('Fix a 3MF file sent on WhatsApp', 'تصليح ملف 3MF بعتوه على واتساب')}</h2>
+      <h2 className="hm-h2">{tx('Fix a 3MF file sent on WhatsApp', 'إصلاح ملف 3MF أُرسل عبر واتساب')}</h2>
       <p className="hm-sub">
-        {tx('WhatsApp sometimes turns .3mf files into .zip, so they won\'t open in the slicer. Pick the file here and it comes back as .3mf. The file isn\'t uploaded anywhere — everything happens on your device.', 'واتساب أحياناً بيحوّل ملفات .3mf لـ .zip، فما بيفتحوا بالـ slicer. اختار الملف هون وبيرجع .3mf متل ما كان. الملف ما بينرفع لأي مكان — كل شي بيصير على جهازك.')}
+        {tx('WhatsApp sometimes turns .3mf files into .zip, so they won\'t open in the slicer. Pick the file here and it comes back as .3mf. The file isn\'t uploaded anywhere — everything happens on your device.', 'يحوّل واتساب أحياناً ملفات .3mf إلى .zip، فلا تُفتح في برنامج التقطيع. اختر الملف هنا ليعود .3mf كما كان. لا يُرفع الملف إلى أي مكان — كل شيء يحدث على جهازك.')}
       </p>
       <label
         className={`ft-drop ${drag ? 'on' : ''}`}
@@ -53,8 +53,8 @@ function Fix3mf() {
         onDrop={(e) => { e.preventDefault(); setDrag(false); fix(e.dataTransfer.files?.[0]); }}
       >
         <input type="file" accept=".zip,.3mf,application/zip" onChange={(e) => { fix(e.target.files?.[0]); e.target.value = ''; }} hidden />
-        <span className="ft-drop-title">{tx('Choose the file or drop it here', 'اختار الملف أو اسحبه لهون')}</span>
-        <span className="ft-drop-sub">{tx('The .zip file you got on WhatsApp', 'ملف .zip وصلك على واتساب')}</span>
+        <span className="ft-drop-title">{tx('Choose the file or drop it here', 'اختر الملف أو اسحبه إلى هنا')}</span>
+        <span className="ft-drop-sub">{tx('The .zip file you got on WhatsApp', 'ملف .zip وصلك عبر واتساب')}</span>
       </label>
       {state.msg && <p className={`ft-msg ${state.ok === true ? 'ok' : state.ok === false ? 'err' : ''}`}>{state.msg}</p>}
     </section>
@@ -79,9 +79,9 @@ function ArabicText() {
 
   return (
     <section className="hm-section ft-tool" id="arabic-text">
-      <h2 className="hm-h2">{tx('Arabic text for slicers', 'نص عربي للـ slicer')}</h2>
+      <h2 className="hm-h2">{tx('Arabic text for slicers', 'نص عربي لبرنامج التقطيع')}</h2>
       <p className="hm-sub">
-        {tx('Slicers like Bambu Studio, Cura and PrusaSlicer write Arabic as separate, reversed letters. Type your text here, copy the result and paste it into the slicer\'s text tool — the letters come out joined and in the right order.', 'برامج متل Bambu Studio وCura وPrusaSlicer بتكتب العربي حروف مقطّعة ومقلوبة. اكتب النص هون، انسخ النتيجة والصقها بأداة النص بالـ slicer — بتطلع الحروف موصولة وبالترتيب الصح.')}
+        {tx('Slicers like Bambu Studio, Cura and PrusaSlicer write Arabic as separate, reversed letters. Type your text here, copy the result and paste it into the slicer\'s text tool — the letters come out joined and in the right order.', 'برامج مثل Bambu Studio وCura وPrusaSlicer تكتب العربية بحروف متقطّعة ومقلوبة. اكتب النص هنا، وانسخ النتيجة والصقها في أداة النص في برنامج التقطيع — فتظهر الحروف متّصلة وبالترتيب الصحيح.')}
       </p>
       <div className="ft-ar">
         <label className="ft-field">
@@ -89,13 +89,13 @@ function ArabicText() {
           <textarea dir="rtl" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={tx('e.g. تسعدنا خدمتكم', 'مثلاً: تسعدنا خدمتكم')} />
         </label>
         <div className="ft-field">
-          <span>{tx('Result — this is what you copy', 'النتيجة — هيدي يلي بتنسخها')}</span>
+          <span>{tx('Result — this is what you copy', 'النتيجة — هذه التي تنسخها')}</span>
           <textarea dir="ltr" rows={3} value={out} readOnly className="ft-out" />
           <div className="ft-row">
             <button type="button" className="hm-btn hm-btn-primary hm-btn-sm" onClick={copy} disabled={!out}>
-              {copied ? tx('✓ Copied', '✓ نسخت') : tx('Copy the result', 'انسخ النتيجة')}
+              {copied ? tx('✓ Copied', '✓ نُسخ') : tx('Copy the result', 'انسخ النتيجة')}
             </button>
-            <small className="hm-sub">{tx('This is how it will look in the slicer.', 'هيك رح تطلع بالـ slicer.')}</small>
+            <small className="hm-sub">{tx('This is how it will look in the slicer.', 'هكذا ستظهر في برنامج التقطيع.')}</small>
           </div>
         </div>
       </div>
@@ -146,30 +146,30 @@ function CostCalculator({ onCost }) {
   return (
     <section className="hm-section ft-tool" id="cost">
       <h2 className="hm-h2">{tx('Print cost calculator', 'حاسبة كلفة الطباعة')}</h2>
-      <p className="hm-sub">{tx('Everything that goes into a print: filament, power, your time, printer wear and failed prints — then a selling price with the markup you choose.', 'كل شي بيدخل بكلفة القطعة: الخيط، الكهربا، وقتك، تعب الطابعة، والقطع يلي بتفشل — وبعدين سعر البيع بالربح يلي بتحدّده.')}</p>
+      <p className="hm-sub">{tx('Everything that goes into a print: filament, power, your time, printer wear and failed prints — then a selling price with the markup you choose.', 'كل شيء يدخل في كلفة القطعة: الخيط، والكهرباء، ووقتك، واستهلاك الطابعة، والقطع التي تفشل — ثم سعر البيع بالربح الذي تحدّده.')}</p>
       <div className="ft-calc">
         <div className="ft-grid">
           <Field label={tx('Part weight', 'وزن القطعة')} unit={tx('g', 'غ')} value={v.grams} onChange={set('grams')} />
-          <Field label={tx('Filament price per kg', 'سعر الكيلو خيط')} unit="$" value={v.kgPrice} onChange={set('kgPrice')} />
+          <Field label={tx('Filament price per kg', 'سعر كيلو الخيط')} unit="$" value={v.kgPrice} onChange={set('kgPrice')} />
           <Field label={tx('Print time', 'وقت الطباعة')} unit={tx('h', 'ساعة')} value={v.hours} onChange={set('hours')} />
           <Field label={tx('Printer power', 'استهلاك الطابعة')} unit={tx('W', 'واط')} value={v.watts} onChange={set('watts')} />
           <Field label={tx('Price per kWh', 'سعر الكيلوواط')} unit="$" value={v.kwh} onChange={set('kwh')} />
-          <Field label={tx('Your time (setup & clean-up)', 'وقت شغلك (تجهيز وتنضيف)')} unit={tx('min', 'دقيقة')} value={v.labourMin} onChange={set('labourMin')} />
-          <Field label={tx('Your hourly rate', 'أجرك بالساعة')} unit="$" value={v.hourly} onChange={set('hourly')} />
-          <Field label={tx('Printer wear per hour', 'تعب الطابعة بالساعة')} unit="$" value={v.wear} onChange={set('wear')} />
+          <Field label={tx('Your time (setup & clean-up)', 'وقت عملك (تجهيز وتنظيف)')} unit={tx('min', 'دقيقة')} value={v.labourMin} onChange={set('labourMin')} />
+          <Field label={tx('Your hourly rate', 'أجرك في الساعة')} unit="$" value={v.hourly} onChange={set('hourly')} />
+          <Field label={tx('Printer wear per hour', 'استهلاك الطابعة في الساعة')} unit="$" value={v.wear} onChange={set('wear')} />
           <Field label={tx('Failure rate', 'نسبة الفشل')} unit="%" value={v.fail} onChange={set('fail')} />
           <Field label={tx('Markup', 'نسبة الربح')} unit="%" value={v.markup} onChange={set('markup')} />
         </div>
         <dl className="ft-result">
           <div><dt>{tx('Filament', 'الخيط')}</dt><dd>{money(material)}</dd></div>
-          <div><dt>{tx('Power', 'الكهربا')}</dt><dd>{money(power)}</dd></div>
-          <div><dt>{tx('Your time', 'شغلك')}</dt><dd>{money(labour)}</dd></div>
-          <div><dt>{tx('Printer wear', 'تعب الطابعة')}</dt><dd>{money(wear)}</dd></div>
+          <div><dt>{tx('Power', 'الكهرباء')}</dt><dd>{money(power)}</dd></div>
+          <div><dt>{tx('Your time', 'عملك')}</dt><dd>{money(labour)}</dd></div>
+          <div><dt>{tx('Printer wear', 'استهلاك الطابعة')}</dt><dd>{money(wear)}</dd></div>
           <div><dt>{tx('Failure allowance', 'احتياط الفشل')}</dt><dd>{money(failure)}</dd></div>
           <div className="ft-total"><dt>{tx('Cost', 'الكلفة')}</dt><dd>{money(cost)}</dd></div>
           <div className="ft-total ft-main"><dt>{tx('Suggested price', 'سعر البيع المقترح')}</dt><dd>{money(price)}</dd></div>
           <button type="button" className="hm-btn hm-btn-ghost hm-btn-sm" onClick={() => onCost(Math.round(cost * 100) / 100, Math.round(price * 100) / 100)}>
-            {tx('Use these numbers in the profit calculator', 'استعمل هالأرقام بحاسبة الربح')}
+            {tx('Use these numbers in the profit calculator', 'استعمل هذه الأرقام في حاسبة الربح')}
           </button>
         </dl>
       </div>
@@ -189,17 +189,17 @@ function ProfitCalculator({ v, set }) {
   const margin = price > 0 ? (profit / price) * 100 : 0;
   return (
     <section className="hm-section ft-tool" id="profit">
-      <h2 className="hm-h2">{tx('Profit per sale', 'حاسبة الربح من كل بيعة')}</h2>
-      <p className="hm-sub">{tx('What you actually keep from the price after fees, tax, delivery, ads and packaging.', 'شو بيبقالك فعلياً من سعر البيع بعد العمولات والضريبة والتوصيل والإعلانات والتغليف.')}</p>
+      <h2 className="hm-h2">{tx('Profit per sale', 'حاسبة الربح من كل عملية بيع')}</h2>
+      <p className="hm-sub">{tx('What you actually keep from the price after fees, tax, delivery, ads and packaging.', 'ما يبقى لك فعلياً من سعر البيع بعد العمولات والضريبة والتوصيل والإعلانات والتغليف.')}</p>
       <div className="ft-calc">
         <div className="ft-grid">
           <Field label={tx('Selling price', 'سعر البيع')} unit="$" value={v.price} onChange={set('price')} />
           <Field label={tx('Part cost', 'كلفة القطعة')} unit="$" value={v.cost} onChange={set('cost')} />
           <Field label={tx('Platform / payment fee', 'عمولة المنصّة / الدفع')} unit="%" value={v.feePct} onChange={set('feePct')} />
-          <Field label={tx('Fixed fee per sale', 'رسوم ثابتة لكل بيعة')} unit="$" value={v.feeFixed} onChange={set('feeFixed')} />
+          <Field label={tx('Fixed fee per sale', 'رسوم ثابتة لكل عملية بيع')} unit="$" value={v.feeFixed} onChange={set('feeFixed')} />
           <Field label={tx('Tax (included in price)', 'الضريبة (من ضمن السعر)')} unit="%" value={v.vat} onChange={set('vat')} />
           <Field label={tx('Delivery', 'التوصيل')} unit="$" value={v.shipping} onChange={set('shipping')} />
-          <Field label={tx('Ads per sale', 'إعلانات لكل بيعة')} unit="$" value={v.ads} onChange={set('ads')} />
+          <Field label={tx('Ads per sale', 'إعلانات لكل عملية بيع')} unit="$" value={v.ads} onChange={set('ads')} />
           <Field label={tx('Packaging', 'تغليف')} unit="$" value={v.packaging} onChange={set('packaging')} />
         </div>
         <dl className="ft-result">
@@ -208,7 +208,7 @@ function ProfitCalculator({ v, set }) {
           <div><dt>{tx('Cost & expenses', 'الكلفة والمصاريف')}</dt><dd>{money(costs)}</dd></div>
           <div className={`ft-total ft-main ${profit < 0 ? 'ft-neg' : ''}`}><dt>{tx('Net profit', 'الربح الصافي')}</dt><dd>{money(profit)}</dd></div>
           <div className="ft-total"><dt>{tx('Margin', 'هامش الربح')}</dt><dd dir="ltr">{margin.toFixed(1)}%</dd></div>
-          {profit < 0 && <p className="ft-msg err">{tx('You\'re losing money on this sale — raise the price or cut costs.', 'عم تخسر بهالبيعة — ارفع السعر أو خفّف المصاريف.')}</p>}
+          {profit < 0 && <p className="ft-msg err">{tx('You\'re losing money on this sale — raise the price or cut costs.', 'أنت تخسر في هذه العملية — ارفع السعر أو خفّف المصاريف.')}</p>}
         </dl>
       </div>
     </section>
@@ -237,13 +237,13 @@ export default function FreeTools() {
     <div className="hm ft" dir={dir}>
       <section className="ft-intro">
         <h1 className="ab-title">{tx('Free 3D printing tools', 'أدوات مجانية للطباعة ثلاثية الأبعاد')}</h1>
-        <p className="hm-lead">{tx('No sign-up, no uploads — everything runs on your device.', 'بلا تسجيل وبلا رفع ملفات — كلها بتشتغل على جهازك.')}</p>
+        <p className="hm-lead">{tx('No sign-up, no uploads — everything runs on your device.', 'دون تسجيل ودون رفع ملفات — كلها تعمل على جهازك.')}</p>
         <nav className="ft-jump">
-          <a href="#fix-3mf">{tx('Fix a 3MF file', 'تصليح ملف 3MF')}</a>
-          <a href="#arabic-text">{tx('Arabic text for slicers', 'نص عربي للـ slicer')}</a>
+          <a href="#fix-3mf">{tx('Fix a 3MF file', 'إصلاح ملف 3MF')}</a>
+          <a href="#arabic-text">{tx('Arabic text for slicers', 'نص عربي لبرنامج التقطيع')}</a>
           <a href="#cost">{tx('Cost calculator', 'حاسبة الكلفة')}</a>
           <a href="#profit">{tx('Profit calculator', 'حاسبة الربح')}</a>
-          <Link to="/studio">{tx('Design in the Studio', 'صمّم بالـ Studio')}</Link>
+          <Link to="/studio">{tx('Design in the Studio', 'صمّم في الـ Studio')}</Link>
         </nav>
       </section>
       <Fix3mf />

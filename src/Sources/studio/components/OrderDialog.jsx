@@ -29,7 +29,7 @@ export default function OrderDialog({ tool, params, parts, stats, price, minutes
 
   // "Use my current location" → a Google Maps link with the exact coordinates
   const useMyLocation = () => {
-    if (!navigator.geolocation) return setGeo({ busy: false, error: tx('Your browser can’t detect location — paste a map link', 'متصفحك ما بيدعم تحديد الموقع — الصق رابطاً من الخريطة') });
+    if (!navigator.geolocation) return setGeo({ busy: false, error: tx('Your browser can’t detect location — paste a map link', 'متصفحك لا يدعم تحديد الموقع — الصق رابطاً من الخريطة') });
     setGeo({ busy: true, error: '' });
     navigator.geolocation.getCurrentPosition(
       (pos) => {
@@ -99,7 +99,7 @@ export default function OrderDialog({ tool, params, parts, stats, price, minutes
           <div className="sd-done">
             <h3>{tx('We got your order ✓', 'تم استلام طلبك ✓')}</h3>
             <p>{tx('Order number:', 'رقم الطلب:')} <b dir="ltr">{state.done.id}</b>. {tx('We’ll contact you on your number soon.', 'سنتواصل معك على رقمك قريباً.')}</p>
-            {state.done.fileFailed && <p className="sd-error">{tx('We couldn’t attach your file to the order, please send it to us on WhatsApp with the order number.', 'ما قدرنا نرفق ملفك بالطلب، ابعتلنا ياه عالواتساب مع رقم الطلب.')}</p>}
+            {state.done.fileFailed && <p className="sd-error">{tx('We couldn’t attach your file to the order, please send it to us on WhatsApp with the order number.', 'لم نتمكن من إرفاق ملفك بالطلب، أرسله إلينا عبر واتساب مع رقم الطلب.')}</p>}
             {loggedIn ? (
               <p className="sd-muted">{tx('You can follow your order from the', 'يمكنك متابعة حالة طلبك من صفحة')} <Link to="/profile?tab=orders" onClick={onClose}>My Orders</Link>{tx(' page.', '.')}</p>
             ) : (
@@ -132,7 +132,7 @@ export default function OrderDialog({ tool, params, parts, stats, price, minutes
               </div>
             </label>
             {mapLink && <a className="sd-loc-ok" href={mapLink} target="_blank" rel="noreferrer">{tx('✓ Check the location on the map ↗', '✓ تأكّد من الموقع على الخريطة ↗')}</a>}
-            {locationBad && <p className="sd-error">{tx('That’s not a map link — in Google Maps: Share → Copy link; in Apple Maps: Share → Copy', 'هيدا مش رابط خريطة — من Google Maps: Share ← Copy link، ومن Apple Maps: Share ← Copy')}</p>}
+            {locationBad && <p className="sd-error">{tx('That’s not a map link — in Google Maps: Share → Copy link; in Apple Maps: Share → Copy', 'هذا ليس رابط خريطة — من Google Maps: Share ← Copy link، ومن Apple Maps: Share ← Copy')}</p>}
             {geo.error && <p className="sd-error">{geo.error}</p>}
             <label>{tx('Quantity', 'الكمية')}<input type="number" min="1" max="500" value={form.qty} onChange={set('qty')} /></label>
             <label>{tx('Notes', 'ملاحظات')}<textarea rows="2" value={form.notes} onChange={set('notes')} /></label>

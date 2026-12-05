@@ -44,8 +44,8 @@ export function vaseRadius(p) {
 
 export default {
   id: 'vase',
-  name: 'مولّد فازات',
-  description: 'صمّم فازة أو أباجورة: اختار الشكل، عدد الخطوط وعمقها، ولفّة الخطوط وهي طالعة. بتنطبع بوضع Spiral vase بجدار واحد ناعم — وبتطلع كتير حلوة بالخيوط الحريرية.',
+  name: 'مولّد مزهريات',
+  description: 'صمّم مزهرية أو أباجورة: اختر الشكل، وعدد الخطوط وعمقها، والتفاف الخطوط صعوداً. تُطبع بوضع Spiral vase بجدار واحد ناعم — وتبدو جميلة جداً بالخيوط الحريرية.',
   category: 'ديكور',
   params: [
     { key: 'profile', label: 'الشكل', type: 'select', default: 'classic', group: 'الشكل',
@@ -85,10 +85,10 @@ export default {
       maxR = Math.max(maxR, ringMax);
       rings.push(ring);
     }
-    if (minR < 8) throw new Error('الفازة رفيعة كتير بمحل — كبّر الأقطار أو خفّف عمق الخطوط');
-    if (maxR * 2 > 250) throw new Error(`الفازة عرضها ${Math.round(maxR * 2)} مم — أكبر من سطح الطابعة؛ صغّر الأقطار`);
-    if (steep > 1.6) throw new Error('الشكل بيعرض بسرعة كتير بمحل وما رح ينطبع منيح — قرّب الأقطار من بعض أو طوّل الفازة');
+    if (minR < 8) throw new Error('المزهرية رفيعة جداً في موضع ما — كبّر الأقطار أو خفّف عمق الخطوط');
+    if (maxR * 2 > 250) throw new Error(`المزهرية عرضها ${Math.round(maxR * 2)} مم — أكبر من سطح الطابعة؛ صغّر الأقطار`);
+    if (steep > 1.6) throw new Error('الشكل يتّسع بسرعة كبيرة في موضع ما ولن يُطبع جيداً — قرّب الأقطار من بعضها أو أطِل المزهرية');
     // vaseWall: printed as one wall (vase mode) — the weight is counted from the surface, not the solid inside
-    return [{ name: 'الفازة', color: p.color, geometry: ringsSolid(rings), vaseWall: 0.8, slicer: { spiral_mode: '1' } }];
+    return [{ name: 'المزهرية', color: p.color, geometry: ringsSolid(rings), vaseWall: 0.8, slicer: { spiral_mode: '1' } }];
   },
 };

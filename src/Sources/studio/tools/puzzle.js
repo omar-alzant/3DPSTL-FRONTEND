@@ -97,11 +97,11 @@ export function jigsaw(outline, cols, rows, { seed = 1, knobSize = 0.15, kerf = 
 
 export default {
   id: 'jigsaw-puzzle',
-  name: 'بازل من صورة',
-  description: 'حوّل صورة أو رسمة لبازل بعدد القطع يلي بدّك ياه: الصورة بألوانها على وجه القطع، أو بازل بشكل الرسمة نفسها. بينطبع مركّب وبتنفصل القطع بسهولة.',
+  name: 'أحجية من صورة',
+  description: 'حوّل صورة أو رسمة إلى أحجية بعدد القطع الذي تريده: الصورة بألوانها على وجه القطع، أو أحجية بشكل الرسمة نفسها. تُطبع مركّبة وتنفصل القطع بسهولة.',
   category: 'ألعاب',
   params: [
-    { key: 'mode', label: 'نوع البازل', type: 'select', default: 'picture', group: 'الصورة',
+    { key: 'mode', label: 'نوع الأحجية', type: 'select', default: 'picture', group: 'الصورة',
       options: [{ value: 'picture', label: 'صورة على مستطيل' }, { value: 'shape', label: 'بشكل الرسمة' }] },
     { key: 'image', label: 'الصورة', type: 'image', default: '', group: 'الصورة', maxSize: 600 },
     { key: 'bgTol', label: 'حساسية إزالة الخلفية', type: 'number', min: 1, max: 120, step: 1, default: 40, group: 'الصورة', show: (p) => p.mode === 'shape' },
@@ -120,16 +120,16 @@ export default {
     if (!p.image) throw new Error('ارفع صورة أو رسمة');
     const n = Math.round(p.imageColors);
     const im = await imageShape(p.image, { tol: p.mode === 'shape' ? p.bgTol : 1, colors: n > 1 ? n : 0 });
-    if (!im.contours.length) throw new Error('ما لقينا شي بالصورة — جرّب صورة تانية');
+    if (!im.contours.length) throw new Error('لم نجد شيئاً في الصورة — جرّب صورة أخرى');
     const b0 = bounds2(im.contours);
     const s = p.width / b0.w;
-    if (b0.h * s > 240) throw new Error('البازل طويل كتير على هالعرض — صغّر العرض');
+    if (b0.h * s > 240) throw new Error('الأحجية طويلة جداً على هذا العرض — صغّر العرض');
     const tf = (cs) => cs.map((c) => c.map(([x, y]) => [(x - b0.cx) * s, (y - b0.cy) * s]));
     const shape = union(tf(im.contours));
     const outline = p.mode === 'shape' ? offset(offset(shape, 1.5), -1.5) : roundRect(0, 0, b0.w * s, b0.h * s, 2);
 
     const cellMin = Math.min((b0.w * s) / p.cols, (b0.h * s) / p.rows);
-    if (cellMin < 12) throw new Error('القطع صغيرة كتير — خفّف عدد القطع أو كبّر البازل');
+    if (cellMin < 12) throw new Error('القطع صغيرة جداً — خفّف عدد القطع أو كبّر الأحجية');
     const pieces = jigsaw(outline, Math.round(p.cols), Math.round(p.rows), { seed: Math.round(p.seed), kerf: p.kerf });
     const all = union(...pieces);
 

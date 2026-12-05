@@ -31,10 +31,10 @@ export default function OrderFiles({ orderId, initial = null }) {
   return (
     <div className="sd-order-files">
       {files === null ? (
-        <button type="button" className="sd-link-btn" onClick={load} disabled={busy}>{busy ? tx('Loading…', 'عم يحمّل…') : tx('📎 Files', '📎 الملفات')}</button>
+        <button type="button" className="sd-link-btn" onClick={load} disabled={busy}>{busy ? tx('Loading…', 'جارٍ التحميل…') : tx('📎 Files', '📎 الملفات')}</button>
       ) : (
         <>
-          {files.length === 0 && <small className="sd-muted">{tx('No files yet.', 'ما في ملفات.')}</small>}
+          {files.length === 0 && <small className="sd-muted">{tx('No files yet.', 'لا توجد ملفات.')}</small>}
           {files.map((f) => (
             <a key={f.url || f.name} href={f.url} target="_blank" rel="noreferrer" dir="auto">📎 {f.name} <small className="sd-muted">{kb(f.size)}</small></a>
           ))}

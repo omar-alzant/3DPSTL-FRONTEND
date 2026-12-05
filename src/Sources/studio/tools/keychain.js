@@ -92,7 +92,7 @@ export default {
         { value: 'oval', label: 'بيضاوي', image: shapePic('oval', 2.6) }, { value: 'circle', label: 'دائرة', image: shapePic('circle', 2.6) }, { value: 'heart', label: 'قلب', image: shapePic('heart', 2.6) },
         { value: 'star', label: 'نجمة', image: shapePic('star', 2.6) }, { value: 'cloud', label: 'غيمة', image: shapePic('cloud', 2.6) }, { value: 'hexagon', label: 'مسدّس', image: shapePic('hexagon', 2.6) },
         { value: 'scallop', label: 'ختم مزركش', image: shapePic('scallop', 2.6) }, { value: 'shield', label: 'درع', image: shapePic('shield', 2.6) }, { value: 'bubble', label: 'فقاعة كلام', image: shapePic('bubble', 2.6) },
-        { value: 'tag', label: 'تاغ', image: shapePic('tag', 2.6) }, { value: 'octastar', label: 'نجمة ثمانية', image: shapePic('octastar', 2.6) }, { value: 'house', label: 'بيت', image: shapePic('house', 2.6) },
+        { value: 'tag', label: 'بطاقة تعليق', image: shapePic('tag', 2.6) }, { value: 'octastar', label: 'نجمة ثمانية', image: shapePic('octastar', 2.6) }, { value: 'house', label: 'بيت', image: shapePic('house', 2.6) },
       ] },
     { key: 'border', label: 'سماكة الإطار', type: 'number', min: 1, max: 8, step: 0.1, unit: 'مم', default: 2.6, group: 'القاعدة' },
     { key: 'thickness', label: 'سماكة القاعدة', type: 'number', min: 1.5, max: 8, step: 0.1, unit: 'مم', default: 3, group: 'القاعدة' },

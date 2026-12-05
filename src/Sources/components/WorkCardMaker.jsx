@@ -57,7 +57,7 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
   const [theme, setTheme] = useState("navy");
   const [title, setTitle] = useState(initialTitle);
   const [sub, setSub] = useState(initialSub);
-  const [sticker, setSticker] = useState("من شغلنا");
+  const [sticker, setSticker] = useState("من أعمالنا");
   const [tick, setTick] = useState(0); // redraw after a photo moves
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
@@ -118,7 +118,7 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
         const dw = p.img.width * s, dh = p.img.height * s;
         g.drawImage(p.img, sx + (sw - dw) / 2 + p.px, sy + (sh - dh) / 2 + p.py, dw, dh);
       } else {
-        const t = "حط صورة القطعة هون";
+        const t = "ضع صورة القطعة هنا";
         g.fillStyle = T.soft; g.globalAlpha = 0.7; g.textAlign = "center"; fit(t, 600, 38, sw - 40);
         g.fillText(t, sx + sw / 2, sy + sh / 2); g.globalAlpha = 1;
       }
@@ -193,7 +193,7 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
       const a = document.createElement("a");
       a.download = fileName(); a.href = URL.createObjectURL(b); a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    } catch { setMsg(tx("Couldn't save the picture (a photo from another site blocks it).", "ما قدرنا نحفظ الصورة (في صورة من موقع تاني مانعة).")); }
+    } catch { setMsg(tx("Couldn't save the picture (a photo from another site blocks it).", "لم نتمكن من حفظ الصورة (صورة من موقع آخر تمنع ذلك).")); }
   };
   const canShare = typeof navigator !== "undefined" && !!navigator.share;
   const share = async () => {
@@ -208,7 +208,7 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
     if (!onUse) return;
     setBusy(true);
     try { onUse(canvasRef.current.toDataURL("image/jpeg", 0.9)); }
-    catch { setMsg(tx("Couldn't use the picture (a photo from another site blocks it).", "ما قدرنا نستعمل الصورة (في صورة من موقع تاني مانعة).")); }
+    catch { setMsg(tx("Couldn't use the picture (a photo from another site blocks it).", "لم نتمكن من استعمال الصورة (صورة من موقع آخر تمنع ذلك).")); }
     finally { setBusy(false); }
   };
 
@@ -226,21 +226,21 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
           onPointerCancel={onUp}
           aria-label={tx("Preview", "المعاينة")}
         />
-        <small>{tx("Drag a photo inside its frame to move it.", "اسحب أي صورة جوّا إطارها لتحرّكها.")}</small>
+        <small>{tx("Drag a photo inside its frame to move it.", "اسحب أي صورة داخل إطارها لتحريكها.")}</small>
       </div>
 
       <div className="wc-panel">
         <section>
-          <h3>{tx("Photos (up to 3)", "الصور (لحد 3)")}</h3>
+          <h3>{tx("Photos (up to 3)", "الصور (حتى 3)")}</h3>
           <div className="wc-thumbs">
             {photos.map((p, i) => (
               <div key={p.url + i} className={`wc-thumb${i === sel ? " on" : ""}`}>
                 <button type="button" onClick={() => setSel(i)} style={{ backgroundImage: `url(${p.url})` }} aria-label={`${tx("Photo", "الصورة")} ${i + 1}`} />
-                <button type="button" className="wc-x" onClick={() => remove(i)} aria-label={tx("Remove photo", "شيل الصورة")}>×</button>
+                <button type="button" className="wc-x" onClick={() => remove(i)} aria-label={tx("Remove photo", "احذف الصورة")}>×</button>
               </div>
             ))}
             {photos.length < MAX && (
-              <button type="button" className="wc-add" onClick={() => fileRef.current?.click()}>+ {tx("Add", "زيد")}</button>
+              <button type="button" className="wc-add" onClick={() => fileRef.current?.click()}>+ {tx("Add", "أضف")}</button>
             )}
           </div>
           <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
@@ -250,7 +250,7 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
                 {tx("Zoom the chosen photo", "كبّر الصورة المختارة")}
                 <input type="range" min="1" max="3" step="0.01" value={current.zoom} onChange={(e) => setZoom(Number(e.target.value))} />
               </label>
-              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={reset}>{tx("Put it back", "رجّعها لمحلها")}</button>
+              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={reset}>{tx("Put it back", "أعِدها إلى مكانها")}</button>
             </>
           )}
         </section>
@@ -279,11 +279,11 @@ export default function WorkCardMaker({ initialPhotos = [], initialTitle = "", i
         <div className="wc-actions">
           {onUse && (
             <button type="button" className="btn btn-primary" disabled={busy || !photos.length} onClick={use}>
-              {useLabel || tx("Add to the item's photos", "زيدها لصور القطعة")}
+              {useLabel || tx("Add to the item's photos", "أضفها إلى صور القطعة")}
             </button>
           )}
           {canShare && <button type="button" className="btn btn-outline-primary" onClick={share}>{tx("Share", "شارك")}</button>}
-          <button type="button" className={`btn ${onUse ? "btn-outline-secondary" : "btn-primary"}`} onClick={download}>{tx("Download", "نزّل")}</button>
+          <button type="button" className={`btn ${onUse ? "btn-outline-secondary" : "btn-primary"}`} onClick={download}>{tx("Download", "تنزيل")}</button>
         </div>
         {msg && <small className="text-danger">{msg}</small>}
       </div>

@@ -34,7 +34,7 @@ function capGeometry(p) {
 
 export default {
   id: 'keycaps',
-  name: 'أزرار كيبورد بالحروف',
+  name: 'أزرار لوحة مفاتيح بالحروف',
   description: 'أزرار ميكانيكية (MX) بحروف اسمك — كل حرف زر مستقل، بلونين.',
   category: 'هدايا',
   params: [

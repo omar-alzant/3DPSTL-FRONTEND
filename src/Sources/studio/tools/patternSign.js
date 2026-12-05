@@ -65,17 +65,17 @@ function stand(width, thick, slot, at) {
 
 export default {
   id: 'pattern-sign',
-  name: 'حروف بنقشة للحيط',
-  description: 'اسم المحل أو اللوغو بحروف مفرّغة بنقشة (قش، نقاط، خلية، معيّنات أو خطوط) متل لافتات الكافيهات. بتتعلّق عالحيط لحالها، أو مع وصلة تحت الحروف، أو على لوح خلفي فيك توقفه على ستاند.',
+  name: 'حروف بنقشة للحائط',
+  description: 'اسم المحل أو الشعار بحروف مفرّغة بنقشة (قش، نقاط، خلية، معيّنات أو خطوط) مثل لافتات المقاهي. تُعلّق على الحائط منفردة، أو مع وصلة تحت الحروف، أو على لوح خلفي يمكنك إيقافه على حامل.',
   category: 'ديكور',
   params: [
-    { key: 'source', label: 'شو بدك', type: 'select', default: 'text', group: 'المحتوى',
-      options: [{ value: 'text', label: 'كتابة' }, { value: 'logo', label: 'لوغو' }] },
+    { key: 'source', label: 'ماذا تريد', type: 'select', default: 'text', group: 'المحتوى',
+      options: [{ value: 'text', label: 'كتابة' }, { value: 'logo', label: 'شعار' }] },
     { key: 'line1', label: 'السطر الأول', type: 'text', default: '3DSTL', maxLength: 20, group: 'المحتوى', show: (p) => p.source === 'text' },
     { key: 'line2', label: 'السطر الثاني (اختياري)', type: 'text', default: '', maxLength: 24, group: 'المحتوى', show: (p) => p.source === 'text' },
     { key: 'font', label: 'الخط', type: 'font', sample: ['line1', 'line2'], default: 'fredoka', group: 'المحتوى', show: (p) => p.source === 'text' },
-    { key: 'logo', label: 'اللوغو', type: 'image', samplePic: 'drawing', default: '', group: 'المحتوى', maxSize: 500, show: (p) => p.source === 'logo' },
-    { key: 'logoDark', label: 'قتامة اللوغو', type: 'number', min: 10, max: 90, step: 1, unit: '%', default: 50, group: 'المحتوى', show: (p) => p.source === 'logo' },
+    { key: 'logo', label: 'الشعار', type: 'image', samplePic: 'drawing', default: '', group: 'المحتوى', maxSize: 500, show: (p) => p.source === 'logo' },
+    { key: 'logoDark', label: 'قتامة الشعار', type: 'number', min: 10, max: 90, step: 1, unit: '%', default: 50, group: 'المحتوى', show: (p) => p.source === 'logo' },
 
     { key: 'pattern', label: 'النقشة', type: 'select', default: 'grid', group: 'النقشة',
       options: [
@@ -84,7 +84,7 @@ export default {
         { value: 'hex', label: 'خلية نحل' },
         { value: 'diamond', label: 'معيّنات' },
         { value: 'lines', label: 'خطوط' },
-        { value: 'solid', label: 'بلا نقشة (مليانة)' },
+        { value: 'solid', label: 'دون نقشة (مصمتة)' },
       ] },
     { key: 'cell', label: 'حجم النقشة', type: 'number', min: 3, max: 12, step: 0.5, unit: 'مم', default: 5, group: 'النقشة', show: (p) => p.pattern !== 'solid' },
     { key: 'bar', label: 'عرض خطوط النقشة', type: 'number', min: 0.8, max: 3, step: 0.1, unit: 'مم', default: 1.4, group: 'النقشة', show: (p) => p.pattern !== 'solid' },
@@ -93,19 +93,19 @@ export default {
     { key: 'width', label: 'العرض', type: 'number', min: 80, max: BED, step: 1, unit: 'مم', default: 220, group: 'الحجم' },
     { key: 'depth', label: 'سماكة الحروف', type: 'number', min: 4, max: 15, step: 0.5, unit: 'مم', default: 8, group: 'الحجم' },
 
-    { key: 'backing', label: 'شو وراء الحروف', type: 'select', default: 'none', group: 'التعليق',
+    { key: 'backing', label: 'ماذا خلف الحروف', type: 'select', default: 'none', group: 'التعليق',
       options: [
-        { value: 'none', label: 'حروف لحالها (بتنلزق عالحيط)' },
-        { value: 'bar', label: 'وصلة تحت الحروف (قطعة وحدة)' },
+        { value: 'none', label: 'حروف منفردة (تُلصق على الحائط)' },
+        { value: 'bar', label: 'وصلة تحت الحروف (قطعة واحدة)' },
         { value: 'board', label: 'لوح خلفي' },
       ] },
     { key: 'boardShape', label: 'شكل اللوح', type: 'select', default: 'rect', group: 'التعليق', show: (p) => p.backing === 'board',
-      options: [{ value: 'rect', label: 'مستطيل' }, { value: 'outline', label: 'ماشي مع الحروف' }] },
-    { key: 'hang', label: 'كيف بتتعلّق', type: 'select', default: 'holes', group: 'التعليق', show: (p) => p.backing !== 'none',
+      options: [{ value: 'rect', label: 'مستطيل' }, { value: 'outline', label: 'ممتدّ مع الحروف' }] },
+    { key: 'hang', label: 'طريقة التعليق', type: 'select', default: 'holes', group: 'التعليق', show: (p) => p.backing !== 'none',
       options: [
-        { value: 'holes', label: 'ثقبين لبراغي عالحيط' },
-        { value: 'tape', label: 'لزق (بلا ثقوب)' },
-        { value: 'stand', label: 'ستاند (عالطاولة)', show: (p) => p.backing === 'board' },
+        { value: 'holes', label: 'ثقبان لبراغي الحائط' },
+        { value: 'tape', label: 'لصق (دون ثقوب)' },
+        { value: 'stand', label: 'حامل (على الطاولة)', show: (p) => p.backing === 'board' },
       ] },
 
     { key: 'color', label: 'لون الحروف', type: 'color', default: '#c8a27a', group: 'الألوان' },
@@ -117,9 +117,9 @@ export default {
     // 1) the shape, 200 units wide for now (scaled to the chosen width at the end)
     let shape = [];
     if (p.source === 'logo') {
-      if (!p.logo) throw new Error('ارفع اللوغو');
+      if (!p.logo) throw new Error('ارفع الشعار');
       const t = await traceImage(p.logo, { threshold: p.logoDark });
-      if (!t.contours.length) throw new Error('ما لقينا شي باللوغو — جرّب تغيّر «قتامة اللوغو»');
+      if (!t.contours.length) throw new Error('لم نجد شيئاً في الشعار — جرّب تغيير «قتامة الشعار»');
       shape = union(t.contours);
     } else {
       const lines = [p.line1, p.line2].map((t) => (t || '').trim()).filter(Boolean);
@@ -175,7 +175,7 @@ export default {
         board = difference(board, circle(b.minX + 10, hy, 2.2, 24), circle(b.maxX - 10, hy, 2.2, 24));
       }
       parts.push({ name: 'اللوح', color: p.boardColor, geometry: extrude(board, BT, 0) });
-      if (p.hang === 'stand') parts.push({ name: 'الستاند', color: p.boardColor, geometry: stand(b.w, BT, slot, bounds2(board).minY) });
+      if (p.hang === 'stand') parts.push({ name: 'الحامل', color: p.boardColor, geometry: stand(b.w, BT, slot, bounds2(board).minY) });
       z0 = BT;
     }
 

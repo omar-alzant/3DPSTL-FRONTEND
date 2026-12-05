@@ -19,10 +19,10 @@ import { toImageList } from '../lib/imageList';
 // Under each item in the admin: its Instagram post, or a note that it has none
 function InstagramLink({ url }) {
   const { tx } = useLang();
-  if (!url) return <small className="text-muted me-auto">{tx('No Instagram link', 'ما في رابط إنستغرام')}</small>;
+  if (!url) return <small className="text-muted me-auto">{tx('No Instagram link', 'لا يوجد رابط إنستغرام')}</small>;
   return (
     <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-outline-primary me-auto d-inline-flex align-items-center gap-2" title={url}>
-      <FaInstagram /> {tx('Open on Instagram', 'افتحها عالإنستغرام')}
+      <FaInstagram /> {tx('Open on Instagram', 'افتحها على إنستغرام')}
     </a>
   );
 }
@@ -504,12 +504,12 @@ const PreviewAdminContent = ({ materials, editingId, startEditing, deleteMateria
         return (
           <article key={m.id} className={`adm-card${editingId === m.id ? " is-editing" : ""}${m.isDisabled ? " is-off" : ""}`}>
             <button type="button" className="adm-card-pic" onClick={() => setDetails(m)} aria-label={`${tx('Details', 'التفاصيل')}: ${m.name || ""}`}>
-              {pic ? <img src={pic} alt="" loading="lazy" decoding="async" /> : <span>{tx('No picture', 'ما في صورة')}</span>}
+              {pic ? <img src={pic} alt="" loading="lazy" decoding="async" /> : <span>{tx('No picture', 'لا توجد صورة')}</span>}
               {m.isDisabled && <span className="adm-card-flag">{tx('Hidden', 'مخفي')}</span>}
               {withVariants && m.variants?.length > 1 && <span className="adm-card-count">{m.variants.length} {tx('variants', 'أنواع')}</span>}
             </button>
             <div className="adm-card-body">
-              <h3 title={m.name}>{m.name || tx('Untitled', 'بلا اسم')}</h3>
+              <h3 title={m.name}>{m.name || tx('Untitled', 'دون اسم')}</h3>
               {(m.category_name || m.type_name) && (
                 <div className="adm-card-tags">
                   {m.category_name && <Badge bg="primary">{m.category_name}</Badge>}
@@ -519,7 +519,7 @@ const PreviewAdminContent = ({ materials, editingId, startEditing, deleteMateria
               <div className="adm-card-actions">
                 <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setDetails(m)}>{tx('Details', 'التفاصيل')}</button>
                 <button type="button" className="btn btn-sm btn-secondary" onClick={() => startEditing(m)}>{tx('Edit', 'تعديل')}</button>
-                {onMakeCard && <button type="button" className="btn btn-sm btn-outline-success" onClick={() => onMakeCard(m)}>{tx('Work picture', 'صورة شغلنا')}</button>}
+                {onMakeCard && <button type="button" className="btn btn-sm btn-outline-success" onClick={() => onMakeCard(m)}>{tx('Work picture', 'صورة أعمالنا')}</button>}
                 {copyMaterial && <button type="button" className="btn btn-sm btn-outline-info" onClick={() => copyMaterial(m)}>{tx('Copy', 'نسخ')}</button>}
                 {canDelete && <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => handleShow(m)}>{tx('Remove', 'حذف')}</button>}
               </div>
@@ -544,7 +544,7 @@ const PreviewAdminContent = ({ materials, editingId, startEditing, deleteMateria
     </Modal.Header>
     <Modal.Body className="p-2 p-md-3">{details && renderCard(details)}</Modal.Body>
     <Modal.Footer>
-        <Button variant="secondary" onClick={() => setDetails(null)}>{tx('Close', 'سكّر')}</Button>
+        <Button variant="secondary" onClick={() => setDetails(null)}>{tx('Close', 'إغلاق')}</Button>
         {details && <Button variant="primary" onClick={() => { const m = details; setDetails(null); startEditing(m); }}>{tx('Edit', 'تعديل')}</Button>}
     </Modal.Footer>
 </Modal>

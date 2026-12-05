@@ -56,11 +56,11 @@ export default function ForgotPassword() {
         setMessage('Check your email to confirm your account!');
       }
     } catch (err) {
-      setError(tx('Something went wrong. Please try again.', 'صار خطأ. جرّب مرة تانية.'));
-      showToast(tx('Something went wrong. Please try again.', 'صار خطأ. جرّب مرة تانية.'), "danger")
+      setError(tx('Something went wrong. Please try again.', 'حدث خطأ. حاول مرة أخرى.'));
+      showToast(tx('Something went wrong. Please try again.', 'حدث خطأ. حاول مرة أخرى.'), "danger")
     } finally {
         setLoading(false);
-        showToast(tx('Reset Done.', 'انبعت رابط تغيير كلمة السر.'))
+        showToast(tx('Reset Done.', 'أُرسل رابط تغيير كلمة السر.'))
     }
   };
 
@@ -79,7 +79,7 @@ export default function ForgotPassword() {
             <p className='mb-2'>{message}</p>
             {/* The text color will be styled by the Alert component's text color */}
             <Link to="/login" className="alert-link">
-                {tx('Return to login page', 'رجوع لتسجيل الدخول')}
+                {tx('Return to login page', 'العودة إلى تسجيل الدخول')}
             </Link>
         </Alert>
       }
@@ -90,7 +90,7 @@ export default function ForgotPassword() {
             <Form.Group className="mb-4">
                 <Form.Control 
                     type="email" 
-                    placeholder={tx('Email', 'الإيميل')} 
+                    placeholder={tx('Email', 'البريد الإلكتروني')} 
                     value={email} 
                     onChange={e => setEmail(e.target.value)} 
                     required 
@@ -118,7 +118,7 @@ export default function ForgotPassword() {
                             aria-hidden="true"
                             className="me-2"
                         />
-                        {tx('Submitting...', 'عم يبعت...')}
+                        {tx('Submitting...', 'جارٍ الإرسال...')}
                     </>
                 ) : (
                     'Submit'
@@ -129,7 +129,7 @@ export default function ForgotPassword() {
 
       {/* Link to Login */}
       <p className='mt-3'>
-        {tx('Back to', 'رجوع لـ')} <Link to="/login">{tx('Login', 'تسجيل الدخول')}</Link>
+        {tx('Back to', 'العودة إلى')} <Link to="/login">{tx('Login', 'تسجيل الدخول')}</Link>
       </p>
     </Container>
   );

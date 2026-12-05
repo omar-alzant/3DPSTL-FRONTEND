@@ -142,7 +142,7 @@ function CategoryMenu({ onNavigate }) {
                     ))}
                   </div>
                 ) : (
-                  <p className="cat-empty">{tx('Nothing in this category yet.', 'بعد ما في شي بهالصنف.')}</p>
+                  <p className="cat-empty">{tx('Nothing in this category yet.', 'لا يوجد شيء في هذا الصنف بعد.')}</p>
                 )}
               </div>
             )}

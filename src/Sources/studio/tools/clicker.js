@@ -23,10 +23,10 @@ const BELOW = 9; // room under the plate for the switch body and pins
 export default {
   id: 'clicker',
   name: 'كليكر (فيدجيت) من صورة',
-  description: 'لعبة كليكر بتطقطق بزر كيبورد ميكانيكي (MX، بينباع لحاله) جوّاتها، وفوقها صورتك بألوانها أو اسمك أو حرفك. هدية حلوة للولاد والكبار.',
+  description: 'لعبة كليكر تطقطق بزر لوحة مفاتيح ميكانيكي (MX، يُباع منفصلاً) بداخلها، وفوقها صورتك بألوانها أو اسمك أو حرفك. هدية جميلة للأطفال والكبار.',
   category: 'ألعاب',
   params: [
-    { key: 'design', label: 'على الغطا', type: 'select', default: 'text', group: 'التصميم',
+    { key: 'design', label: 'على الغطاء', type: 'select', default: 'text', group: 'التصميم',
       options: [{ value: 'image', label: 'صورة أو رسمة' }, { value: 'text', label: 'اسم أو حرف' }] },
     { key: 'image', label: 'الصورة', type: 'image', samplePic: 'drawing', default: '', group: 'التصميم', maxSize: 500, show: (p) => p.design === 'image' || p.shapeFrom === 'image' },
     { key: 'bgTol', label: 'حساسية إزالة الخلفية', type: 'number', min: 5, max: 120, step: 1, default: 40, group: 'التصميم', show: (p) => p.design === 'image' },
@@ -38,7 +38,7 @@ export default {
     { key: 'size', label: 'الحجم', type: 'number', min: 26, max: 60, step: 1, unit: 'مم', default: 34, group: 'المقاس' },
     { key: 'tolerance', label: 'سماحية الساق', type: 'number', min: 0, max: 0.4, step: 0.05, unit: 'مم', default: 0.15, group: 'المقاس' },
     { key: 'bodyColor', label: 'لون الجسم', type: 'color', default: '#111111', group: 'الألوان' },
-    { key: 'capColor', label: 'لون الغطا', type: 'color', default: '#f5f5f5', group: 'الألوان' },
+    { key: 'capColor', label: 'لون الغطاء', type: 'color', default: '#f5f5f5', group: 'الألوان' },
     { key: 'designColor', label: 'لون التصميم', type: 'color', default: '#d02020', group: 'الألوان', show: (p) => p.design === 'text' || p.imageColors <= 1 },
   ],
   fonts: (p) => (p.design === 'text' && p.text?.trim() ? [p.font] : []),
@@ -49,7 +49,7 @@ export default {
       if (!p.image) throw new Error('ارفع صورة أو رسمة');
       const n = p.design === 'image' ? Math.round(p.imageColors) : 1;
       im = await imageShape(p.image, { tol: p.bgTol, colors: n > 1 ? n : 0 });
-      if (!im.contours.length) throw new Error('ما لقينا شكل بالصورة — جرّب تغيّر حساسية إزالة الخلفية');
+      if (!im.contours.length) throw new Error('لم نجد شكلاً في الصورة — جرّب تغيير حساسية إزالة الخلفية');
     }
     const b0 = im ? bounds2(im.contours) : null;
     const k = im ? (S - 4) / Math.max(b0.w, b0.h) : 1;
@@ -62,7 +62,7 @@ export default {
       cap = [cap.filter((c) => area([c]) > 1).reduce((m, c) => (area([c]) > area([m]) ? c : m))];
     } else cap = p.shapeFrom === 'square' ? roundRect(0, 0, S - 2, S - 2, 5) : circle(0, 0, (S - 2) / 2, 96);
     const capB = bounds2(cap);
-    if (Math.min(capB.w, capB.h) < 20) throw new Error('الشكل ضيّق كتير على زر الكيبورد — كبّر الحجم');
+    if (Math.min(capB.w, capB.h) < 20) throw new Error('الشكل ضيّق جداً على زر لوحة المفاتيح — كبّر الحجم');
     const body = offset(cap, 1);
 
     // ── body: floor, walls around the switch, plate with the 14 mm hole ──
@@ -102,9 +102,9 @@ export default {
     }
     const design = union(...layers.map((L) => L.shape));
     const place = (cs) => moveX(mirror(cs), dx); // face down → mirrored
-    parts.push({ name: 'الغطا', color: p.capColor, geometry: extrude(place(difference(cap, design)), face, 0) });
+    parts.push({ name: 'الغطاء', color: p.capColor, geometry: extrude(place(difference(cap, design)), face, 0) });
     for (const L of layers) if (L.shape.length) parts.push({ name: L.name, color: L.color, geometry: extrude(place(L.shape), face, 0) });
-    parts.push({ name: 'الغطا', color: p.capColor, geometry: extrude(place(cap), capT - face, face) });
+    parts.push({ name: 'الغطاء', color: p.capColor, geometry: extrude(place(cap), capT - face, face) });
 
     // MX stem: a round post with a cross-shaped hole that pushes onto the switch
     const t = p.tolerance;

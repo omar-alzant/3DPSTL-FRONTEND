@@ -45,9 +45,9 @@ export default class ErrorBoundary extends React.Component {
     const chunk = isChunkError(error);
     return (
       <div dir={pageAr() ? 'rtl' : 'ltr'} style={{ maxWidth: 560, margin: '60px auto', padding: 24, textAlign: 'center', color: '#E0E7FF' }}>
-        <h3 style={{ marginBottom: 12 }}>{chunk ? L('A new version of the site is available', 'في نسخة جديدة من الموقع') : L('Something went wrong showing this page', 'صار خطأ بعرض الصفحة')}</h3>
+        <h3 style={{ marginBottom: 12 }}>{chunk ? L('A new version of the site is available', 'توجد نسخة جديدة من الموقع') : L('Something went wrong showing this page', 'حدث خطأ أثناء عرض الصفحة')}</h3>
         <p style={{ color: '#A5B4FC' }}>
-          {chunk ? L('Press refresh to load the new version.', 'اضغط تحديث لتحميل النسخة الجديدة.') : L('Try refreshing the page. If it happens again, take a screenshot of this message and send it to us.', 'جرّب تحديث الصفحة. إذا تكرّر الخطأ، صوّر هالرسالة وابعتلنا ياها.')}
+          {chunk ? L('Press refresh to load the new version.', 'اضغط تحديث لتحميل النسخة الجديدة.') : L('Try refreshing the page. If it happens again, take a screenshot of this message and send it to us.', 'جرّب تحديث الصفحة. إذا تكرّر الخطأ، صوّر هذه الرسالة وأرسلها إلينا.')}
         </p>
         <button
           type="button"

@@ -28,7 +28,7 @@ export default function FilamentCheckout() {
 
   const load = () => fetch(API).then((r) => (r.ok ? r.json() : Promise.reject()))
     .then((d) => { const a = Array.isArray(d) ? d : []; setItems(a); fit(a); return a; })
-    .catch(() => { setItems([]); setErr(tx('Could not load the list. Try again.', 'ما قدرنا نحمّل اللائحة. جرّب كمان مرّة.')); });
+    .catch(() => { setItems([]); setErr(tx('Could not load the list. Try again.', 'لم نتمكن من تحميل القائمة. حاول مرة أخرى.')); });
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, []);
 
@@ -63,13 +63,13 @@ export default function FilamentCheckout() {
         const fresh = await load();
         const f = (fresh || []).find((x) => x.id === d.id);
         setErr(d.error === 'stock' && f
-          ? tx(`Only ${d.available} left of ${f.name} ${f.color_name} — we updated your cart.`, `باقي بس ${d.available} من ${f.name} ${f.color_name} — عدّلنا السلة.`)
-          : tx('Some items are no longer available — we updated your cart.', 'في منتجات ما عادت متوفّرة — عدّلنا السلة.'));
+          ? tx(`Only ${d.available} left of ${f.name} ${f.color_name} — we updated your cart.`, `لم يبقَ إلا ${d.available} من ${f.name} ${f.color_name} — عدّلنا السلة.`)
+          : tx('Some items are no longer available — we updated your cart.', 'بعض المنتجات لم تعد متوفّرة — عدّلنا السلة.'));
         return;
       }
       if (!r.ok) {
-        const msg = { name: tx('Enter your name', 'اكتب اسمك'), phone: tx('Enter a valid phone number', 'اكتب رقم تلفون صحيح'), address: tx('Enter the delivery address', 'اكتب عنوان التوصيل') }[d.error];
-        throw new Error(msg || tx('The order was not sent. Try again.', 'ما انبعت الطلب. جرّب كمان مرّة.'));
+        const msg = { name: tx('Enter your name', 'اكتب اسمك'), phone: tx('Enter a valid phone number', 'اكتب رقم هاتف صحيحاً'), address: tx('Enter the delivery address', 'اكتب عنوان التوصيل') }[d.error];
+        throw new Error(msg || tx('The order was not sent. Try again.', 'لم يُرسل الطلب. حاول مرة أخرى.'));
       }
       setDone({ id: d.id, total: d.total, spools });
       clear();
@@ -83,7 +83,7 @@ export default function FilamentCheckout() {
 
   if (done) {
     const msg = lang === 'ar'
-      ? `مرحبا 3DSTL! بعتت طلب فيلامنت رقم #${done.id} (${done.spools} بكرة، ${usd(done.total)}).`
+      ? `مرحباً 3DSTL! أرسلت طلب فيلامنت رقم #${done.id} (${done.spools} بكرة، ${usd(done.total)}).`
       : `Hi 3DSTL! I placed filament order #${done.id} (${done.spools} spools, ${usd(done.total)}).`;
     return (
       <Container className="fl-page">
@@ -91,10 +91,10 @@ export default function FilamentCheckout() {
           <div className="fl-done-icon">✓</div>
           <h1>{tx('Order received!', 'وصل طلبك!')}</h1>
           <p>{tx('Order number', 'رقم الطلب')} <b>#{done.id}</b> — {done.spools} {tx('spools', 'بكرة')} — <b>{usd(done.total)}</b></p>
-          <p className="fl-muted">{tx('We will call you to confirm the order and the delivery.', 'رح نتّصل فيك لنأكّد الطلب والتوصيل.')}</p>
+          <p className="fl-muted">{tx('We will call you to confirm the order and the delivery.', 'سنتّصل بك لتأكيد الطلب والتوصيل.')}</p>
           <div className="fl-done-actions">
-            <a className="fl-send" href={whatsappLink(msg)} target="_blank" rel="noopener noreferrer"><MdWhatsapp size={20} /> {tx('Message us on WhatsApp', 'راسلنا عالواتساب')}</a>
-            <Link className="btn btn-outline-secondary" to="/filament">{tx('Back to filament', 'رجوع عالفيلامنت')}</Link>
+            <a className="fl-send" href={whatsappLink(msg)} target="_blank" rel="noopener noreferrer"><MdWhatsapp size={20} /> {tx('Message us on WhatsApp', 'راسلنا على واتساب')}</a>
+            <Link className="btn btn-outline-secondary" to="/filament">{tx('Back to filament', 'العودة إلى الفيلامنت')}</Link>
           </div>
         </div>
       </Container>
@@ -106,13 +106,13 @@ export default function FilamentCheckout() {
       <header className="fl-head">
         <div>
           <h1>{tx('Your cart', 'السلة')}</h1>
-          <p><Link to="/filament">← {tx('Keep shopping', 'كمّل تسوّق')}</Link></p>
+          <p><Link to="/filament">← {tx('Keep shopping', 'تابع التسوّق')}</Link></p>
         </div>
       </header>
 
       {!items && <div className="text-center my-5"><Spinner /></div>}
       {items && lines.length === 0 && (
-        <p className="fl-empty">{tx('Your cart is empty.', 'السلة فاضية.')} <Link to="/filament">{tx('Browse filament', 'شوف الفيلامنت')}</Link></p>
+        <p className="fl-empty">{tx('Your cart is empty.', 'السلة فارغة.')} <Link to="/filament">{tx('Browse filament', 'شاهد الفيلامنت')}</Link></p>
       )}
       {err && <div className="fl-err">{err}</div>}
 
@@ -129,7 +129,7 @@ export default function FilamentCheckout() {
                     {usd(unit)} {tx('/ spool', '/ بكرة')}
                     {f.wholesale_price != null && unit === Number(f.wholesale_price) && <em className="fl-tag">{tx('wholesale', 'جملة')}</em>}
                     {f.wholesale_price != null && unit !== Number(f.wholesale_price) && (
-                      <em className="fl-hint">{tx(`${usd(f.wholesale_price)} from ${f.wholesale_min_qty}`, `${usd(f.wholesale_price)} من ${f.wholesale_min_qty} وفوق`)}</em>
+                      <em className="fl-hint">{tx(`${usd(f.wholesale_price)} from ${f.wholesale_min_qty}`, `${usd(f.wholesale_price)} من ${f.wholesale_min_qty} فما فوق`)}</em>
                     )}
                   </small>
                 </div>
@@ -139,7 +139,7 @@ export default function FilamentCheckout() {
                   <button type="button" disabled={qty >= f.max_qty} onClick={() => setQty(f.id, qty + 1, f.max_qty)}>+</button>
                 </div>
                 <b className="fl-line-total">{usd(t)}</b>
-                <button type="button" className="fl-x" onClick={() => setQty(f.id, 0)} aria-label={tx('Remove', 'شيل')}>×</button>
+                <button type="button" className="fl-x" onClick={() => setQty(f.id, 0)} aria-label={tx('Remove', 'احذف')}>×</button>
               </div>
             ))}
             <div className="fl-sum fl-sum-sub">
@@ -151,7 +151,7 @@ export default function FilamentCheckout() {
               <span>{fee ? usd(fee) : <em className="fl-free">{tx('Free', 'مجاني')}</em>}</span>
             </div>
             {info.delivery !== 'pickup' && fee > 0 && freeFrom !== null && freeFrom !== undefined && (
-              <div className="fl-free-hint">{tx(`Free delivery from ${usd(freeFrom)} — add ${usd(freeFrom - total)} more`, `التوصيل مجاني من ${usd(freeFrom)} — زيد ${usd(freeFrom - total)} بعد`)}</div>
+              <div className="fl-free-hint">{tx(`Free delivery from ${usd(freeFrom)} — add ${usd(freeFrom - total)} more`, `التوصيل مجاني من ${usd(freeFrom)} — أضف ${usd(freeFrom - total)} بعد`)}</div>
             )}
             <div className="fl-sum">
               <span>{tx('Total', 'المجموع')}</span>
@@ -162,7 +162,7 @@ export default function FilamentCheckout() {
           <form className="fl-co-form" onSubmit={submit}>
             <h5>{tx('Your details', 'معلوماتك')}</h5>
             <label>{tx('Name', 'الاسم')} *<input className="form-control" required value={info.name} onChange={(e) => set('name', e.target.value)} /></label>
-            <label>{tx('Phone (WhatsApp)', 'رقم التلفون (واتساب)')} *<input className="form-control" required type="tel" dir="ltr" placeholder="+961 …" value={info.phone} onChange={(e) => set('phone', e.target.value)} /></label>
+            <label>{tx('Phone (WhatsApp)', 'رقم الهاتف (واتساب)')} *<input className="form-control" required type="tel" dir="ltr" placeholder="+961 …" value={info.phone} onChange={(e) => set('phone', e.target.value)} /></label>
 
             <div className="fl-seg">
               <button type="button" className={info.delivery === 'delivery' ? 'on' : ''} onClick={() => set('delivery', 'delivery')}>{tx('Delivery', 'توصيل')}</button>
@@ -177,7 +177,7 @@ export default function FilamentCheckout() {
 
             <label>{tx('Payment', 'الدفع')}
               <select className="form-select" value={info.payment} onChange={(e) => set('payment', e.target.value)}>
-                <option value="cash">{tx('Cash on delivery / pickup', 'كاش عند الاستلام')}</option>
+                <option value="cash">{tx('Cash on delivery / pickup', 'نقداً عند الاستلام')}</option>
                 <option value="whish">Whish Money</option>
                 <option value="neo">Neo</option>
               </select>
@@ -185,9 +185,9 @@ export default function FilamentCheckout() {
             <label>{tx('Note', 'ملاحظة')}<textarea className="form-control" rows={2} value={info.note} onChange={(e) => set('note', e.target.value)} /></label>
 
             <button type="submit" className="fl-send fl-submit" disabled={sending}>
-              {sending ? <Spinner size="sm" /> : `${tx('Place order', 'ابعت الطلب')} — ${usd(grand)}`}
+              {sending ? <Spinner size="sm" /> : `${tx('Place order', 'أرسل الطلب')} — ${usd(grand)}`}
             </button>
-            <p className="fl-muted small mb-0">{tx('We will call you to confirm before delivery.', 'رح نتّصل فيك لنأكّد قبل التوصيل.')}</p>
+            <p className="fl-muted small mb-0">{tx('We will call you to confirm before delivery.', 'سنتّصل بك للتأكيد قبل التوصيل.')}</p>
           </form>
         </div>
       )}

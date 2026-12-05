@@ -74,7 +74,7 @@ export default function AdminFilaments() {
       const body = JSON.stringify(form);
       if (editingId) await call(`${API}/${editingId}`, { method: 'PUT', body });
       else await call(API, { method: 'POST', body });
-      showToast(editingId ? tx('Saved', 'انحفظ') : tx('Added', 'انضاف'));
+      showToast(editingId ? tx('Saved', 'تم الحفظ') : tx('Added', 'تمت الإضافة'));
       close();
       load();
     } catch (err) {
@@ -100,7 +100,7 @@ export default function AdminFilaments() {
     try {
       await call(`${API}/${f.id}`, { method: 'DELETE' });
       setItems((list) => list.filter((x) => x.id !== f.id));
-      showToast(tx('Deleted', 'انحذف'));
+      showToast(tx('Deleted', 'تم الحذف'));
     } catch (err) {
       showToast(err.message, 'danger');
     }
@@ -120,8 +120,8 @@ export default function AdminFilaments() {
       <div className="fla-head">
         <h2>{tx('Filament for sale', 'الفيلامنت للبيع')}</h2>
         <div className="d-flex gap-2">
-          <a className="btn btn-outline-secondary" href="/filament" target="_blank" rel="noreferrer">{tx('View on site', 'شوف عالموقع')}</a>
-          <Button onClick={openNew}>+ {tx('Add filament', 'زيد فيلامنت')}</Button>
+          <a className="btn btn-outline-secondary" href="/filament" target="_blank" rel="noreferrer">{tx('View on site', 'شاهد على الموقع')}</a>
+          <Button onClick={openNew}>+ {tx('Add filament', 'أضف فيلامنت')}</Button>
         </div>
       </div>
 
@@ -139,7 +139,7 @@ export default function AdminFilaments() {
         <div><small>{tx('Products', 'المنتجات')}</small><b>{items ? items.length : '…'}</b></div>
         <div><small>{tx('Spools in stock', 'البكرات بالمخزن')}</small><b>{spools}</b></div>
         <div><small>{tx('Stock value (retail)', 'قيمة المخزون (مفرّق)')}</small><b>${value.toFixed(0)}</b></div>
-        <div><small>{tx('Shown but out of stock', 'ظاهرين وخلصانين')}</small><b className={outCount ? 'fla-zero' : ''}>{outCount}</b></div>
+        <div><small>{tx('Shown but out of stock', 'ظاهرة ونافدة')}</small><b className={outCount ? 'fla-zero' : ''}>{outCount}</b></div>
       </div>
 
       {form && (
@@ -206,11 +206,11 @@ export default function AdminFilaments() {
             </Form.Group>
           </div>
           <Form.Group className="mt-3">
-            <Form.Label className="small text-muted">{tx('Note shown to customers', 'ملاحظة بتبيّن للزبون')}</Form.Label>
-            <Form.Control value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={300} placeholder={tx('e.g. Fits Bambu AMS', 'مثلاً: بتركب عالـ AMS')} />
+            <Form.Label className="small text-muted">{tx('Note shown to customers', 'ملاحظة تظهر للزبون')}</Form.Label>
+            <Form.Control value={form.notes} onChange={(e) => set('notes', e.target.value)} maxLength={300} placeholder={tx('e.g. Fits Bambu AMS', 'مثلاً: يركب على الـ AMS')} />
           </Form.Group>
           <div className="fla-actions">
-            <Form.Check type="switch" id="fla-active" label={tx('Shown on the site', 'ظاهر عالموقع')} checked={form.active} onChange={(e) => set('active', e.target.checked)} />
+            <Form.Check type="switch" id="fla-active" label={tx('Shown on the site', 'ظاهر على الموقع')} checked={form.active} onChange={(e) => set('active', e.target.checked)} />
             <div className="ms-auto d-flex gap-2">
               <Button variant="secondary" onClick={close}>{tx('Cancel', 'إلغاء')}</Button>
               <Button type="submit" disabled={saving}>{saving ? <Spinner size="sm" /> : editingId ? tx('Save', 'حفظ') : tx('Add', 'إضافة')}</Button>
@@ -222,7 +222,7 @@ export default function AdminFilaments() {
       <Form.Control className="mb-3" style={{ maxWidth: 320 }} placeholder={tx('Search…', 'بحث…')} value={q} onChange={(e) => setQ(e.target.value)} />
 
       {!items ? <Spinner /> : items.length === 0 ? (
-        <p className="text-muted">{tx('No filament yet — press "Add filament".', 'ما في فيلامنت بعد — كبوس «زيد فيلامنت».')}</p>
+        <p className="text-muted">{tx('No filament yet — press "Add filament".', 'لا يوجد فيلامنت بعد — اضغط «أضف فيلامنت».')}</p>
       ) : (
         <div className="table-responsive">
           <Table className="fla-table" hover>
@@ -260,7 +260,7 @@ export default function AdminFilaments() {
                   <td><Form.Check type="switch" checked={f.active} onChange={(e) => patch(f, { active: e.target.checked })} aria-label="shown" /></td>
                   <td className="text-nowrap">
                     <Button size="sm" variant="warning" onClick={() => openEdit(f)}>{tx('Edit', 'تعديل')}</Button>{' '}
-                    <Button size="sm" variant="outline-info" onClick={() => openCopy(f)} title={tx('Same filament, another colour', 'نفس الفيلامنت بلون تاني')}>{tx('Copy', 'نسخ')}</Button>{' '}
+                    <Button size="sm" variant="outline-info" onClick={() => openCopy(f)} title={tx('Same filament, another colour', 'الفيلامنت نفسه بلون آخر')}>{tx('Copy', 'نسخ')}</Button>{' '}
                     <Button size="sm" variant="danger" onClick={() => remove(f)}>{tx('Delete', 'حذف')}</Button>
                   </td>
                 </tr>
@@ -277,8 +277,8 @@ export default function AdminFilaments() {
 // ─────────── orders ───────────
 const STATUS = {
   new: ['New', 'جديد', 'primary'],
-  confirmed: ['Confirmed', 'مأكّد', 'warning'],
-  delivered: ['Delivered', 'تسلّم', 'success'],
+  confirmed: ['Confirmed', 'مؤكَّد', 'warning'],
+  delivered: ['Delivered', 'تم التسليم', 'success'],
   cancelled: ['Cancelled', 'ملغى', 'danger'],
 };
 const PAY = { cash: ['Cash', 'كاش'], whish: ['Whish Money', 'Whish Money'], neo: ['Neo', 'Neo'] };
@@ -299,7 +299,7 @@ function DeliverySettings() {
     try {
       const d = await call(`${API}/settings`, { method: 'PUT', body: JSON.stringify(v) });
       setV({ delivery_fee: d.delivery_fee, free_delivery_from: d.free_delivery_from ?? '' });
-      showToast(tx('Delivery saved', 'انحفظ التوصيل'));
+      showToast(tx('Delivery saved', 'تم حفظ التوصيل'));
     } catch (err) {
       showToast(err.message, 'danger');
     } finally {
@@ -316,7 +316,7 @@ function DeliverySettings() {
         <Form.Control type="number" min="0" step="1" value={v.free_delivery_from} placeholder={tx('never', 'أبداً')} onChange={(e) => setV({ ...v, free_delivery_from: e.target.value })} />
       </label>
       <Button type="submit" size="sm" disabled={saving}>{tx('Save', 'حفظ')}</Button>
-      <small className="text-muted">{tx('Pick-up from the shop is always free. Older orders keep their price.', 'الاستلام من المحل دايماً مجاني. الطلبات القديمة بتضل على سعرها.')}</small>
+      <small className="text-muted">{tx('Pick-up from the shop is always free. Older orders keep their price.', 'الاستلام من المحل مجاني دائماً. الطلبات القديمة تبقى على سعرها.')}</small>
     </form>
   );
 }
@@ -343,7 +343,7 @@ function FilamentOrders({ visible, onCount, onStockChanged }) {
 
   const setStatus = async (o, status) => {
     if (status === 'cancelled' && !window.confirm(o.stock_taken
-      ? tx(`Cancel order #${o.id}? The spools go back to stock.`, `إلغاء الطلب #${o.id}؟ البكرات بيرجعوا عالمخزون.`)
+      ? tx(`Cancel order #${o.id}? The spools go back to stock.`, `إلغاء الطلب #${o.id}؟ ستعود البكرات إلى المخزون.`)
       : tx(`Cancel order #${o.id}?`, `إلغاء الطلب #${o.id}؟`))) return;
     setBusy(o.id);
     try {
@@ -352,9 +352,9 @@ function FilamentOrders({ visible, onCount, onStockChanged }) {
       onCount((orders || []).filter((x) => (x.id === o.id ? updated.status : x.status) === 'new').length);
       if (updated.stock_taken !== o.stock_taken) onStockChanged();
       refreshAdminSummary();
-      showToast(tx('Updated', 'تعدّل'));
+      showToast(tx('Updated', 'تم التعديل'));
     } catch (e) {
-      showToast(/stock/.test(e.message) ? tx('Not enough stock to confirm this order', 'ما في مخزون كافي لتأكيد هالطلب') : e.message, 'danger');
+      showToast(/stock/.test(e.message) ? tx('Not enough stock to confirm this order', 'لا يوجد مخزون كافٍ لتأكيد هذا الطلب') : e.message, 'danger');
     } finally {
       setBusy(null);
     }
@@ -367,14 +367,14 @@ function FilamentOrders({ visible, onCount, onStockChanged }) {
   return (
     <div>
       <Form.Select className="mb-3" style={{ maxWidth: 240 }} value={filter} onChange={(e) => setFilter(e.target.value)}>
-        <option value="open">{tx('Open (new + confirmed)', 'المفتوحة (جديد + مأكّد)')}</option>
+        <option value="open">{tx('Open (new + confirmed)', 'المفتوحة (جديد + مؤكَّد)')}</option>
         {Object.entries(STATUS).map(([k, [en, ar]]) => <option key={k} value={k}>{tx(en, ar)}</option>)}
         <option value="all">{tx('All', 'الكل')}</option>
       </Form.Select>
       <DeliverySettings />
-      <p className="small text-muted">{tx('Stock goes down only when you confirm an order (or mark it delivered), and comes back if you cancel it.', 'المخزون بينقص بس تأكّد الطلب (أو تعلّمو تسلّم)، وبيرجع إذا لغيتو.')}</p>
+      <p className="small text-muted">{tx('Stock goes down only when you confirm an order (or mark it delivered), and comes back if you cancel it.', 'ينقص المخزون فقط عند تأكيد الطلب (أو وضع علامة «تم التسليم»)، ويعود إذا ألغيته.')}</p>
 
-      {!orders ? <Spinner /> : shown.length === 0 ? <p className="text-muted">{tx('No orders here.', 'ما في طلبات هون.')}</p> : (
+      {!orders ? <Spinner /> : shown.length === 0 ? <p className="text-muted">{tx('No orders here.', 'لا توجد طلبات هنا.')}</p> : (
         <div className="fla-orders">
           {shown.map((o) => {
             const [en, ar, bg] = STATUS[o.status] || [o.status, o.status, 'secondary'];
@@ -400,8 +400,8 @@ function FilamentOrders({ visible, onCount, onStockChanged }) {
                 <div><b>{tx('Total', 'المجموع')}: {usd(o.total)}</b></div>
                 {o.note && <div className="fla-mut">📝 {o.note}</div>}
                 <div className="fla-order-btns">
-                  {o.status === 'new' && <Button size="sm" variant="warning" disabled={busy === o.id} onClick={() => setStatus(o, 'confirmed')}>{tx('Confirm (take from stock)', 'أكّد (نزّل من المخزون)')}</Button>}
-                  {['new', 'confirmed'].includes(o.status) && <Button size="sm" variant="success" disabled={busy === o.id} onClick={() => setStatus(o, 'delivered')}>{tx('Delivered', 'تسلّم')}</Button>}
+                  {o.status === 'new' && <Button size="sm" variant="warning" disabled={busy === o.id} onClick={() => setStatus(o, 'confirmed')}>{tx('Confirm (take from stock)', 'أكّد (اخصم من المخزون)')}</Button>}
+                  {['new', 'confirmed'].includes(o.status) && <Button size="sm" variant="success" disabled={busy === o.id} onClick={() => setStatus(o, 'delivered')}>{tx('Delivered', 'تم التسليم')}</Button>}
                   {o.status !== 'cancelled' && <Button size="sm" variant="outline-danger" disabled={busy === o.id} onClick={() => setStatus(o, 'cancelled')}>{tx('Cancel', 'إلغاء')}</Button>}
                 </div>
               </div>

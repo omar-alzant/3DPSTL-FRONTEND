@@ -5,6 +5,7 @@ import Footer from '../components/Footer';
 import WhatsAppButton from '../components/WhatsAppButton';
 import FloatingCart from '../components/FloatingCart';
 import { CART_ENABLED } from '../config/site';
+import WelcomePromo from '../components/WelcomePromo';
 
 
 export default function MainLayout({ children }) {
@@ -16,6 +17,7 @@ export default function MainLayout({ children }) {
       <NavbarComp />
       <main className="page-content">{children}</main>
       <Footer />
+      {!isAdmin && <WelcomePromo />}
       <div className="fab-container">
         {CART_ENABLED && <FloatingCart />}
         {!isAdmin && <WhatsAppButton />}

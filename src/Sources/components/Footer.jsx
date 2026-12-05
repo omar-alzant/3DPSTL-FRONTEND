@@ -11,7 +11,7 @@ import { useLang } from '../i18n/LanguageContext';
 const Footer = () => {
   const { tx } = useLang();
   const programedByContact = `https://wa.me/96176118290?text=Hello, How are you?`;
-  const message = encodeURIComponent(tx("Hello 3DSTL! I saw your work and I'd like to ask about a piece.", 'مرحبا 3DSTL! شفت شغلكن وحابب إسأل عن قطعة.'));
+  const message = encodeURIComponent(tx("Hello 3DSTL! I saw your work and I'd like to ask about a piece.", 'مرحباً 3DSTL! شاهدت أعمالكم وأودّ السؤال عن قطعة.'));
   const phoneNumber = "96176118290";
 
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
@@ -60,7 +60,7 @@ const Footer = () => {
             <AiOutlineTruck size={32} style={{ color: "var(--brand-primary)" }} />
             <h6 className="fw-bold mt-2">{tx('Fast Production', 'تسليم سريع')}</h6>
             <p className="small ">
-              {tx('Efficient turnaround for custom and business orders.', 'منسلّم الطلبات الخاصة وطلبات الشركات بوقت قصير.')}
+              {tx('Efficient turnaround for custom and business orders.', 'نسلّم الطلبات الخاصة وطلبات الشركات في وقت قصير.')}
             </p>
           </Col>
 
@@ -102,7 +102,7 @@ const Footer = () => {
           <Col >
             <h6 className="fw-bold mb-3">{tx('Pages', 'الصفحات')}</h6>
             <ul className="list-unstyled small">
-              <li className="mb-2"><a href="/our-works" className="text-decoration-none ">{tx('Our Works', 'شغلنا')}</a></li>
+              <li className="mb-2"><a href="/our-works" className="text-decoration-none ">{tx('Our Works', 'أعمالنا')}</a></li>
               <li className="mb-2"><a href="/" className="text-decoration-none ">{tx('Home', 'الرئيسية')}</a></li>
               <li className="mb-2"><a href="/studio" className="text-decoration-none ">{tx('Studio', 'الاستوديو')}</a></li>
               <li className="mb-2"><a href="/tools" className="text-decoration-none ">{tx('Free tools', 'أدوات مجانية')}</a></li>

@@ -107,24 +107,24 @@ function ProductCard({ product, cart, onAddToCart }) {
                     className="btn btn-sm btn-outline-primary d-inline-flex align-items-center justify-content-center"
                     style={{ width: 32, height: 31, padding: 0 }}
                     onClick={(e) => e.stopPropagation()}
-                    aria-label={tx('Watch it on Instagram', 'شوفها عالإنستغرام')}
-                    title={tx('Watch it on Instagram', 'شوفها عالإنستغرام')}
+                    aria-label={tx('Watch it on Instagram', 'شاهدها على إنستغرام')}
+                    title={tx('Watch it on Instagram', 'شاهدها على إنستغرام')}
                   >
                     <FaInstagram size={16} />
                   </a>
                 )}
                 <Button variant="outline-success" size="sm" className="order-similar-btn" onClick={(e) => { e.stopPropagation(); navigate(`/item/${product.id}`); }}>
-                  {tx('Order similar', 'اطلب متلها')}
+                  {tx('Order similar', 'اطلب مثلها')}
                 </Button>
               </div>
             ) : itemExistInCart ? (
               <Button variant="outline-info" size="sm" onClick={(e) => { e.stopPropagation(); navigate(`/cart`); }}>
-                {tx('In Cart', 'بالسلة')}
+                {tx('In Cart', 'في السلة')}
               </Button>
             ) : (
               !allOutOfStock ? 
                 <Button variant="outline-success" size="sm" onClick={handleAddClick}>
-                  {tx('Add', 'زيد')}
+                  {tx('Add', 'أضف')}
                 </Button>
                 :
                <Badge bg="danger" className="ms-2">OOS</Badge>
@@ -136,7 +136,7 @@ function ProductCard({ product, cart, onAddToCart }) {
       {/* --- REUSABLE MODAL WITH ITEM DETAILS --- */}
       <Modal show={showVariantModal} onHide={() => setShowVariantModal(false)} centered size="lg">
         <Modal.Header closeButton>
-          <Modal.Title>{tx('Select Options', 'اختار')}</Modal.Title>
+          <Modal.Title>{tx('Select Options', 'اختر')}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
           {resolvedVariant && (

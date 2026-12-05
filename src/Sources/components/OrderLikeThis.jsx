@@ -16,10 +16,10 @@ export default function OrderLikeThis({ item, variant }) {
         rel="noopener noreferrer"
         className="btn btn-success btn-lg w-100 fw-bold py-3 d-flex align-items-center justify-content-center gap-2"
       >
-        <MdWhatsapp size={24} /> {tx('Order one like this', 'اطلب وحدة متلها')}
+        <MdWhatsapp size={24} /> {tx('Order one like this', 'اطلب قطعة مثلها')}
       </a>
       <small className="text-center" style={{ color: 'var(--brand-light, #A5B4FC)' }}>
-        {tx("Tell us the changes you want — name, size, colors — and we'll print it for you.", 'قلّنا شو التعديلات يلي بدّك ياها — اسم، قياس، ألوان — ومنطبعلك ياها.')}
+        {tx("Tell us the changes you want — name, size, colors — and we'll print it for you.", 'أخبرنا بالتعديلات التي تريدها — اسم، قياس، ألوان — وسنطبعها لك.')}
       </small>
       {item?.instagram_url && (
         <a
@@ -28,11 +28,11 @@ export default function OrderLikeThis({ item, variant }) {
           rel="noopener noreferrer"
           className="btn btn-outline-primary w-100 fw-bold d-flex align-items-center justify-content-center gap-2"
         >
-          <FaInstagram size={18} /> {tx('Watch it on Instagram', 'شوفها عالإنستغرام')}
+          <FaInstagram size={18} /> {tx('Watch it on Instagram', 'شاهدها على إنستغرام')}
         </a>
       )}
       <Link to="/studio" className="btn btn-outline-primary w-100 fw-bold">
-        {tx('Or design your own in the Studio', 'أو صمّم قطعتك بالاستوديو')}
+        {tx('Or design your own in the Studio', 'أو صمّم قطعتك في الاستوديو')}
       </Link>
     </div>
   );

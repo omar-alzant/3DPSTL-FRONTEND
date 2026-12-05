@@ -29,7 +29,7 @@ const TermsPage = () => {
       <Row>
         <Col lg={3} className="d-none d-lg-block">
           <div className="sticky-top" style={{ top: '100px' }}>
-            <h6 className="fw-bold mb-3 small">{tx('On this page', 'بهالصفحة')}</h6>
+            <h6 className="fw-bold mb-3 small">{tx('On this page', 'في هذه الصفحة')}</h6>
             <ListGroup className="small">
               {sections.map((sec) => (
                 <ListGroup.Item key={sec.id} action href={`#${sec.id}`} className="border-0 ps-2 brr text-muted">
@@ -47,19 +47,19 @@ const TermsPage = () => {
               <p>
                 {tx('By using', 'باستعمالك')} <strong>3dpstl.com</strong>{' '}
                 {tx('you agree to these terms. 3DSTL is a 3D printing studio based in Tripoli, serving customers across Lebanon.',
-                  'بتكون موافق على هالشروط. 3DSTL استوديو طباعة ثلاثية الأبعاد مقرّه طرابلس، ومنخدم الزباين بكل لبنان.')}
+                  'فأنت توافق على هذه الشروط. 3DSTL استوديو طباعة ثلاثية الأبعاد مقرّه طرابلس، ونخدم الزبائن في كل لبنان.')}
               </p>
               <MapLocation />
-              <p className="mt-3 small text-muted">{tx('These terms are governed by the laws of Lebanon.', 'هالشروط بتخضع للقوانين اللبنانية.')}</p>
+              <p className="mt-3 small text-muted">{tx('These terms are governed by the laws of Lebanon.', 'تخضع هذه الشروط للقوانين اللبنانية.')}</p>
             </section>
 
             <section id="account" className="mb-5">
               <h3 className="c-black mb-3">{sections[1].title}</h3>
-              <p>{tx('You can create an account to order, follow your orders and use credits in the Studio. You are responsible for:', 'فيك تعمل حساب لتطلب، وتتابع طلباتك، وتستعمل الكريدت بالاستوديو. إنت مسؤول عن:')}</p>
+              <p>{tx('You can create an account to order, follow your orders and use credits in the Studio. You are responsible for:', 'يمكنك إنشاء حساب لتطلب، وتتابع طلباتك، وتستعمل الكريدت في الاستوديو. أنت مسؤول عن:')}</p>
               <ul className="text-muted">
-                <li>{tx('Giving accurate, up-to-date information.', 'إنو تكون معلوماتك صحيحة ومحدّثة.')}</li>
-                <li>{tx('Keeping your password private.', 'إنك تحافظ على سرّية كلمة السر.')}</li>
-                <li>{tx('Everything done from your account.', 'كل شي بيصير من حسابك.')}</li>
+                <li>{tx('Giving accurate, up-to-date information.', 'أن تكون معلوماتك صحيحة ومحدّثة.')}</li>
+                <li>{tx('Keeping your password private.', 'أن تحافظ على سرّية كلمة السر.')}</li>
+                <li>{tx('Everything done from your account.', 'كل ما يحدث من خلال حسابك.')}</li>
               </ul>
             </section>
 
@@ -67,10 +67,10 @@ const TermsPage = () => {
               <h3 className="c-black mb-3">{sections[2].title}</h3>
               <p className="text-muted">
                 {tx('We accept one-time payments only. Prices may change without notice; prices shown in the Studio are estimates, and the final price is confirmed with you before printing. Delivery costs and times are estimates and may vary with the location or outside delays.',
-                  'منقبل دفعات لمرة وحدة بس. الأسعار ممكن تتغيّر بلا إنذار مسبق؛ والأسعار يلي بتطلع بالاستوديو تقريبية، والسعر النهائي منأكّده معك قبل الطباعة. كلفة التوصيل ومدّته تقديرية وممكن تختلف حسب المنطقة أو ظروف خارجة عن إرادتنا.')}
+                  'نقبل الدفعات لمرة واحدة فقط. قد تتغيّر الأسعار دون إنذار مسبق؛ والأسعار التي تظهر في الاستوديو تقريبية، ونؤكّد السعر النهائي معك قبل الطباعة. كلفة التوصيل ومدّته تقديرية وقد تختلف حسب المنطقة أو ظروف خارجة عن إرادتنا.')}
               </p>
               <div className="bg-light p-3 border-start border-success border-4">
-                {tx('Note: product images are for illustration and may differ slightly from the printed piece.', 'ملاحظة: صور القطع للتوضيح، وممكن تختلف شوي عن القطعة المطبوعة.')}
+                {tx('Note: product images are for illustration and may differ slightly from the printed piece.', 'ملاحظة: صور القطع للتوضيح، وقد تختلف قليلاً عن القطعة المطبوعة.')}
               </div>
             </section>
 
@@ -78,7 +78,7 @@ const TermsPage = () => {
               <h3 className="c-black mb-3">{sections[3].title}</h3>
               <p className="text-muted">
                 {tx('Designing and previewing in the Studio is free. Downloading a design file uses credits, which you top up with Whish Money or Neo; credits are added after we confirm your transfer. A design you have paid for can be downloaded again for free from “My files”.',
-                  'التصميم والمعاينة بالاستوديو مجاني. تنزيل ملف التصميم بيستعمل كريدت، وبتشحنه عبر Whish Money أو Neo؛ والكريدت بينزاد بعد ما نتأكّد من التحويل. التصميم يلي دفعت حقّه فيك تنزّله مرة تانية ببلاش من «ملفاتي».')}
+                  'التصميم والمعاينة في الاستوديو مجانيان. تنزيل ملف التصميم يستعمل الكريدت، وتشحنه عبر Whish Money أو Neo؛ ويُضاف الكريدت بعد التأكد من التحويل. يمكنك تنزيل التصميم الذي دفعت ثمنه مرة أخرى مجاناً من «ملفاتي».')}
               </p>
             </section>
 
@@ -86,7 +86,7 @@ const TermsPage = () => {
               <h3 className="c-black mb-3">{sections[4].title}</h3>
               <p className="text-muted">
                 {tx('If you have any question about these terms, our work or your orders, contact us using the details below — we’ll be happy to help.',
-                  'إذا عندك أي سؤال عن هالشروط أو شغلنا أو طلباتك، تواصل معنا على المعلومات تحت — منكون مبسوطين نساعدك.')}
+                  'إذا كان لديك أي سؤال عن هذه الشروط أو أعمالنا أو طلباتك، تواصل معنا عبر المعلومات أدناه — يسعدنا أن نساعدك.')}
               </p>
               <Card className="bg-light border-0 mt-3">
                 <Card.Body className="small">
@@ -98,11 +98,11 @@ const TermsPage = () => {
                   <p className="mb-2"><strong>{tx('Location:', 'الموقع:')}</strong> {tx('Tripoli, Lebanon', 'طرابلس، لبنان')}</p>
                   <p className="mb-0">
                     <strong>{tx('Social media:', 'السوشيال ميديا:')}</strong>{' '}
-                    {tx('you can also reach us on our Facebook and Instagram pages, linked in the footer.', 'فيك كمان تحكينا على صفحاتنا عالفيسبوك والإنستغرام، روابطها تحت بالصفحة.')}
+                    {tx('you can also reach us on our Facebook and Instagram pages, linked in the footer.', 'يمكنك أيضاً مراسلتنا على صفحاتنا في فيسبوك وإنستغرام، وروابطها أسفل الصفحة.')}
                   </p>
                 </Card.Body>
               </Card>
-              <p className="mt-3 small text-muted">{tx('We aim to answer every message as quickly as we can during working hours.', 'منحاول نرد على كل رسالة بأسرع وقت خلال ساعات الشغل.')}</p>
+              <p className="mt-3 small text-muted">{tx('We aim to answer every message as quickly as we can during working hours.', 'نحاول الرد على كل رسالة بأسرع وقت خلال ساعات العمل.')}</p>
             </section>
           </Card>
         </Col>

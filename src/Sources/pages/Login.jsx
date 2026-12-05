@@ -50,7 +50,7 @@ export default function Login() {
 
   const handleConfirmLogout = async () => {
     if (!email || !password) {
-      showToast(tx('Please enter your email and password', 'اكتب الإيميل وكلمة السر'), "danger");
+      showToast(tx('Please enter your email and password', 'اكتب البريد الإلكتروني وكلمة السر'), "danger");
       return;
     }
     setLoggingOut(true);
@@ -65,17 +65,17 @@ export default function Login() {
 
       if (res.ok && data.ok) {
         setError('');
-        showToast(tx('Logout from other devices done', 'تم تسجيل الخروج من الأجهزة التانية'), "warning");
+        showToast(tx('Logout from other devices done', 'تم تسجيل الخروج من الأجهزة الأخرى'), "warning");
         setLogoutFromOtherDevicesBtn(false);
         setShowForm(false);
       } else {
-        const msg = data.message || data.error || tx('Error occurred.', 'صار خطأ.');
+        const msg = data.message || data.error || tx('Error occurred.', 'حدث خطأ.');
         setError(msg);
         showToast(msg, "danger");
       }
     } catch (err) {
-      setError(tx('Error occurred.', 'صار خطأ.'));
-      showToast(tx('Error occurred', 'صار خطأ'), "danger");
+      setError(tx('Error occurred.', 'حدث خطأ.'));
+      showToast(tx('Error occurred', 'حدث خطأ'), "danger");
     } finally {
       setLoggingOut(false);
     }
@@ -138,7 +138,7 @@ export default function Login() {
                 <Form.Group className="mb-3">
                   <Form.Control
                     type="email"
-                    placeholder={tx('Email', 'الإيميل')}
+                    placeholder={tx('Email', 'البريد الإلكتروني')}
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                   />
@@ -185,7 +185,7 @@ export default function Login() {
         {/* ✅ EMAIL CONFIRMATION MESSAGE */}
         {showVerifyMessage && (
           <Alert variant="info" className="mb-3">
-            {tx('Please check your email and confirm your account before logging in.', 'افتح إيميلك وأكّد حسابك قبل ما تسجّل دخول.')}
+            {tx('Please check your email and confirm your account before logging in.', 'افتح بريدك الإلكتروني وأكّد حسابك قبل تسجيل الدخول.')}
           </Alert>
         )}
 
@@ -193,7 +193,7 @@ export default function Login() {
           <Form.Group className="mb-3">
             <Form.Control
               type="email"
-              placeholder={tx('Email', 'الإيميل')}
+              placeholder={tx('Email', 'البريد الإلكتروني')}
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
@@ -228,7 +228,7 @@ export default function Login() {
             {loading ? (
               <>
                 <Spinner size="sm" animation="border" className="me-2" />
-                {tx('Logging in...', 'عم يسجّل دخول...')}
+                {tx('Logging in...', 'جارٍ تسجيل الدخول...')}
               </>
             ) : (
               tx('Login', 'تسجيل الدخول')
@@ -243,7 +243,7 @@ export default function Login() {
       </Card>
 
       <p className="mt-3">
-        {tx("Don't have an account?", 'ما عندك حساب؟')} <Link to="/register">{tx('Register', 'إنشاء حساب')}</Link>
+        {tx("Don't have an account?", 'ليس لديك حساب؟')} <Link to="/register">{tx('Register', 'إنشاء حساب')}</Link>
       </p>
       <p>
         {tx('Forgot your password?', 'نسيت كلمة السر؟')} <Link to="/forgot-password">{tx('Forgot password', 'نسيت كلمة السر')}</Link>

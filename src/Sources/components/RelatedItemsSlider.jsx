@@ -43,7 +43,7 @@ export default function RelatedItemsSlider({ items = [], onSeeMore = () => {} })
           variant="outline-warning"
           onClick={onSeeMore}
         >
-          {tx('See more', 'شوف أكتر')}
+          {tx('See more', 'عرض المزيد')}
         </Button>
       </Stack>
 

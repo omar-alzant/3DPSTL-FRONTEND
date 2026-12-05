@@ -104,19 +104,19 @@ export default function AdminStudioOrders() {
       {removing && (
         <Modal show onHide={() => !removing.busy && setRemoving(null)} centered>
           <Modal.Header closeButton={!removing.busy}>
-            <Modal.Title className="text-danger">{tx('Delete this order?', 'حذف هالطلب؟')}</Modal.Title>
+            <Modal.Title className="text-danger">{tx('Delete this order?', 'حذف هذا الطلب؟')}</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             <p className="mb-2">
               <b dir="ltr">{removing.order.id}</b> · <bdi>{removing.order.customer_name}</bdi> · <bdi>{removing.order.tool_name || removing.order.tool_id}</bdi>
             </p>
-            <p className="mb-0">{tx('The order and all its files are deleted for good. This can’t be undone.', 'الطلب وكل ملفاته بينحذفوا نهائياً. ما فيك ترجّعهم.')}</p>
+            <p className="mb-0">{tx('The order and all its files are deleted for good. This can’t be undone.', 'سيُحذف الطلب وكل ملفاته نهائياً. لا يمكنك استرجاعها.')}</p>
             {removing.error && <p className="text-danger mt-2 mb-0">{removing.error}</p>}
           </Modal.Body>
           <Modal.Footer>
             <button type="button" className="btn btn-outline-secondary" onClick={() => setRemoving(null)} disabled={removing.busy}>{tx('Cancel', 'إلغاء')}</button>
             <button type="button" className="btn btn-danger" onClick={confirmDelete} disabled={removing.busy}>
-              {removing.busy ? tx('Deleting…', 'عم يحذف…') : tx('Yes, delete it', 'إيه، احذفه')}
+              {removing.busy ? tx('Deleting…', 'جارٍ الحذف…') : tx('Yes, delete it', 'نعم، احذفه')}
             </button>
           </Modal.Footer>
         </Modal>
@@ -130,7 +130,7 @@ export default function AdminStudioOrders() {
             const o = await updateOrder(editing.id, patch);
             const failed = [];
             for (const f of files) { try { await uploadAdminOrderFile(o.id, f); } catch { failed.push(f.name); } }
-            if (failed.length) setError(`${tx('Saved, but these files did not upload:', 'انحفظ، بس هالملفات ما انرفعت:')} ${failed.join('، ')}`);
+            if (failed.length) setError(`${tx('Saved, but these files did not upload:', 'تم الحفظ، لكن هذه الملفات لم تُرفع:')} ${failed.join('، ')}`);
             setOrders((list) => list.map((x) => (x.id === o.id ? o : x)));
             refreshAdminSummary();
             const becameReady = o.status === 'ready' && editing.status !== 'ready';
@@ -148,7 +148,7 @@ export default function AdminStudioOrders() {
             // the order is saved first; a file that fails to upload can be attached again from its card
             const failed = [];
             for (const f of files) { try { await uploadAdminOrderFile(o.id, f); } catch { failed.push(f.name); } }
-            if (failed.length) setError(`${tx('The order was saved, but these files did not upload:', 'انحفظ الطلب، بس هالملفات ما انرفعت:')} ${failed.join('، ')}`);
+            if (failed.length) setError(`${tx('The order was saved, but these files did not upload:', 'تم حفظ الطلب، لكن هذه الملفات لم تُرفع:')} ${failed.join('، ')}`);
             setOrders((list) => [o, ...(list || [])]);
             refreshAdminSummary();
             setAdding(false);
@@ -160,7 +160,7 @@ export default function AdminStudioOrders() {
         {shown.map((o) => (
           <article key={o.id} className={`sd-order st-${o.status}`}>
             <div className="sd-order-head">
-              <b>{o.tool_name || o.tool_id}{o.params?.manual && <span className="sd-tag-manual">{tx('Added by hand', 'مزاد باليد')}</span>}</b>
+              <b>{o.tool_name || o.tool_id}{o.params?.manual && <span className="sd-tag-manual">{tx('Added by hand', 'أُضيف يدوياً')}</span>}</b>
               <span className="sd-muted">{o.id}</span>
             </div>
             <p className="sd-big" dir="auto">{summary(o.params)}</p>

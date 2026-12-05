@@ -210,7 +210,7 @@ useEffect(() => {
       }
     });
   
-    showToast(tx('Added to cart', 'انزادت عالسلة'), "success");
+    showToast(tx('Added to cart', 'أُضيفت إلى السلة'), "success");
   };
 
 
@@ -254,7 +254,7 @@ const renderAddToCartButton = (targetVariant, cartItems) => {
   const variantInCart = productInCart?.variants?.find(v =>
     isSameCartVariant(v, targetVariant)
   );
-  if (!item) return <div className="text-center py-5">{tx('Loading…', 'عم يحمّل…')}</div>;
+  if (!item) return <div className="text-center py-5">{tx('Loading…', 'جارٍ التحميل…')}</div>;
   if (!variantInCart) {
     return (
       <Button
@@ -262,7 +262,7 @@ const renderAddToCartButton = (targetVariant, cartItems) => {
         onClick={handleAddToCart}
         disabled={!canAddToCart}
       >
-        {tx('Add to Cart', 'زيد عالسلة')}
+        {tx('Add to Cart', 'أضف إلى السلة')}
       </Button>
     );
   }
@@ -337,10 +337,10 @@ return (
     <ConfirmationModal
         show={showLoginModal}
         onHide={() => setShowLoginModal(false)}
-        title={tx('Login required', 'لازم تسجّل دخول')}
-        message={tx('You must be logged in.', 'لازم تكون مسجّل دخول.')}
+        title={tx('Login required', 'يجب تسجيل الدخول')}
+        message={tx('You must be logged in.', 'يجب أن تكون مسجّل الدخول.')}
         primaryButton={{
-          text: tx('Go to Login', 'روح لتسجيل الدخول'),
+          text: tx('Go to Login', 'اذهب إلى تسجيل الدخول'),
           variant: "primary",
           onClick: handleGoToLogin,
         }}

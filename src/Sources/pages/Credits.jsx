@@ -180,8 +180,8 @@ export default function Credits() {
                         {f.label && <> — <span dir="auto">«{f.label}»</span></>}
                       </span>
                       {f.tool_id === 'split' ? (
-                        <Link className="sd-btn" to="/studio/split" title={tx('Open the same file and draw the same cuts again — downloading it again is free.', 'افتح نفس الملف وارسم نفس القصّات — التنزيل مرة تانية ببلاش.')}>
-                          {tx('Split another model', 'قص مجسّم تاني')}
+                        <Link className="sd-btn" to="/studio/split" title={tx('Open the same file and draw the same cuts again — downloading it again is free.', 'افتح الملف نفسه وارسم القصّات نفسها — التنزيل مرة أخرى مجاني.')}>
+                          {tx('Split another model', 'قصّ مجسّماً آخر')}
                         </Link>
                       ) : (
                         <button className="sd-btn sd-primary" disabled={opening === f.id} onClick={() => openFile(f)}>

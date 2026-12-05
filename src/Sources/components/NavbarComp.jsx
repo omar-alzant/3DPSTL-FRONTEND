@@ -126,7 +126,7 @@ function NavbarComp() {
                         textDecoration: "none",
                       }}
                     >
-                      {CART_ENABLED ? tx('Shop', 'المتجر') : tx('Our Works', 'شغلنا')}
+                      {CART_ENABLED ? tx('Shop', 'المتجر') : tx('Our Works', 'أعمالنا')}
                     </Nav.Link>
                   <Nav.Link
                       as={NavLink}

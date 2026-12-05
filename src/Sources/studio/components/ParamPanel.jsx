@@ -75,8 +75,8 @@ function ModelField({ value, set }) {
     loadPrepared(value, getModel)
       .then((m) => alive && setInfo(m))
       .catch((e) => alive && setErr(e.message === 'missingModel'
-        ? tx('This file isn’t saved on this device, upload it again', 'الملف مش محفوظ على هالجهاز، ارفعه من جديد')
-        : tx('We couldn’t read this file', 'ما قدرنا نقرا هالملف')));
+        ? tx('This file isn’t saved on this device, upload it again', 'الملف غير محفوظ على هذا الجهاز، ارفعه من جديد')
+        : tx('We couldn’t read this file', 'لم نتمكن من قراءة هذا الملف')));
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
@@ -86,7 +86,7 @@ function ModelField({ value, set }) {
     e.target.value = '';
     if (!file) return;
     const ext = (file.name.split('.').pop() || '').toLowerCase();
-    if (!MODEL_EXT.includes(ext)) return setErr(tx('Choose an STL, OBJ or 3MF file', 'اختار ملف STL أو OBJ أو 3MF'));
+    if (!MODEL_EXT.includes(ext)) return setErr(tx('Choose an STL, OBJ or 3MF file', 'اختر ملف STL أو OBJ أو 3MF'));
     if (file.size > MAX_MODEL_MB * 1024 * 1024) return setErr(tx(`The file is bigger than ${MAX_MODEL_MB} MB`, `الملف أكبر من ${MAX_MODEL_MB} ميغا`));
     setErr(null);
     setBusy(true);
@@ -97,8 +97,8 @@ function ModelField({ value, set }) {
       set(r);
     } catch (x) {
       setErr(x.message === 'badType'
-        ? tx('Choose an STL, OBJ or 3MF file', 'اختار ملف STL أو OBJ أو 3MF')
-        : tx('We couldn’t read this file, try exporting it as STL again', 'ما قدرنا نقرا هالملف، جرّب تصدّره STL من جديد'));
+        ? tx('Choose an STL, OBJ or 3MF file', 'اختر ملف STL أو OBJ أو 3MF')
+        : tx('We couldn’t read this file, try exporting it as STL again', 'لم نتمكن من قراءة هذا الملف، جرّب تصديره STL من جديد'));
     } finally {
       setBusy(false);
     }
@@ -112,12 +112,12 @@ function ModelField({ value, set }) {
           {info && (
             <small>
               {info.original > info.tris
-                ? tx(`${info.original.toLocaleString()} triangles, simplified to ${info.tris.toLocaleString()}`, `${info.original.toLocaleString()} مثلّث، خفّفناه لـ ${info.tris.toLocaleString()}`)
+                ? tx(`${info.original.toLocaleString()} triangles, simplified to ${info.tris.toLocaleString()}`, `${info.original.toLocaleString()} مثلّث، خفّفناه إلى ${info.tris.toLocaleString()}`)
                 : tx(`${info.tris.toLocaleString()} triangles`, `${info.tris.toLocaleString()} مثلّث`)}
             </small>
           )}
           {info?.open > 0 && (
-            <small className="sd-warn">{tx('The file has gaps in its surface, the mold may come out wrong. Repair it if you can (e.g. in your slicer).', 'الملف فيه فتحات بسطحه، ممكن القالب يطلع غلط. إذا فيك صلّحه (مثلاً بالسلايسر).')}</small>
+            <small className="sd-warn">{tx('The file has gaps in its surface, the mold may come out wrong. Repair it if you can (e.g. in your slicer).', 'في سطح الملف فتحات، وقد يخرج القالب خاطئاً. أصلحه إن أمكن (مثلاً في برنامج التقطيع).')}</small>
           )}
         </div>
       ) : (
@@ -127,12 +127,12 @@ function ModelField({ value, set }) {
       )}
       <div className="sd-img-actions">
         <label className="sd-btn">
-          {busy ? tx('Reading…', 'عم نقرا…') : value ? tx('Change', 'تغيير') : tx('Upload file', 'رفع ملف')}
+          {busy ? tx('Reading…', 'جارٍ القراءة…') : value ? tx('Change', 'تغيير') : tx('Upload file', 'رفع ملف')}
           <input type="file" accept=".stl,.obj,.3mf" onChange={pick} hidden disabled={busy} />
         </label>
         {value && !busy && <button type="button" className="sd-btn sd-link" onClick={() => { setErr(null); set(''); }}>{tx('Remove', 'حذف')}</button>}
       </div>
-      <small className="sd-muted">{tx('The file stays on your device, we only use it to make the mold.', 'الملف بيضل على جهازك، منستعمله بس لنعمل القالب.')}</small>
+      <small className="sd-muted">{tx('The file stays on your device, we only use it to make the mold.', 'يبقى الملف على جهازك، ونستعمله فقط لصنع القالب.')}</small>
       {err && <small className="sd-error">{err}</small>}
     </div>
   );

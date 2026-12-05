@@ -143,8 +143,8 @@ export default function AdminStudioPricing() {
                 <input type="checkbox" checked={form.showPrices} onChange={(e) => set('showPrices')(e.target.checked)} />
                 <span />
               </span>
-              {tx('Show the approximate price to customers', 'بيّن السعر التقريبي للزبون')}
-              <small className="sd-muted d-block">{tx('Off: customers see no price in the Studio, the order form or “My orders”. You always see it.', 'مطفي: الزبون ما بيشوف سعر بالاستوديو ولا بنموذج الطلب ولا بـ«طلباتي». إنت دايماً بتشوفه.')}</small>
+              {tx('Show the approximate price to customers', 'أظهر السعر التقريبي للزبون')}
+              <small className="sd-muted d-block">{tx('Off: customers see no price in the Studio, the order form or “My orders”. You always see it.', 'عند الإيقاف: لا يرى الزبون أي سعر في الاستوديو ولا في نموذج الطلب ولا في «طلباتي». أنت تراه دائماً.')}</small>
             </label>
             <label className="sd-span-2">WhatsApp number for orders (international, no +)
               <input type="text" value={form.whatsapp} placeholder="96176118290" onChange={(e) => set('whatsapp')(e.target.value)} />

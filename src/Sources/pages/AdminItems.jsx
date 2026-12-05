@@ -409,7 +409,7 @@ const handleDescriptionChange = (html) => {
 
     <Modal show={!!cardFor} onHide={() => setCardFor(null)} size="xl" fullscreen="md-down" scrollable>
       <Modal.Header closeButton>
-        <Modal.Title className="text-truncate">{tx('Work picture', 'صورة شغلنا')}: {cardFor?.name}</Modal.Title>
+        <Modal.Title className="text-truncate">{tx('Work picture', 'صورة أعمالنا')}: {cardFor?.name}</Modal.Title>
       </Modal.Header>
       <Modal.Body>
         {cardFor && (
@@ -423,7 +423,7 @@ const handleDescriptionChange = (html) => {
               startEditing(m);
               // the new picture goes first; it is uploaded when the item is saved
               setForm((prev) => ({ ...prev, galleryurls: [dataUrl, ...(prev.galleryurls || [])] }));
-              showToast(tx('Picture added as the first photo. Press Save to keep it.', 'انزادت الصورة كأول صورة. كبوس «حفظ» لتنحفظ.'));
+              showToast(tx('Picture added as the first photo. Press Save to keep it.', 'أُضيفت الصورة كأول صورة. اضغط «حفظ» لحفظها.'));
             }}
           />
         )}

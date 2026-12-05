@@ -48,7 +48,7 @@ export default function UpdatePassword() {
         });
 
         if (error) {
-          showToast(tx('Invalid or expired reset link.', 'الرابط غلط أو انتهت صلاحيته.'), "danger");
+          showToast(tx('Invalid or expired reset link.', 'الرابط خاطئ أو انتهت صلاحيته.'), "danger");
           navigate('/login');
           return;
         }
@@ -66,8 +66,8 @@ export default function UpdatePassword() {
     setError('');
 
     if (password !== confirmPassword) {
-      setError(tx('Passwords do not match.', 'كلمتين السر مش متل بعض.'));
-      showToast(tx('Passwords do not match.', 'كلمتين السر مش متل بعض.'), "danger");
+      setError(tx('Passwords do not match.', 'كلمتا السر غير متطابقتين.'));
+      showToast(tx('Passwords do not match.', 'كلمتا السر غير متطابقتين.'), "danger");
       return;
     }
 
@@ -81,7 +81,7 @@ export default function UpdatePassword() {
       setError(error.message);
       showToast(error.message, "danger");
     } else {
-      showToast(tx('Password updated successfully.', 'تغيّرت كلمة السر.'), "success");
+      showToast(tx('Password updated successfully.', 'تم تغيير كلمة السر.'), "success");
       await supabase.auth.signOut();
       navigate('/login');
     }
@@ -152,7 +152,7 @@ export default function UpdatePassword() {
             {loading ? (
               <>
                 <Spinner as="span" animation="border" size="sm" className="me-2" />
-                {tx('Updating...', 'عم يحدّث...')}
+                {tx('Updating...', 'جارٍ التحديث...')}
               </>
             ) : (
               tx('Update Password', 'تغيير كلمة السر')

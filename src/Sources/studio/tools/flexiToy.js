@@ -256,7 +256,7 @@ export default {
   category: 'ألعاب',
   params: [
     { key: 'image', label: 'الصورة', type: 'image', samplePic: false, default: '', group: 'الصورة', maxSize: 400,
-      help: 'بعد الرفع يمكنك إزالة الخلفية والقصّ. اتركها فارغة لتجربة السمكة' },
+      help: 'بعد الرفع يمكنك إزالة الخلفية والقصّ. اتركها فارغة لتجربة صورة السمكة' },
     { key: 'bgTol', label: 'حساسية فصل الخلفية', type: 'number', min: 5, max: 120, step: 1, default: 40, group: 'الصورة', show: (p) => !!p.image,
       help: 'للصور بخلفية سادة غير مُزالة. زِدها إن بقيت أجزاء من الخلفية' },
     { key: 'fillHoles', label: 'ملء الفتحات الداخلية', type: 'checkbox', default: false, group: 'الصورة' },

@@ -24,9 +24,9 @@ function ago(d, tx) {
   if (m < 1440) return tx(`${Math.round(m / 60)} h ago`, `من ${Math.round(m / 60)} ساعة`);
   return tx(`${Math.round(m / 1440)} days ago`, `من ${Math.round(m / 1440)} يوم`);
 }
-const PROVIDER = { email: ['Email', 'إيميل'], google: ['Google', 'Google'], phone: ['Phone', 'تلفون'] };
+const PROVIDER = { email: ['Email', 'بريد إلكتروني'], google: ['Google', 'Google'], phone: ['Phone', 'هاتف'] };
 const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
-const ORDER_ST = { new: ['New', 'جديد'], printing: ['Printing', 'عم ينطبع'], ready: ['Ready', 'جاهز'], delivered: ['Delivered', 'تسلّم'], cancelled: ['Cancelled', 'ملغى'], confirmed: ['Confirmed', 'مأكّد'] };
+const ORDER_ST = { new: ['New', 'جديد'], printing: ['Printing', 'قيد الطباعة'], ready: ['Ready', 'جاهز'], delivered: ['Delivered', 'تم التسليم'], cancelled: ['Cancelled', 'ملغى'], confirmed: ['Confirmed', 'مؤكَّد'] };
 const waLink = (phone) => {
   let d = String(phone || '').replace(/\D/g, '');
   if (!d) return null;
@@ -84,17 +84,17 @@ function Detail({ id, onClose, onChanged }) {
   return (
     <div className="acc-modal" onClick={onClose} role="dialog" aria-modal="true">
       <div className="acc-sheet" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="acc-x" onClick={onClose} aria-label={tx('Close', 'سكّر')}>×</button>
+        <button type="button" className="acc-x" onClick={onClose} aria-label={tx('Close', 'إغلاق')}>×</button>
         {err && <p className="sd-error">{err}</p>}
-        {!d ? <p className="sd-muted p-3">{tx('Loading…', 'عم يحمّل…')}</p> : (
+        {!d ? <p className="sd-muted p-3">{tx('Loading…', 'جارٍ التحميل…')}</p> : (
           <>
             <div className="acc-head">
               <Avatar r={d} size={64} />
               <div className="flex-grow-1 min-w-0">
-                <h5 className="m-0">{d.name || tx('No name', 'بلا اسم')} {d.isAdmin && <span className="sd-chip">admin</span>}</h5>
+                <h5 className="m-0">{d.name || tx('No name', 'دون اسم')} {d.isAdmin && <span className="sd-chip">admin</span>}</h5>
                 <div className="sd-muted text-truncate" dir="ltr">{d.email}</div>
                 <div className="acc-links">
-                  {d.email && <a href={`mailto:${d.email}`}>{tx('Email', 'إيميل')}</a>}
+                  {d.email && <a href={`mailto:${d.email}`}>{tx('Email', 'بريد إلكتروني')}</a>}
                   {d.phone && <a href={`tel:${d.phone}`} dir="ltr">{d.phone}</a>}
                   {waLink(d.phone) && <a href={waLink(d.phone)} target="_blank" rel="noreferrer">WhatsApp</a>}
                 </div>
@@ -102,10 +102,10 @@ function Detail({ id, onClose, onChanged }) {
               <div className="acc-balance"><b>{d.balance.toLocaleString()}</b><small>{tx('credits', 'كريدت')}</small></div>
             </div>
             <div className="acc-facts">
-              <div><small>{tx('Signed up', 'سجّل')}</small>{fmt(d.createdAt)}</div>
+              <div><small>{tx('Signed up', 'تاريخ التسجيل')}</small>{fmt(d.createdAt)}</div>
               <div><small>{tx('Last sign-in', 'آخر دخول')}</small>{d.lastSignIn ? fmt(d.lastSignIn) : tx('never', 'أبداً')}</div>
-              <div><small>{tx('Sign-in with', 'بيدخل عبر')}</small>{tx(...(PROVIDER[d.provider] || [d.provider, d.provider]))}</div>
-              <div><small>{tx('Email confirmed', 'الإيميل مأكّد')}</small>{d.confirmed ? tx('Yes', 'إيه') : tx('No', 'لأ')}</div>
+              <div><small>{tx('Sign-in with', 'يدخل عبر')}</small>{tx(...(PROVIDER[d.provider] || [d.provider, d.provider]))}</div>
+              <div><small>{tx('Email confirmed', 'البريد الإلكتروني مؤكَّد')}</small>{d.confirmed ? tx('Yes', 'نعم') : tx('No', 'لأ')}</div>
             </div>
             <div className="sd-seg acc-tabs">
               {tabs.map(([k, label, n]) => (
@@ -120,7 +120,7 @@ function Detail({ id, onClose, onChanged }) {
                     <input type="text" value={note} placeholder={tx('Note (optional)', 'ملاحظة (اختياري)')} onChange={(e) => setNote(e.target.value)} />
                     <button className="sd-btn sd-primary" disabled={busy || !parseInt(delta, 10)} onClick={adjust}>{tx('Adjust', 'عدّل الرصيد')}</button>
                   </div>
-                  <List rows={d.ledger} empty={tx('No movements yet', 'ما في حركات بعد')} cols={[
+                  <List rows={d.ledger} empty={tx('No movements yet', 'لا توجد حركات بعد')} cols={[
                     [tx('Date', 'التاريخ'), (r) => fmt(r.created_at)],
                     [tx('Type', 'النوع'), (r) => tx(KIND_EN[r.kind] || r.kind, KIND_LABEL[r.kind] || r.kind)],
                     [tx('Change', 'الحركة'), (r) => <b className={r.delta > 0 ? 'acc-plus' : 'acc-minus'} dir="ltr">{r.delta > 0 ? `+${r.delta}` : r.delta}</b>],
@@ -129,7 +129,7 @@ function Detail({ id, onClose, onChanged }) {
                   ]} />
                 </>
               )}
-              {tab === 'studio' && <List rows={d.studio} empty={tx('No Studio orders', 'ما في طلبات استوديو')} cols={[
+              {tab === 'studio' && <List rows={d.studio} empty={tx('No Studio orders', 'لا توجد طلبات استوديو')} cols={[
                 ['#', (r) => <span dir="ltr">{r.id}</span>],
                 [tx('Date', 'التاريخ'), (r) => fmtDay(r.created_at)],
                 [tx('Tool', 'الأداة'), (r) => r.tool_name || '—'],
@@ -137,19 +137,19 @@ function Detail({ id, onClose, onChanged }) {
                 [tx('Status', 'الحالة'), (r) => <span className={`acc-st acc-st-${r.status}`}>{tx(...(ORDER_ST[r.status] || [r.status, r.status]))}</span>],
                 [tx('Price', 'السعر'), (r) => (r.estimate?.price ? `${r.estimate.price} ${r.estimate.currency || ''}` : '—')],
               ]} />}
-              {tab === 'filament' && <List rows={d.filament} empty={tx('No filament orders', 'ما في طلبات فيلامنت')} cols={[
+              {tab === 'filament' && <List rows={d.filament} empty={tx('No filament orders', 'لا توجد طلبات فيلامنت')} cols={[
                 ['#', (r) => r.id],
                 [tx('Date', 'التاريخ'), (r) => fmtDay(r.created_at)],
                 [tx('Status', 'الحالة'), (r) => <span className={`acc-st acc-st-${r.status}`}>{tx(...(ORDER_ST[r.status] || [r.status, r.status]))}</span>],
                 [tx('Total', 'المجموع'), (r) => r.total],
               ]} />}
-              {tab === 'downloads' && <List rows={d.downloads} empty={tx('No downloads', 'ما نزّل ملفات')} cols={[
+              {tab === 'downloads' && <List rows={d.downloads} empty={tx('No downloads', 'لم ينزّل ملفات')} cols={[
                 [tx('Last', 'آخر مرة'), (r) => fmt(r.last_at)],
                 [tx('Tool', 'الأداة'), (r) => r.tool_name || '—'],
                 [tx('Design', 'التصميم'), (r) => r.label || '—'],
-                [tx('Charged', 'انخصم'), (r) => r.charged],
+                [tx('Charged', 'المخصوم'), (r) => r.charged],
               ]} />}
-              {tab === 'requests' && <List rows={d.requests} empty={tx('No top-up requests', 'ما في طلبات شحن')} cols={[
+              {tab === 'requests' && <List rows={d.requests} empty={tx('No top-up requests', 'لا توجد طلبات شحن')} cols={[
                 ['#', (r) => <span dir="ltr">{r.id}</span>],
                 [tx('Date', 'التاريخ'), (r) => fmtDay(r.created_at)],
                 [tx('Credits', 'الكريدت'), (r) => r.credits],
@@ -226,13 +226,13 @@ export default function AdminAccounts() {
   const S = data?.summary;
   const stats = S ? [
     [tx('Accounts', 'الحسابات'), S.total],
-    [tx('New today', 'جداد اليوم'), S.today],
-    [tx('This week', 'هالجمعة'), S.week],
-    [tx('This month', 'هالشهر'), S.month],
-    [tx('Active (30 days)', 'ناشطين (30 يوم)'), S.active30],
+    [tx('New today', 'الجدد اليوم'), S.today],
+    [tx('This week', 'هذا الأسبوع'), S.week],
+    [tx('This month', 'هذا الشهر'), S.month],
+    [tx('Active (30 days)', 'النشطون (30 يوماً)'), S.active30],
     [tx('Ordered', 'طلبوا'), S.withOrders],
-    [tx('Email confirmed', 'إيميل مأكّد'), `${S.total ? Math.round((S.confirmed / S.total) * 100) : 0}%`],
-    [tx('Credits held', 'كريدت بالأرصدة'), S.credits.toLocaleString()],
+    [tx('Email confirmed', 'بريد مؤكَّد'), `${S.total ? Math.round((S.confirmed / S.total) * 100) : 0}%`],
+    [tx('Credits held', 'الكريدت في الأرصدة'), S.credits.toLocaleString()],
   ] : [];
 
   return (
@@ -246,12 +246,12 @@ export default function AdminAccounts() {
         </div>
         <div className="acc-tools">
           <div className="acc-tools-in">
-            <input type="search" className="acc-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Search name, email or phone', 'دوّر بالاسم أو الإيميل أو التلفون')} />
+            <input type="search" className="acc-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tx('Search name, email or phone', 'ابحث بالاسم أو البريد الإلكتروني أو الهاتف')} />
             <select value={sort} onChange={(e) => setSort(e.target.value)} className="acc-select" aria-label={tx('Sort', 'ترتيب')}>
               <option value="new">{tx('Newest', 'الأجدد')}</option>
               <option value="active">{tx('Last active', 'آخر دخول')}</option>
-              <option value="balance">{tx('Most credits', 'أكتر كريدت')}</option>
-              <option value="orders">{tx('Most orders', 'أكتر طلبات')}</option>
+              <option value="balance">{tx('Most credits', 'الأكثر كريدت')}</option>
+              <option value="orders">{tx('Most orders', 'الأكثر طلبات')}</option>
               <option value="name">{tx('Name', 'الاسم')}</option>
             </select>
             <button className="sd-btn" onClick={() => load(true)}>{tx('Refresh', 'تحديث')}</button>
@@ -259,20 +259,20 @@ export default function AdminAccounts() {
           </div>
         </div>
         <div className="sd-seg mb-2 flex-wrap">
-          {[['all', tx('All', 'الكل')], ['week', tx('New this week', 'جداد هالجمعة')], ['orders', tx('Ordered', 'طلبوا')], ['credits', tx('Have credits', 'معهم كريدت')],
-            ['unconfirmed', tx('Unconfirmed', 'مش مأكّدين')], ['admins', tx('Admins', 'الأدمن')]].map(([k, l]) => (
+          {[['all', tx('All', 'الكل')], ['week', tx('New this week', 'الجدد هذا الأسبوع')], ['orders', tx('Ordered', 'طلبوا')], ['credits', tx('Have credits', 'لديهم كريدت')],
+            ['unconfirmed', tx('Unconfirmed', 'غير مؤكَّدين')], ['admins', tx('Admins', 'الأدمن')]].map(([k, l]) => (
             <button key={k} type="button" className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
           ))}
         </div>
         {err && <p className="sd-error">{err}</p>}
-        {!data && !err && <p className="sd-muted">{tx('Loading…', 'عم يحمّل…')}</p>}
+        {!data && !err && <p className="sd-muted">{tx('Loading…', 'جارٍ التحميل…')}</p>}
         <div className="sd-table-wrap">
           <table className="sd-table acc-table">
             <thead>
               <tr>
                 <th>{tx('Account', 'الحساب')}</th>
-                <th>{tx('Phone', 'التلفون')}</th>
-                <th>{tx('Signed up', 'سجّل')}</th>
+                <th>{tx('Phone', 'الهاتف')}</th>
+                <th>{tx('Signed up', 'تاريخ التسجيل')}</th>
                 <th>{tx('Last sign-in', 'آخر دخول')}</th>
                 <th>{tx('Credits', 'كريدت')}</th>
                 <th>{tx('Orders', 'طلبات')}</th>
@@ -286,7 +286,7 @@ export default function AdminAccounts() {
                     <div className="acc-who">
                       <Avatar r={r} />
                       <div className="min-w-0">
-                        <div className="acc-name">{r.name || tx('No name', 'بلا اسم')}{r.isAdmin && <span className="sd-chip ms-1">admin</span>}{!r.confirmed && <span className="acc-flag" title={tx('Email not confirmed', 'الإيميل مش مأكّد')}>!</span>}</div>
+                        <div className="acc-name">{r.name || tx('No name', 'دون اسم')}{r.isAdmin && <span className="sd-chip ms-1">admin</span>}{!r.confirmed && <span className="acc-flag" title={tx('Email not confirmed', 'البريد الإلكتروني غير مؤكَّد')}>!</span>}</div>
                         <div className="sd-muted small text-truncate" dir="ltr">{r.email}</div>
                       </div>
                       <span className={`acc-prov acc-prov-${r.provider}`}>{tx(...(PROVIDER[r.provider] || [r.provider, r.provider]))}</span>
@@ -303,9 +303,9 @@ export default function AdminAccounts() {
             </tbody>
           </table>
         </div>
-        {data && !rows.length && <p className="sd-muted text-center py-3 m-0">{tx('No matching accounts', 'ما في حسابات بتطابق')}</p>}
+        {data && !rows.length && <p className="sd-muted text-center py-3 m-0">{tx('No matching accounts', 'لا توجد حسابات مطابقة')}</p>}
         {shown.length < rows.length && (
-          <div className="text-center mt-2"><button className="sd-btn" onClick={() => setPage(page + 1)}>{tx(`Show more (${rows.length - shown.length})`, `بيّن أكتر (${rows.length - shown.length})`)}</button></div>
+          <div className="text-center mt-2"><button className="sd-btn" onClick={() => setPage(page + 1)}>{tx(`Show more (${rows.length - shown.length})`, `عرض المزيد (${rows.length - shown.length})`)}</button></div>
         )}
       </section>
       {open && <Detail id={open} onClose={() => setOpen(null)} onChanged={() => load(true)} />}

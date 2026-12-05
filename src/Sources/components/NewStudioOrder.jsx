@@ -55,7 +55,7 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
   const submit = async (e) => {
     e.preventDefault();
     if (!f.name.trim() || f.phone.replace(/\D/g, '').length < 6) {
-      setError(tx('Write the name and the phone number.', 'اكتب الاسم ورقم التلفون.'));
+      setError(tx('Write the name and the phone number.', 'اكتب الاسم ورقم الهاتف.'));
       return;
     }
     const tool = tools.find((t) => t.id === f.toolId);
@@ -99,9 +99,9 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
           <Modal.Title>{editing ? `${tx('Edit order', 'تعديل الطلب')} ${order.id}` : tx('New studio order', 'طلب استوديو جديد')}</Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <label>{tx('What', 'شو الطلب')}
+          <label>{tx('What', 'ما الطلب')}
             <select className="form-select" value={f.toolId} onChange={set('toolId')}>
-              <option value="manual">{tx('Special order (not a Studio tool)', 'طلب خاص (مش من أدوات الاستوديو)')}</option>
+              <option value="manual">{tx('Special order (not a Studio tool)', 'طلب خاص (ليس من أدوات الاستوديو)')}</option>
               {tools.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
@@ -112,14 +112,14 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
             <label>{tx('Customer name', 'اسم الزبون')}
               <input className="form-control" value={f.name} onChange={set('name')} maxLength={80} required dir="auto" />
             </label>
-            <label>{tx('Phone', 'التلفون')}
+            <label>{tx('Phone', 'الهاتف')}
               <input className="form-control" value={f.phone} onChange={set('phone')} maxLength={30} required dir="ltr" inputMode="tel" placeholder="+961 …" />
             </label>
           </div>
           <label>{tx('Address (optional)', 'العنوان (اختياري)')}
             <input className="form-control" value={f.address} onChange={set('address')} maxLength={300} dir="auto" />
           </label>
-          <label>{tx('Map link (optional)', 'رابط الموقع عالخريطة (اختياري)')}
+          <label>{tx('Map link (optional)', 'رابط الموقع على الخريطة (اختياري)')}
             <input className="form-control" value={f.location} onChange={set('location')} maxLength={600} dir="ltr" placeholder="https://maps.google.com/…" />
           </label>
           <div className="sd-new-row">
@@ -141,19 +141,19 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
               {link ? (
                 <div className="sd-link-row">
                   <span>🔗 <bdi>{link.name || ''}</bdi> <span dir="ltr">{link.email || ''}</span></span>
-                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setLink(null)}>{tx('Unlink', 'فكّ الربط')}</button>
+                  <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setLink(null)}>{tx('Unlink', 'إلغاء الربط')}</button>
                 </div>
               ) : (
                 <>
                   <small className="text-muted d-block mb-1">
                     {tx('Link the order to the customer’s account once they sign up: it then shows in their orders and they can get the email.',
-                      'اربط الطلب بحساب الزبون بس يعمل حساب: بيطلع بطلباته وبيوصله الإيميل.')}
+                      'اربط الطلب بحساب الزبون عندما ينشئ حساباً: يظهر في طلباته ويصله البريد الإلكتروني.')}
                   </small>
                   <div className="sd-link-row">
-                    <input className="form-control" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(q); } }} placeholder={tx('Email or phone of the account', 'إيميل أو رقم الحساب')} dir="auto" />
-                    <button type="button" className="btn btn-outline-primary" onClick={() => search(q)} disabled={searching || !q.trim()}>{searching ? '…' : tx('Search', 'دوّر')}</button>
+                    <input className="form-control" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(q); } }} placeholder={tx('Email or phone of the account', 'البريد الإلكتروني أو رقم الحساب')} dir="auto" />
+                    <button type="button" className="btn btn-outline-primary" onClick={() => search(q)} disabled={searching || !q.trim()}>{searching ? '…' : tx('Search', 'ابحث')}</button>
                   </div>
-                  {found && found.length === 0 && <small className="text-muted d-block mt-1">{tx('No account found.', 'ما لقينا حساب.')}</small>}
+                  {found && found.length === 0 && <small className="text-muted d-block mt-1">{tx('No account found.', 'لم نجد حساباً.')}</small>}
                   {found && found.map((a) => (
                     <div key={a.id} className="sd-link-row mt-1">
                       <span><bdi>{a.full_name || ''}</bdi> <span dir="ltr">{a.email || ''}</span> <span dir="ltr" className="text-muted">{a.phone || ''}</span></span>
@@ -162,13 +162,13 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
                   ))}
                 </>
               )}
-              {(link?.id || null) !== (linked?.id || null) && <small className="text-primary d-block mt-1">{tx('Saved when you press “Save changes”.', 'بينحفظ لما تكبس «احفظ التعديلات».')}</small>}
+              {(link?.id || null) !== (linked?.id || null) && <small className="text-primary d-block mt-1">{tx('Saved when you press “Save changes”.', 'يُحفظ عند الضغط على «احفظ التعديلات».')}</small>}
             </div>
           )}
           <label>{tx('Notes (optional)', 'ملاحظات (اختياري)')}
             <textarea className="form-control" rows="3" value={f.notes} onChange={set('notes')} maxLength={1000} dir="auto" />
           </label>
-          <label>{editing ? tx('Add files (optional)', 'زيد ملفات (اختياري)') : tx('Files (optional): STL, 3MF, photos, PDF…', 'ملفات (اختياري): STL أو 3MF أو صور أو PDF…')}
+          <label>{editing ? tx('Add files (optional)', 'أضف ملفات (اختياري)') : tx('Files (optional): STL, 3MF, photos, PDF…', 'ملفات (اختياري): STL أو 3MF أو صور أو PDF…')}
             <input className="form-control" type="file" multiple onChange={(e) => setFiles([...e.target.files].filter((x) => x.size <= 60 * 1024 * 1024))} />
           </label>
           {files.length > 0 && <small className="text-muted d-block mb-2">{files.map((x) => x.name).join('، ')}</small>}
@@ -176,7 +176,7 @@ export default function NewStudioOrder({ tools, onSave, onCancel, order = null }
         </Modal.Body>
         <Modal.Footer>
           <button type="button" className="btn btn-outline-secondary" onClick={onCancel}>{tx('Cancel', 'إلغاء')}</button>
-          <button type="submit" className="btn btn-primary px-4" disabled={busy}>{busy ? (files.length ? tx('Saving and uploading…', 'عم نحفظ ونرفع الملفات…') : tx('Saving…', 'عم نحفظ…')) : editing ? tx('Save changes', 'احفظ التعديلات') : tx('Add the order', 'زيد الطلب')}</button>
+          <button type="submit" className="btn btn-primary px-4" disabled={busy}>{busy ? (files.length ? tx('Saving and uploading…', 'جارٍ الحفظ ورفع الملفات…') : tx('Saving…', 'جارٍ الحفظ…')) : editing ? tx('Save changes', 'احفظ التعديلات') : tx('Add the order', 'أضف الطلب')}</button>
         </Modal.Footer>
       </form>
     </Modal>

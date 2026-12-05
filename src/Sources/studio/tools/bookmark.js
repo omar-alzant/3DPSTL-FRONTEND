@@ -20,16 +20,16 @@ function outlineOf(kind, W, H) {
 export default {
   id: 'bookmark',
   name: 'فاصل كتاب',
-  description: 'فاصل كتاب رفيع بلونين عليه حكمة أو بيت شعر متل «العلم نور»، مع زخرفة وثقب للشرّابة، واسم على الضهر. هدية حلوة للطلاب.',
+  description: 'فاصل كتاب رفيع بلونين عليه حكمة أو بيت شعر مثل «العلم نور»، مع زخرفة وثقب للشرّابة، واسم على الظهر. هدية جميلة للطلاب.',
   category: 'مدرسي',
   params: [
     { key: 'line1', label: 'السطر 1', type: 'text', default: 'العِلمُ', maxLength: 30, group: 'الكتابة' },
     { key: 'line2', label: 'السطر 2', type: 'text', default: 'نور', maxLength: 30, group: 'الكتابة' },
     { key: 'line3', label: 'السطر 3', type: 'text', default: '', maxLength: 30, group: 'الكتابة', help: 'فارغ لإخفائه' },
-    { key: 'vertical', label: 'الكتابة بالطول', type: 'checkbox', default: false, group: 'الكتابة', help: 'السطر بيمشي على طول الفاصل' },
+    { key: 'vertical', label: 'الكتابة بالطول', type: 'checkbox', default: false, group: 'الكتابة', help: 'يمتد السطر على طول الفاصل' },
     { key: 'font', label: 'الخط', type: 'font', sample: ['line1'], default: 'ruqaa', group: 'الكتابة' },
-    { key: 'back', label: 'على الضهر', type: 'text', default: 'يوم اللغة العربية', maxLength: 30, group: 'الكتابة', help: 'اسم الطالب أو المناسبة — فارغ لإخفائه' },
-    { key: 'backFont', label: 'خط الضهر', type: 'font', sample: ['back'], default: 'cairo', group: 'الكتابة', show: (p) => !!p.back },
+    { key: 'back', label: 'على الظهر', type: 'text', default: 'يوم اللغة العربية', maxLength: 30, group: 'الكتابة', help: 'اسم الطالب أو المناسبة — فارغ لإخفائه' },
+    { key: 'backFont', label: 'خط الظهر', type: 'font', sample: ['back'], default: 'cairo', group: 'الكتابة', show: (p) => !!p.back },
 
     { key: 'deco', label: 'زخرفة', type: 'select', default: 'line', group: 'الزخرفة',
       options: [{ value: 'none', label: 'بدون' }, { value: 'line', label: 'خط تحت الكتابة' }, { value: 'sparkle', label: 'نجمة' }, { value: 'daisy', label: 'زهرة' },
@@ -37,7 +37,7 @@ export default {
     { key: 'frame', label: 'إطار ملوّن', type: 'checkbox', default: false, group: 'الزخرفة' },
 
     { key: 'shape', label: 'الشكل', type: 'select', default: 'rect', group: 'المقاس',
-      options: [{ value: 'rect', label: 'مستطيل' }, { value: 'arch', label: 'راس مدوّر' }, { value: 'ribbon', label: 'شريطة (محفور تحت)' }, { value: 'point', label: 'راس سهم تحت' }] },
+      options: [{ value: 'rect', label: 'مستطيل' }, { value: 'arch', label: 'رأس مدوّر' }, { value: 'ribbon', label: 'شريطة (محفورة في الأسفل)' }, { value: 'point', label: 'رأس سهم في الأسفل' }] },
     { key: 'width', label: 'العرض', type: 'number', min: 25, max: 60, step: 1, unit: 'مم', default: 40, group: 'المقاس' },
     { key: 'height', label: 'الطول', type: 'number', min: 90, max: 200, step: 1, unit: 'مم', default: 140, group: 'المقاس' },
     { key: 'thickness', label: 'السماكة', type: 'number', min: 1, max: 3, step: 0.1, unit: 'مم', default: 1.5, group: 'المقاس' },

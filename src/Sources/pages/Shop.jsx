@@ -160,15 +160,15 @@ const getSelectedOptions = (paramKey, metadataArray) => {
         <div className="photo-search-banner mb-3">
           {(() => { try { const p = sessionStorage.getItem("photoSearch"); return p ? <img src={p} alt="" /> : null; } catch { return null; } })()}
           <div className="flex-grow-1">
-            <strong>{tx('Works like your photo', 'شغل متل صورتك')}</strong>
+            <strong>{tx('Works like your photo', 'أعمال تشبه صورتك')}</strong>
             <div className="small text-muted">
-              {loading ? tx('Searching…', 'عم ندوّر…') : items.length
-                ? tx('Most similar first. Like one? Open it and order one like it.', 'الأقرب أوّل. عجبتك وحدة؟ افتحها واطلب متلها.')
-                : tx('We found nothing close to this photo. Send it to us on WhatsApp and we\'ll tell you if we can print it.', 'ما لقينا شي قريب من هالصورة. ابعتلنا ياها عالواتساب ومنقلّك إذا فينا نطبعها.')}
+              {loading ? tx('Searching…', 'جارٍ البحث…') : items.length
+                ? tx('Most similar first. Like one? Open it and order one like it.', 'الأقرب أولاً. أعجبتك قطعة؟ افتحها واطلب مثلها.')
+                : tx('We found nothing close to this photo. Send it to us on WhatsApp and we\'ll tell you if we can print it.', 'لم نجد شيئاً قريباً من هذه الصورة. أرسلها إلينا عبر واتساب ونخبرك إن كنا نستطيع طباعتها.')}
             </div>
           </div>
           <Button variant="outline-secondary" size="sm" onClick={() => { const p = new URLSearchParams(searchParams); p.delete("similar"); p.set("page", "1"); setSearchParams(p); }}>
-            {tx('Show all works', 'كل الشغل')}
+            {tx('Show all works', 'كل الأعمال')}
           </Button>
         </div>
       )}
@@ -310,7 +310,7 @@ const getSelectedOptions = (paramKey, metadataArray) => {
               <Col md={3}>
                 <Form.Check
                   type="switch"
-                  label={tx('On sale only', 'العروض بس')}
+                  label={tx('On sale only', 'العروض فقط')}
                   className="mt-2"
                   checked={searchParams.get("onsale") === "true"}
                   onChange={(e) =>
@@ -339,7 +339,7 @@ const getSelectedOptions = (paramKey, metadataArray) => {
             </Col>
           ))
         ) : (
-          <Col className="text-muted text-center py-5"><h5>{tx('Nothing matches these filters.', 'ما في شي بيطابق هالفلاتر.')}</h5></Col>
+          <Col className="text-muted text-center py-5"><h5>{tx('Nothing matches these filters.', 'لا شيء يطابق هذه الفلاتر.')}</h5></Col>
         )}
       </Row>
 

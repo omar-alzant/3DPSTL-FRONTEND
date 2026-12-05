@@ -57,7 +57,7 @@ function Errors() {
         )}
       </div>
       <p className="small text-muted">
-        {tx('Crashes from customers’ browsers and from the server. The same error is grouped (see “Times”) and emailed at most every 6 hours.', 'الأعطال من متصفحات الزبائن ومن السيرفر. نفس الخطأ بينجمع (شوف «المرات») وبيوصلك إيميل مرة كل 6 ساعات أقصى شي.')}{' '}
+        {tx('Crashes from customers’ browsers and from the server. The same error is grouped (see “Times”) and emailed at most every 6 hours.', 'الأعطال من متصفحات الزبائن ومن الخادم. يُجمع الخطأ المتكرر معاً (انظر «المرات») ويصلك بريد إلكتروني مرة كل 6 ساعات كحد أقصى.')}{' '}
         {tx('Mark it resolved after you fix it — if it happens again it re-opens and you get an email.', 'علّمه محلولاً بعد إصلاحه — إذا تكرر يُفتح من جديد وتصلك رسالة.')}
       </p>
       {err && <div className="alert alert-danger py-2">{err}</div>}
@@ -146,15 +146,15 @@ function Backups() {
         <Button size="sm" onClick={runNow} disabled={busy}>{busy ? <><Spinner size="sm" /> {tx('Backing up…', 'جارٍ النسخ…')}</> : tx('Backup now', 'انسخ الآن')}</Button>
       </div>
       <p className="small text-muted">
-        {tx('Supabase Pro already keeps a backup of the database every day for 7 days (Supabase → Database → Backups) — restore from there first.', 'Supabase Pro أصلاً بتحفظ نسخة من قاعدة البيانات كل يوم لمدّة 7 أيام (Supabase ← Database ← Backups) — الاسترجاع بيكون من هونيك أول شي.')}{' '}
+        {tx('Supabase Pro already keeps a backup of the database every day for 7 days (Supabase → Database → Backups) — restore from there first.', 'Supabase Pro يحفظ أصلاً نسخة من قاعدة البيانات كل يوم لمدة 7 أيام (Supabase ← Database ← Backups) — يكون الاسترجاع من هناك أولاً.')}{' '}
         {info?.daily
-          ? tx('An extra copy is also made here every day after 3:00 (Beirut); the newest 14 are kept and you get an email if one fails.', 'وكمان في نسخة إضافية هون كل يوم بعد الساعة 3 (بيروت)؛ منحتفظ بآخر 14 وبتوصلك رسالة إذا فشلت.')
+          ? tx('An extra copy is also made here every day after 3:00 (Beirut); the newest 14 are kept and you get an email if one fails.', 'وهناك أيضاً نسخة إضافية هنا كل يوم بعد الساعة 3 (بتوقيت بيروت)؛ نحتفظ بآخر 14 نسخة وتصلك رسالة إذا فشلت.')
           : tx('Use “Backup now” for an extra copy before big changes.', 'استعمل «انسخ الآن» لتعمل نسخة إضافية قبل أي تغيير كبير.')}
       </p>
       <div className="alert alert-info py-2 small">
-        {tx('Pictures and files (Supabase Storage) are not in any database backup. To copy them to your computer, run in the 3DPSTL-BACKEND folder:', 'الصور والملفات (Supabase Storage) مش موجودة بأي نسخة لقاعدة البيانات. لتنسخهم على كمبيوترك، شغّل بمجلد 3DPSTL-BACKEND:')}{' '}
+        {tx('Pictures and files (Supabase Storage) are not in any database backup. To copy them to your computer, run in the 3DPSTL-BACKEND folder:', 'الصور والملفات (Supabase Storage) غير موجودة في أي نسخة من قاعدة البيانات. لنسخها إلى حاسوبك، شغّل في مجلد 3DPSTL-BACKEND:')}{' '}
         <code dir="ltr">npm run backup:storage</code>
-        {' '}{tx('(only new files are downloaded each time).', '(كل مرّة بينزّل بس الملفات الجديدة).')}
+        {' '}{tx('(only new files are downloaded each time).', '(في كل مرة يُنزّل الملفات الجديدة فقط).')}
       </div>
       {stale && info?.daily && <div className="alert alert-warning py-2">{tx('The last backup is older than a day — check the server logs.', 'آخر نسخة أقدم من يوم — راجع سجلات الخادم.')}</div>}
       {err && <div className="alert alert-danger py-2">{err}</div>}
@@ -209,17 +209,17 @@ function PhotoSearch() {
       <div className="d-flex align-items-center gap-2 mb-2 flex-wrap">
         <h5 className="mb-0 me-auto">{tx('Photo search', 'البحث بالصور')}</h5>
         <Button size="sm" variant="outline-secondary" onClick={load}>{tx('Refresh', 'تحديث')}</Button>
-        <Button size="sm" onClick={reindex} disabled={!st?.enabled || st?.indexing}>{tx('Index new photos now', 'فهرس الصور الجديدة هلق')}</Button>
+        <Button size="sm" onClick={reindex} disabled={!st?.enabled || st?.indexing}>{tx('Index new photos now', 'فهرس الصور الجديدة الآن')}</Button>
       </div>
       <p className="small text-muted mb-2">
-        {tx('Customers can upload a photo next to the search bar and see the works that look most like it. Each item’s first 3 photos are indexed automatically a minute after the server starts, every 6 hours, and 30 seconds after you save an item.', 'الزبون فيه يرفع صورة جنب خانة البحث ويشوف أقرب الشغل إلها. أول 3 صور من كل قطعة بيتفهرسوا لحالهم بعد دقيقة من تشغيل السيرفر، كل 6 ساعات، و30 ثانية بعد ما تحفظ قطعة.')}
+        {tx('Customers can upload a photo next to the search bar and see the works that look most like it. Each item’s first 3 photos are indexed automatically a minute after the server starts, every 6 hours, and 30 seconds after you save an item.', 'يمكن للزبون رفع صورة بجانب خانة البحث ورؤية أقرب الأعمال إليها. تُفهرس أول 3 صور من كل قطعة تلقائياً بعد دقيقة من تشغيل الخادم، وكل 6 ساعات، وبعد 30 ثانية من حفظ أي قطعة.')}
       </p>
       {err && <p className="small text-danger mb-0">{err}</p>}
       {st && (
         <ul className="small mb-0">
           <li>{st.enabled ? tx('On', 'شغّال') : tx('Off (IMAGE_SEARCH=off on Railway)', 'متوقف (IMAGE_SEARCH=off على Railway)')}</li>
           <li>{tx('Indexed', 'مفهرس')}: <b>{st.items}</b> {tx('items', 'قطعة')} (<b>{st.photos}</b> {tx('photos', 'صورة')})</li>
-          {st.indexing && <li><Spinner size="sm" /> {tx('Indexing now…', 'عم يفهرس هلق…')}</li>}
+          {st.indexing && <li><Spinner size="sm" /> {tx('Indexing now…', 'جارٍ الفهرسة الآن…')}</li>}
           {li && !li.error && <li>{tx('Last run', 'آخر مرة')}: {when(li.at)} — +{li.added} / −{li.removed}{li.failed ? ` / ${tx('failed', 'فشل')} ${li.failed}` : ''}</li>}
           {li?.error && <li className="text-danger">{tx('Last run failed', 'آخر مرة فشلت')}: {li.error}</li>}
         </ul>

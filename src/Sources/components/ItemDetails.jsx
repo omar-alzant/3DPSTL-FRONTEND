@@ -31,7 +31,7 @@ const ReadMore = ({ htmlContent, maxChars = 250 }) => {
         onClick={() => setIsExpanded(!isExpanded)}
         style={{ color: 'var(--brand-light)', cursor: 'pointer', border: 'none', background: 'none', padding: 0, fontWeight: 'bold' }}
       >
-        {isExpanded ? tx('Show less', 'أقل') : tx('Read more', 'إقرا أكتر')}
+        {isExpanded ? tx('Show less', 'أقل') : tx('Read more', 'اقرأ المزيد')}
       </button>
     </div>
   );
@@ -254,7 +254,7 @@ export default function ItemDetails({
                 variant: { ...resolvedVariant, quantity: 1 }
               })}
             >
-              {canAddToCart ? tx('Add to Cart', 'زيد عالسلة') : tx('Out of Stock', 'خلصت')}
+              {canAddToCart ? tx('Add to Cart', 'أضف إلى السلة') : tx('Out of Stock', 'نفدت')}
             </Button>
           ) : (
             <div className="d-flex align-items-center justify-content-center gap-4 p-2 border rounded bg-light">

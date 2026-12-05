@@ -45,12 +45,12 @@ export default function Register() {
       // Optionally clear fields on success
       // setEmail('');
       // setPassword('');
-      showToast(tx('Please, review your email to complete the confirmation!', 'افتح إيميلك لتكمّل تأكيد الحساب!'), "success");
+      showToast(tx('Please, review your email to complete the confirmation!', 'افتح بريدك الإلكتروني لإكمال تأكيد الحساب!'), "success");
 
     } else {
       setMessage('');
       setError(result.error);
-      showToast(tx('Somethings went wrong!', 'صار في خطأ!'), "danger");
+      showToast(tx('Somethings went wrong!', 'حدث خطأ!'), "danger");
     }
     setLoading(false);
   };
@@ -84,7 +84,7 @@ export default function Register() {
           <Form.Group className="mb-3">
             <Form.Control
               type="email"
-              placeholder={tx('Email', 'الإيميل')} // Changed to start with uppercase for consistency
+              placeholder={tx('Email', 'البريد الإلكتروني')} // Changed to start with uppercase for consistency
               value={email}
               onChange={e => setEmail(e.target.value)}
               required
@@ -124,7 +124,7 @@ export default function Register() {
                       aria-hidden="true"
                       className="me-2"
                     />
-                    {tx('Submitting...', 'عم يبعت...')}
+                    {tx('Submitting...', 'جارٍ الإرسال...')}
                 </>
             ) : (
                 'Submit'
@@ -140,7 +140,7 @@ export default function Register() {
 
       {/* Link to Login */}
       <p className='mt-3'>
-        {tx('Already have an account?', 'عندك حساب؟')} <Link to="/login">{tx('Login', 'تسجيل الدخول')} </Link>
+        {tx('Already have an account?', 'لديك حساب؟')} <Link to="/login">{tx('Login', 'تسجيل الدخول')} </Link>
       </p>
     </Container>
     </>

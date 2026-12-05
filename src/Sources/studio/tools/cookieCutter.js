@@ -92,7 +92,7 @@ export default {
     if (p.source === 'image') {
       if (!p.image) throw new Error('ارفع رسمة أو صورة بخلفية فاتحة أو شفافة');
       const im = await imageShape(p.image, { tol: p.bgTol });
-      if (!im.contours.length) throw new Error('ما لقينا شكل بالرسمة — جرّب تغيّر حساسية إزالة الخلفية');
+      if (!im.contours.length) throw new Error('لم نجد شكلاً في الرسمة — جرّب تغيير حساسية إزالة الخلفية');
       shape = union(im.contours);
       if (p.stampDetail === 'lines') lines = (await traceImage(p.image, { threshold: p.lineDark })).contours;
       // keep only the biggest piece as the cutter outline (a cutter must be one closed loop)
@@ -126,7 +126,7 @@ export default {
     cutter.push(extrude(wallRing, H - edgeH, 0));
     cutter.push(extrude(edgeRing, edgeH, H - edgeH));
 
-    const parts = cutter.filter(Boolean).map((g, i) => ({ name: i === 0 && p.flange > 0 ? 'القالب (المسكة)' : 'القالب', color: p.cutterColor, geometry: g }));
+    const parts = cutter.filter(Boolean).map((g, i) => ({ name: i === 0 && p.flange > 0 ? 'القالب (المقبض)' : 'القالب', color: p.cutterColor, geometry: g }));
 
     // 3) stamp: fits inside the cut cookie, details mirrored
     if (p.stampDetail !== 'none') {
@@ -139,11 +139,11 @@ export default {
         const tb = textBox(fonts[p.stampFont], p.stampText.trim(), { height: ib.h * 0.34, maxWidth: ib.w * 0.85, cx: ib.cx, cy: ib.cy });
         detail = intersection(union(tb.contours), inner);
       } else if (p.stampDetail === 'lines') {
-        if (p.source !== 'image') throw new Error('«خطوط الرسمة» تشتغل مع شكل «من رسمة» — اختر «اسم أو كلمة»');
+        if (p.source !== 'image') throw new Error('«خطوط الرسمة» تعمل مع شكل «من رسمة» — اختر «اسم أو كلمة»');
         // dark lines inside the shape, thick enough to press into dough
         detail = intersection(offset(offset(union(lines), -0.5), 0.9), inner);
         detail = detail.filter((c) => area([c]) > 2);
-        if (!detail.length) throw new Error('ما في خطوط داكنة واضحة جوّا الرسمة — خفّف «قتامة الخطوط» أو اختر اسم');
+        if (!detail.length) throw new Error('لا توجد خطوط داكنة واضحة داخل الرسمة — خفّف «قتامة الخطوط» أو اختر اسماً');
       }
       // place it beside the cutter, mirrored
       const gap = 10;
@@ -153,7 +153,7 @@ export default {
       if (detail.length) parts.push({ name: 'نقش الختم', color: p.stampColor, geometry: extrude(move(detail, dx + ob.cx * 2, 0, -1), p.reliefH, T) });
       // a grip on the back would need supports; a small knob printed separately and glued is easier:
       const knob = circle(dx + ob.cx, ob.minY - 16, 7);
-      parts.push({ name: 'مسكة الختم (تُلصق خلفه)', color: p.stampColor, geometry: extrude(knob, 14, 0) });
+      parts.push({ name: 'مقبض الختم (يُلصق خلفه)', color: p.stampColor, geometry: extrude(knob, 14, 0) });
     }
     return parts.filter((x) => x.geometry);
   },

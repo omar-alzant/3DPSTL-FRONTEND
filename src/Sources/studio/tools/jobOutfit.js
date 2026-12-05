@@ -11,11 +11,11 @@ const OUTFITS = [
   { value: 'labcoat', label: 'روب طبيبة / صيدلانية', w: 75.6, d: 62.9, h: 99.7 },
   { value: 'scrubs', label: 'سكراب (تمريض وطب)', w: 88.0, d: 62.7, h: 89.8 },
   { value: 'suit', label: 'بدلة رسمية', w: 87.7, d: 75.7, h: 100 },
-  { value: 'shirt-tie', label: 'قميص رسمي (محامي وموظّف)', w: 96.7, d: 78.5, h: 100 },
+  { value: 'shirt-tie', label: 'قميص رسمي (محامٍ وموظّف)', w: 96.7, d: 78.5, h: 100 },
   { value: 'pilot', label: 'طيّار', w: 80.8, d: 63.5, h: 99.9 },
   { value: 'chef', label: 'جاكيت شيف', w: 76.7, d: 66.1, h: 98.9 },
-  { value: 'work-vest', label: 'جيليه شغل (مهندس)', w: 100, d: 68.7, h: 88.2 },
-  { value: 'overalls', label: 'أفرول شغل', w: 80.5, d: 61.7, h: 100 },
+  { value: 'work-vest', label: 'صدرية عمل (مهندس)', w: 100, d: 68.7, h: 88.2 },
+  { value: 'overalls', label: 'أفرول عمل', w: 80.5, d: 61.7, h: 100 },
   { value: 'jersey', label: 'قميص رياضي', w: 79.9, d: 61.7, h: 99.9 },
   { value: 'graduate', label: 'روب تخرّج', w: 99, d: 72.8, h: 99.4 },
 ];
@@ -364,50 +364,50 @@ const ACCESSORIES = {
 };
 
 const ACC_OPTIONS = [
-  { value: 'none', label: 'بلا شي' },
+  { value: 'none', label: 'لا شيء' },
   { value: 'scissors', label: 'مقص', group: 'تجميل وحلاقة' },
   { value: 'comb', label: 'مشط', group: 'تجميل وحلاقة' },
-  { value: 'hairDryer', label: 'سشوار', group: 'تجميل وحلاقة' },
+  { value: 'hairDryer', label: 'مجفّف شعر', group: 'تجميل وحلاقة' },
   { value: 'testTubes', label: 'أنابيب مختبر', group: 'طب وعلوم' },
   { value: 'microscope', label: 'مجهر', group: 'طب وعلوم' },
   { value: 'tooth', label: 'سن', group: 'طب وعلوم' },
   { value: 'heart', label: 'قلب', group: 'طب وعلوم' },
   { value: 'babyBottle', label: 'رضّاعة', group: 'طب وعلوم' },
   { value: 'books', label: 'كتب', group: 'مكتب وتعليم' },
-  { value: 'pencilCup', label: 'كاسة أقلام', group: 'مكتب وتعليم' },
+  { value: 'pencilCup', label: 'كأس أقلام', group: 'مكتب وتعليم' },
   { value: 'rulers', label: 'مسطرة ومثلث', group: 'مكتب وتعليم' },
   { value: 'apple', label: 'تفاحة', group: 'مكتب وتعليم' },
-  { value: 'laptop', label: 'لابتوب', group: 'مكتب وتعليم' },
-  { value: 'phone', label: 'تلفون', group: 'مكتب وتعليم' },
-  { value: 'gavel', label: 'مطرقة قاضي', group: 'مكتب وتعليم' },
+  { value: 'laptop', label: 'حاسوب محمول', group: 'مكتب وتعليم' },
+  { value: 'phone', label: 'هاتف', group: 'مكتب وتعليم' },
+  { value: 'gavel', label: 'مطرقة القاضي', group: 'مكتب وتعليم' },
   { value: 'mug', label: 'فنجان', group: 'مكتب وتعليم' },
-  { value: 'tools', label: 'مفتاح ومفك', group: 'شغل وهوايات' },
-  { value: 'suitcase', label: 'شنطة سفر', group: 'شغل وهوايات' },
-  { value: 'plane', label: 'طيارة', group: 'شغل وهوايات' },
-  { value: 'camera', label: 'كاميرا', group: 'شغل وهوايات' },
-  { value: 'cutlery', label: 'شوكة ومعلقة', group: 'شغل وهوايات' },
-  { value: 'palette', label: 'لوحة ألوان', group: 'شغل وهوايات' },
-  { value: 'ball', label: 'طابة', group: 'شغل وهوايات' },
+  { value: 'tools', label: 'مفتاح ومفك', group: 'عمل وهوايات' },
+  { value: 'suitcase', label: 'حقيبة سفر', group: 'عمل وهوايات' },
+  { value: 'plane', label: 'طائرة', group: 'عمل وهوايات' },
+  { value: 'camera', label: 'كاميرا', group: 'عمل وهوايات' },
+  { value: 'cutlery', label: 'شوكة وملعقة', group: 'عمل وهوايات' },
+  { value: 'palette', label: 'لوحة ألوان', group: 'عمل وهوايات' },
+  { value: 'ball', label: 'كرة', group: 'عمل وهوايات' },
 ];
 
 export default {
   id: 'job-outfit',
-  name: 'هدية المهنة: اللبس والاسم',
-  description: 'لبس المهنة منحوت بالتفاصيل (روب طبيب، سكراب، بدلة، شيف، طيّار…) ومجوّف من فوق متل كاسة أقلام، على قاعدة عليها الاسم ومع أغراض الشغل عالجنبين. هدية حلوة للتخرّج، للدكتور، للمعلّمة، أو لافتتاح محل.',
+  name: 'هدية المهنة: اللباس والاسم',
+  description: 'لباس المهنة منحوت بالتفاصيل (روب طبيب، سكراب، بدلة، شيف، طيّار…) ومجوّف من الأعلى مثل كأس أقلام، على قاعدة عليها الاسم مع أدوات العمل على الجانبين. هدية جميلة للتخرّج، وللطبيب، وللمعلّمة، أو لافتتاح محل.',
   category: 'هدايا',
   params: [
-    { key: 'outfit', label: 'اللبس', type: 'select', pictures: true, default: 'labcoat', group: 'اللبس', options: OUTFITS.map(({ value, label, image }) => ({ value, label, image })) },
-    { key: 'height', label: 'طول اللبس', type: 'number', min: 70, max: 140, step: 1, unit: 'مم', default: 95, group: 'اللبس' },
-    { key: 'mainColor', label: 'لون اللبس', type: 'color', default: '#f5f5f5', group: 'اللبس' },
+    { key: 'outfit', label: 'اللباس', type: 'select', pictures: true, default: 'labcoat', group: 'اللباس', options: OUTFITS.map(({ value, label, image }) => ({ value, label, image })) },
+    { key: 'height', label: 'طول اللباس', type: 'number', min: 70, max: 140, step: 1, unit: 'مم', default: 95, group: 'اللباس' },
+    { key: 'mainColor', label: 'لون اللباس', type: 'color', default: '#f5f5f5', group: 'اللباس' },
 
     { key: 'name', label: 'الاسم', type: 'text', default: 'Dr. Yara', maxLength: 28, group: 'الاسم' },
-    { key: 'title', label: 'السطر التاني (المهنة)', type: 'text', default: 'Pharmacist', maxLength: 34, group: 'الاسم', help: 'اتركه فاضي إذا بدك سطر واحد' },
+    { key: 'title', label: 'السطر الثاني (المهنة)', type: 'text', default: 'Pharmacist', maxLength: 34, group: 'الاسم', help: 'اتركه فارغاً إذا أردت سطراً واحداً' },
     { key: 'font', label: 'الخط', type: 'font', sample: ['name', 'title'], default: 'lilita', group: 'الاسم' },
 
-    { key: 'left', label: 'عالشمال', type: 'select', dropdown: true, default: 'testTubes', group: 'الأغراض', options: ACC_OPTIONS },
-    { key: 'right', label: 'عاليمين', type: 'select', dropdown: true, default: 'microscope', group: 'الأغراض', options: ACC_OPTIONS },
-    { key: 'accColor', label: 'لون الأغراض', type: 'color', default: '#1e5bd8', group: 'الألوان' },
-    { key: 'accColor2', label: 'لون تاني للأغراض', type: 'color', default: '#f5f5f5', group: 'الألوان' },
+    { key: 'left', label: 'إلى اليسار', type: 'select', dropdown: true, default: 'testTubes', group: 'الأدوات', options: ACC_OPTIONS },
+    { key: 'right', label: 'إلى اليمين', type: 'select', dropdown: true, default: 'microscope', group: 'الأدوات', options: ACC_OPTIONS },
+    { key: 'accColor', label: 'لون الأدوات', type: 'color', default: '#1e5bd8', group: 'الألوان' },
+    { key: 'accColor2', label: 'لون آخر للأدوات', type: 'color', default: '#f5f5f5', group: 'الألوان' },
     { key: 'baseColor', label: 'لون القاعدة', type: 'color', default: '#f5f5f5', group: 'الألوان' },
     { key: 'plateColor', label: 'لون لوحة الاسم', type: 'color', default: '#1a1a1a', group: 'الألوان' },
     { key: 'textColor', label: 'لون الاسم', type: 'color', default: '#f5f5f5', group: 'الألوان' },
@@ -442,7 +442,7 @@ export default {
       const two = name && title;
       if (name) text = union(text, textBox(f, name, { height: ph * (two ? 0.4 : 0.56), maxWidth: pw - 8 * k, cx: 0, cy: two ? pz + ph * 0.2 : pz }).contours);
       if (title) text = union(text, textBox(f, title, { height: ph * (two ? 0.22 : 0.5), maxWidth: pw - 12 * k, cx: 0, cy: two ? pz - ph * 0.28 : pz }).contours);
-      if (!text.length) throw new Error('ما قدرنا نرسم الاسم بهالخط');
+      if (!text.length) throw new Error('لم نتمكن من رسم الاسم بهذا الخط');
       add('الاسم', p.textColor, prism(text, faceY - 1.19, faceY - 2.0));
     }
 
@@ -452,7 +452,7 @@ export default {
     const g = src.clone();
     g.scale(s, s, s);
     g.translate(ox, oy, HB);
-    add('اللبس', p.mainColor, g);
+    add('اللباس', p.mainColor, g);
 
     // ----- tools on both sides -----
     for (const [side, key] of [[-1, 'left'], [1, 'right']]) {
@@ -462,7 +462,7 @@ export default {
       for (const it of fn().filter((t) => t && t.geometry)) {
         const tg = it.geometry.clone();
         tg.translate(x, 1, HB);
-        add(key === 'left' ? 'غرض الشمال' : 'غرض اليمين', it.color === 'b' ? p.accColor2 : p.accColor, tg);
+        add(key === 'left' ? 'الأداة اليسرى' : 'الأداة اليمنى', it.color === 'b' ? p.accColor2 : p.accColor, tg);
       }
     }
     return mergeSameColor(parts);

@@ -76,8 +76,8 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
   // every change stays inside what the tool can build (limits can depend on other settings)
   // a build that didn't work: a short hint (never the word "error"); the last good design stays on screen
   const friendly = (msg) => (msg === 'empty'
-    ? tx('Type something to start your design', 'اكتب شي لنبلّش التصميم')
-    : /[\u0600-\u06FF]/.test(msg) ? t(msg) : tx('That change didn’t work here — try another value', 'هالتعديل ما زبط هون، جرّب قيمة تانية'));
+    ? tx('Type something to start your design', 'اكتب شيئاً لنبدأ التصميم')
+    : /[\u0600-\u06FF]/.test(msg) ? t(msg) : tx('That change didn’t work here — try another value', 'لم ينجح هذا التعديل هنا، جرّب قيمة أخرى'));
   const onChange = (k, v) => setParams((p) => fitParams(tool, { ...p, [k]: v }));
   // التصميم المفتوح من طلب: كل الملفات المنزّلة تبدأ برقم الطلب (مثل ST-261118-A3F9-birth-sign.3mf)
   const name = orderId ? `${orderId}-${tool.id}` : `${tool.id}-${params.text || params.name || params.digits || ''}`;
@@ -184,15 +184,15 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
             className={`sd-zoom-btn sd-section-btn${section ? ' on' : ''}`}
             onClick={() => setSection((x) => (x ? null : { axis: 'y', at: 0.5 }))}
             aria-pressed={!!section}
-            aria-label={section ? tx('Close the inside view', 'سكّر الشوف من جوّا') : tx('See inside', 'شوف من جوّا')}
-            title={section ? tx('Close the inside view', 'سكّر الشوف من جوّا') : tx('See inside', 'شوف من جوّا')}
+            aria-label={section ? tx('Close the inside view', 'أغلق العرض من الداخل') : tx('See inside', 'اعرض من الداخل')}
+            title={section ? tx('Close the inside view', 'أغلق العرض من الداخل') : tx('See inside', 'اعرض من الداخل')}
           >
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5h7v14H4zM14 5h6M14 19h6M14 12h6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
           </button>
           {section && (
-            <div className="sd-section" role="group" aria-label={tx('Inside view', 'الشوف من جوّا')}>
+            <div className="sd-section" role="group" aria-label={tx('Inside view', 'العرض من الداخل')}>
               <div className="sd-section-axes">
-                {[['x', tx('Across', 'بالعرض')], ['y', tx('Front to back', 'من قدّام لورا')], ['z', tx('Height', 'بالارتفاع')]].map(([k, label]) => (
+                {[['x', tx('Across', 'بالعرض')], ['y', tx('Front to back', 'من الأمام إلى الخلف')], ['z', tx('Height', 'بالارتفاع')]].map(([k, label]) => (
                   <button key={k} type="button" className={section.axis === k ? 'on' : ''} aria-pressed={section.axis === k} onClick={() => setSection((x) => ({ ...x, axis: k }))}>{label}</button>
                 ))}
               </div>
@@ -203,9 +203,9 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
                 step="0.005"
                 value={section.at}
                 onChange={(e) => setSection((x) => ({ ...x, at: Number(e.target.value) }))}
-                aria-label={tx('Where to cut the view', 'وين تقص الشوف')}
+                aria-label={tx('Where to cut the view', 'مكان قطع العرض')}
               />
-              <small>{tx('Only the view is cut, your files stay whole.', 'القص عالشاشة بس، ملفاتك بتضل كاملة.')}</small>
+              <small>{tx('Only the view is cut, your files stay whole.', 'القطع على الشاشة فقط، وتبقى ملفاتك كاملة.')}</small>
             </div>
           )}
           <button
@@ -225,12 +225,12 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
           {parts?.length > 0 && (
             <div className="sd-compare" role="group" aria-label={tx('Compare the size', 'قارن الحجم')}>
               <span>{tx('Compare size:', 'قارن الحجم:')}</span>
-              {[['phone', tx('Phone', 'تلفون')], ['card', tx('Bank card', 'بطاقة بنك')]].map(([k, label]) => (
+              {[['phone', tx('Phone', 'هاتف')], ['card', tx('Bank card', 'بطاقة مصرفية')]].map(([k, label]) => (
                 <button key={k} type="button" aria-pressed={compare === k} className={compare === k ? 'on' : ''} onClick={() => pickCompare(compare === k ? 'none' : k)}>
                   {label}
                 </button>
               ))}
-              {compare === 'phone' && <small>{tx('a phone is about 14.7 × 7.2 cm', 'التلفون تقريباً 14.7 × 7.2 سم')}</small>}
+              {compare === 'phone' && <small>{tx('a phone is about 14.7 × 7.2 cm', 'الهاتف تقريباً 14.7 × 7.2 سم')}</small>}
               {compare === 'card' && <small>{tx('a bank card is 8.6 × 5.4 cm', 'البطاقة 8.6 × 5.4 سم')}</small>}
             </div>
           )}
@@ -238,7 +238,7 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
           {error ? (
             <div className="sd-badge sd-hint" role="status">{friendly(error)}</div>
           ) : swapped.length > 0 && (
-            <div className="sd-badge sd-hint" role="status">{tx('This font is English-only, so the Arabic is written in Cairo', 'هالخط للإنكليزي بس، فكتبنا العربي بخط القاهرة')}</div>
+            <div className="sd-badge sd-hint" role="status">{tx('This font is English-only, so the Arabic is written in Cairo', 'هذا الخط للإنكليزية فقط، لذا كتبنا العربي بخط القاهرة')}</div>
           )}
           {stats && (
             <div className="sd-mini">
@@ -270,7 +270,7 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
             <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTL(parts, name))}>{tx('Download STL', 'تحميل STL')}{tag}</button>
             <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportBambu3MF(parts, name))} title={tx('Bambu Studio project (A1 printer) that opens with the colours you chose', 'مشروع Bambu Studio (طابعة A1) يفتح بنفس الألوان التي اخترتها')}>{tx('3MF file', '3MF ملف')}{tag}</button>
             <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTLByColor(parts, name))}>{tx('STL per colour', 'STL لكل لون')}{tag}</button>
-            <button className="sd-btn sd-link" onClick={copyLink}>{copied === 'busy' ? tx('Preparing the link…', 'عم نجهّز الرابط…') : copied === 'pics' ? tx('Copied ✓ (without the pictures)', 'تم النسخ ✓ (بلا الصور)') : copied ? tx('Copied ✓', 'تم النسخ ✓') : tx('Copy design link', 'نسخ رابط التصميم')}</button>
+            <button className="sd-btn sd-link" onClick={copyLink}>{copied === 'busy' ? tx('Preparing the link…', 'جارٍ تجهيز الرابط…') : copied === 'pics' ? tx('Copied ✓ (without the pictures)', 'تم النسخ ✓ (بلا الصور)') : copied ? tx('Copied ✓', 'تم النسخ ✓') : tx('Copy design link', 'نسخ رابط التصميم')}</button>
           </div>
           {cost > 0 && (
             <p className="sd-credit-line">
@@ -307,7 +307,7 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
               <>
                 <h3>{tx('Download the file', 'تنزيل الملف')}</h3>
                 <p>{tx('This uses', 'سيُخصم')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('from your balance', 'من رصيدك')}{balance !== null && <> (<span dir="ltr">{balance} → {Math.max(0, balance - cost)}</span>)</>}.</p>
-                <p className="sd-muted small">{tx('After that you can download this same design in every format (STL and 3MF) again for free, from “My files” too. Any change to the design = a new design.', 'بعدها تقدر تنزّل نفس التصميم بكل الصيغ (STL و3MF) مرة تانية ببلاش، كمان من «ملفاتي». أي تعديل على التصميم = تصميم جديد.')}</p>
+                <p className="sd-muted small">{tx('After that you can download this same design in every format (STL and 3MF) again for free, from “My files” too. Any change to the design = a new design.', 'بعدها يمكنك تنزيل التصميم نفسه بكل الصيغ (STL و3MF) مرة أخرى مجاناً، ومن «ملفاتي» أيضاً. أي تعديل على التصميم = تصميم جديد.')}</p>
                 {gate.error && <p className="sd-error">{t(gate.error)}</p>}
                 <div className="sd-row">
                   <button className="sd-btn sd-primary" disabled={gate.step === 'busy'} onClick={confirmDownload}>

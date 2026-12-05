@@ -48,14 +48,14 @@ export default function Filaments() {
   const delivery = useDeliverySettings();
   const fee = deliveryFee(delivery, total);
 
-  const availLabel = (a) => (a === 'out' ? tx('Out of stock', 'خلصانة') : a === 'low' ? tx('Few left', 'كمية قليلة') : tx('In stock', 'متوفّرة'));
+  const availLabel = (a) => (a === 'out' ? tx('Out of stock', 'نفدت') : a === 'low' ? tx('Few left', 'كمية قليلة') : tx('In stock', 'متوفّرة'));
 
   return (
     <Container className="fl-page">
       <header className="fl-head">
         <div>
           <h1>{tx('Filament', 'فيلامنت')}</h1>
-          <p>{tx('Retail and wholesale — order one spool or a full box.', 'بالمفرّق وبالجملة — اطلب بكرة وحدة أو كرتونة كاملة.')}</p>
+          <p>{tx('Retail and wholesale — order one spool or a full box.', 'بالمفرّق وبالجملة — اطلب بكرة واحدة أو كرتونة كاملة.')}</p>
         </div>
         {items && <span className="fl-count">{shown.length} {tx('products', 'منتج')}</span>}
       </header>
@@ -69,7 +69,7 @@ export default function Filaments() {
             ))}
           </div>
           <div className="fl-row">
-            <input className="form-control" placeholder={tx('Search colour, name…', 'دوّر على لون، اسم…')} value={q} onChange={(e) => setQ(e.target.value)} />
+            <input className="form-control" placeholder={tx('Search colour, name…', 'ابحث عن لون، اسم…')} value={q} onChange={(e) => setQ(e.target.value)} />
             {brands.length > 1 && (
               <select className="form-select" value={brand} onChange={(e) => setBrand(e.target.value)}>
                 <option value="">{tx('All brands', 'كل الماركات')}</option>
@@ -78,16 +78,16 @@ export default function Filaments() {
             )}
             <label className="fl-check">
               <input type="checkbox" checked={onlyIn} onChange={(e) => setOnlyIn(e.target.checked)} />
-              {tx('Available only', 'المتوفّر بس')}
+              {tx('Available only', 'المتوفّر فقط')}
             </label>
           </div>
         </div>
       )}
 
       {!items && !err && <div className="text-center my-5"><Spinner /></div>}
-      {err && <p className="fl-empty">{tx('Could not load the filament list. Try again later.', 'ما قدرنا نحمّل اللائحة. جرّب بعد شوي.')}</p>}
-      {items && items.length === 0 && <p className="fl-empty">{tx('The filament list is coming soon.', 'لائحة الفيلامنت جايي قريباً.')}</p>}
-      {items && items.length > 0 && shown.length === 0 && <p className="fl-empty">{tx('Nothing matches your search.', 'ما في شي بيطابق البحث.')}</p>}
+      {err && <p className="fl-empty">{tx('Could not load the filament list. Try again later.', 'لم نتمكن من تحميل القائمة. حاول بعد قليل.')}</p>}
+      {items && items.length === 0 && <p className="fl-empty">{tx('The filament list is coming soon.', 'قائمة الفيلامنت قريباً.')}</p>}
+      {items && items.length > 0 && shown.length === 0 && <p className="fl-empty">{tx('Nothing matches your search.', 'لا شيء يطابق البحث.')}</p>}
 
       <div className="fl-grid">
         {shown.map((f) => {
@@ -110,7 +110,7 @@ export default function Filaments() {
                 </div>
                 {f.wholesale_price != null && (
                   <div className="fl-whole">
-                    {tx('Wholesale', 'جملة')}: <b>{usd(f.wholesale_price)}</b> {tx(`from ${f.wholesale_min_qty} spools`, `من ${f.wholesale_min_qty} بكرات وفوق`)}
+                    {tx('Wholesale', 'جملة')}: <b>{usd(f.wholesale_price)}</b> {tx(`from ${f.wholesale_min_qty} spools`, `من ${f.wholesale_min_qty} بكرات فما فوق`)}
                   </div>
                 )}
                 <div className="fl-foot">
@@ -122,11 +122,11 @@ export default function Filaments() {
                       <button type="button" onClick={() => setQty(f, n + 1)} disabled={n >= f.max_qty} aria-label="+">+</button>
                     </div>
                   ) : (
-                    <button type="button" className="fl-add" onClick={() => setQty(f, 1)}>{tx('Add to cart', 'زيد عالسلة')}</button>
+                    <button type="button" className="fl-add" onClick={() => setQty(f, 1)}>{tx('Add to cart', 'أضف إلى السلة')}</button>
                   ))}
                 </div>
                 {(maxHit === f.id || (n > 0 && n >= f.max_qty)) && (
-                  <div className="fl-max">{tx(`That's all we have (${f.max_qty})`, `هيدا كل الموجود (${f.max_qty})`)}</div>
+                  <div className="fl-max">{tx(`That's all we have (${f.max_qty})`, `هذا كل المتوفّر (${f.max_qty})`)}</div>
                 )}
               </div>
             </article>
@@ -141,8 +141,8 @@ export default function Filaments() {
             <span>{usd(total)}</span>
             {delivery && <small className="fl-bar-del">{fee ? tx(`+ ${usd(fee)} delivery`, `+ ${usd(fee)} توصيل`) : tx('Free delivery', 'توصيل مجاني')}</small>}
           </div>
-          <button type="button" className="fl-clear" onClick={clear}>{tx('Clear', 'فضّي')}</button>
-          <Link className="fl-send" to="/filament/checkout">{tx('Checkout', 'كمّل الطلب')}</Link>
+          <button type="button" className="fl-clear" onClick={clear}>{tx('Clear', 'إفراغ')}</button>
+          <Link className="fl-send" to="/filament/checkout">{tx('Checkout', 'أكمل الطلب')}</Link>
         </div>
       )}
     </Container>

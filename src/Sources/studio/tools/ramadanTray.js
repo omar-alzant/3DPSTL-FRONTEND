@@ -28,7 +28,7 @@ function star(cx, cy, r) {
 export default {
   id: 'ramadan-tray',
   name: 'صينية رمضان',
-  description: 'صينية للتمر أو الحلو بشكل مستطيل أو بيضاوي أو هلال، مع فواصل اختيارية ولافتة واقفة «رمضان كريم» واسم العيلة تتركّب ورا الصينية.',
+  description: 'صينية للتمر أو الحلويات بشكل مستطيل أو بيضاوي أو هلال، مع فواصل اختيارية ولافتة واقفة «رمضان كريم» واسم العائلة تُركّب خلف الصينية.',
   category: 'مناسبات',
   params: [
     { key: 'shape', label: 'شكل الصينية', type: 'select', default: 'rect', group: 'الصينية',
@@ -41,7 +41,7 @@ export default {
 
     { key: 'sign', label: 'لافتة واقفة', type: 'checkbox', default: true, group: 'اللافتة' },
     { key: 'text1', label: 'الكتابة', type: 'text', default: 'رمضان كريم', maxLength: 20, group: 'اللافتة', show: (p) => p.sign },
-    { key: 'text2', label: 'السطر الثاني (اسم العيلة)', type: 'text', default: 'عائلة زنط', maxLength: 24, group: 'اللافتة', show: (p) => p.sign },
+    { key: 'text2', label: 'السطر الثاني (اسم العائلة)', type: 'text', default: 'عائلة زنط', maxLength: 24, group: 'اللافتة', show: (p) => p.sign },
     { key: 'font', label: 'الخط', type: 'font', sample: ['text1', 'text2'], default: 'ruqaa', group: 'اللافتة', show: (p) => p.sign },
     { key: 'signH', label: 'ارتفاع اللافتة', type: 'number', min: 40, max: 115, step: 1, unit: 'مم', default: 70, group: 'اللافتة', show: (p) => p.sign },
     { key: 'decor', label: 'هلال ونجمة', type: 'checkbox', default: true, group: 'اللافتة', show: (p) => p.sign },
@@ -73,7 +73,7 @@ export default {
       } else {
         slot = roundRect(0, ob.maxY - p.wall - signT / 2 - 3, tabW + 0.6, signT + 0.5, 0.3);
       }
-      if (difference(slot, offset(inner, -1)).length) throw new Error('ما في محل للافتة بهالشكل — كبّر الصينية');
+      if (difference(slot, offset(inner, -1)).length) throw new Error('لا مكان للافتة بهذا الشكل — كبّر الصينية');
     }
 
     const parts = [
@@ -136,7 +136,7 @@ export default {
         const all = bounds2([...outer, ...placed]);
         if (all.w <= 250 && all.h <= 250) { spot = [dx, dy, rot]; break; }
       }
-      if (!spot) throw new Error('الصينية واللافتة ما بيوسعوا على سطح الطابعة سوا — صغّر الصينية أو اللافتة');
+      if (!spot) throw new Error('لا تتّسع الصينية واللافتة معاً على سطح الطابعة — صغّر الصينية أو اللافتة');
       parts.push({ name: 'اللافتة', color: p.signColor, geometry: extrude(tf(sign, ...spot), signT, 0) });
       if (ink.length) parts.push({ name: 'كتابة اللافتة', color: p.textColor, geometry: extrude(tf(ink, ...spot), 1, signT) });
     }
