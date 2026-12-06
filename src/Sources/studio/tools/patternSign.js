@@ -10,7 +10,7 @@ import { THREE, union, difference, intersection, offset, circle, roundRect, boun
 const BED = 290; // the biggest printer bed, with a little room
 
 /** the holes of the pattern over a box, as polygons */
-function holes(kind, b, cell, bar) {
+export function holes(kind, b, cell, bar) {
   const out = [];
   const x0 = b.minX - cell, x1 = b.maxX + cell, y0 = b.minY - cell, y1 = b.maxY + cell;
   const s = cell - bar; // hole size

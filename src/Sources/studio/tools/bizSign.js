@@ -12,7 +12,7 @@ import { fitShapeAround, shapePic, NAME_OUTLINE_PIC } from '../lib/outlines.js';
 import { scatter } from '../lib/decor.js';
 import { linkIcon, TRADES } from '../lib/icons.js';
 
-const MIN_MODULE = 1.2; // مم — أصغر مربع QR بينطبع نظيف بفوهة 0.4
+const MIN_MODULE = 1.0; // مم — أصغر مربع QR يُطبع نظيفاً بفوهة 0.4
 const MAX_CARDS = 4;
 
 const move = (cs, dx, dy) => cs.map((c) => c.map(([x, y]) => [x + dx, y + dy]));
@@ -50,14 +50,31 @@ const LINK_OPTIONS = [
 ];
 
 const url = (v) => (/^[a-z][a-z0-9+.-]*:/i.test(v) ? v : `https://${v}`);
-const handle = (v, host) => v.replace(/^@/, '').replace(new RegExp(`^https?://(www\\.)?${host}/@?`, 'i'), '').replace(/[/?#].*$/, '');
+/** اسم الحساب من أي صيغة: @name أو name أو instagram.com/name أو رابط كامل فيه ?igsh=… (نرجّعه قصيراً حتى يبقى الكود بسيطاً) */
+const handle = (v, host) => v.trim().replace(new RegExp(`^(https?://)?(www\\.|m\\.)?${host}(/|$)`, 'i'), '').replace(/^@/, '').replace(/[/?#].*$/, '');
+const hasHost = (v, host) => new RegExp(`^(https?://)?(www\\.|m\\.)?${host}(/|$)`, 'i').test(v.trim());
 export function linkPayload(type, value) {
   const v = String(value || '').trim();
   if (!v) return '';
   switch (type) {
-    case 'instagram': return /^https?:/i.test(v) ? v : `https://instagram.com/${handle(v, 'instagram\\.com')}`;
-    case 'facebook': return /^https?:|\./i.test(v) ? url(v) : `https://facebook.com/${handle(v, 'facebook\\.com')}`;
-    case 'tiktok': return /^https?:/i.test(v) ? v : `https://www.tiktok.com/@${handle(v, 'tiktok\\.com')}`;
+    case 'instagram': {
+      if (/^https?:/i.test(v) && !hasHost(v, 'instagram\\.com')) return v;
+      const h = handle(v, 'instagram\\.com');
+      if (!h) throw new Error('اكتب اسم حساب إنستغرام (مثل 3dpstl) وليس رابط الموقع فقط');
+      return `https://instagram.com/${h}`;
+    }
+    case 'facebook': {
+      if (/profile\.php|[?&]id=/i.test(v)) return url(v);
+      if (/^https?:/i.test(v) && !hasHost(v, 'facebook\\.com')) return v;
+      if (!hasHost(v, 'facebook\\.com') && /\./.test(v)) return url(v);
+      return `https://facebook.com/${handle(v, 'facebook\\.com')}`;
+    }
+    case 'tiktok': {
+      if (/^https?:/i.test(v) && !hasHost(v, 'tiktok\\.com')) return v;
+      const h = handle(v, 'tiktok\\.com');
+      if (!h) throw new Error('اكتب اسم حساب تيك توك');
+      return `https://tiktok.com/@${h}`;
+    }
     case 'whatsapp': {
       if (/^https?:/i.test(v)) return v;
       const d = v.replace(/\D/g, '');
@@ -286,7 +303,7 @@ export default {
     const cardLayers = { card: [], icon: [], label: [], qrBg: [], qr: [] };
     const addCard = async (c, box, qrBox, iconBox, labelBox) => {
       const cardSh = roundRect(box.cx, box.cy, box.w, box.h, Math.min(box.w, box.h) * 0.12, 10);
-      const qz = qrBox.s * 0.07;
+      const qz = qrBox.s * 0.05;
       const bg = roundRect(qrBox.cx, qrBox.cy, qrBox.s, qrBox.s, qz * 0.8, 6);
       const { dark } = qrShape(c.payload, qrBox.s - 2 * qz, qrBox.cx, qrBox.cy, p.softQr);
       const ic = await icon(c, iconBox.s, iconBox.cx, iconBox.cy);
@@ -314,20 +331,23 @@ export default {
       y -= gapS * 0.4;
     } else {
       const g = CW * 0.03;
-      const cw = Math.min((CW - (n - 1) * g) / n, CW * 0.34);
-      const pad = cw * 0.08;
-      const q = cw - 2 * pad, is = cw * 0.3, lh = p.labels ? cw * 0.1 : 0;
+      const perRow = n;
+      const cw = Math.min((CW - (perRow - 1) * g) / perRow, CW * 0.34);
+      const pad = cw * 0.06;
+      const q = cw - 2 * pad, is = cw * 0.28, lh = p.labels ? cw * 0.1 : 0;
       const ch = pad + is + pad * 0.8 + q + (lh ? pad * 0.6 + lh : 0) + pad;
-      const total = n * cw + (n - 1) * g;
+      const total = perRow * cw + (perRow - 1) * g;
       for (let k = 0; k < n; k++) {
-        const cx = -total / 2 + cw / 2 + k * (cw + g);
-        const top = y;
+        const col = k % perRow, row = Math.floor(k / perRow);
+        const cx = -total / 2 + cw / 2 + col * (cw + g);
+        const top = y - row * (ch + g);
         await addCard(cards[k], { cx, cy: top - ch / 2, w: cw, h: ch },
           { cx, cy: top - pad - is - pad * 0.8 - q / 2, s: q },
           { cx, cy: top - pad - is / 2, s: is },
           lh ? { cx, cy: top - ch + pad + lh / 2, w: q, h: lh } : null);
       }
-      y -= ch + gapS;
+      const rows = Math.ceil(n / perRow);
+      y -= rows * ch + (rows - 1) * g + gapS;
     }
     push('qr', p.qrColor, union(...cardLayers.qr));
     push('qrBg', p.qrBgColor, union(...cardLayers.qrBg));
