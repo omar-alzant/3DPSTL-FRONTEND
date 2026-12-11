@@ -6,7 +6,15 @@ import { forBuild } from './samples.js';
 
 let renderer;
 const cache = new Map();
-export async function thumbnail(tool, w = 480, h = 360) {
+// الرسم بالدور: صورة وحدة كل مرة حتى ما يتجمّد المتصفح
+let queue = Promise.resolve();
+export function thumbnail(tool, w = 480, h = 360) {
+  if (cache.has(tool.id)) return Promise.resolve(cache.get(tool.id));
+  const job = queue.then(() => new Promise((r) => setTimeout(r, 0))).then(() => draw(tool, w, h));
+  queue = job.catch(() => {});
+  return job;
+}
+async function draw(tool, w, h) {
   if (cache.has(tool.id)) return cache.get(tool.id);
   const p = forBuild(tool, defaults(tool)).params; // photo tools: a sample picture
   const fonts = await loadFonts(tool.fonts(p));

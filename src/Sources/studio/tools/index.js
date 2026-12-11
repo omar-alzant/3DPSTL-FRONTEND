@@ -9,6 +9,7 @@ import initialSign from './initialSign.js';
 import toteBag from './toteBag.js';
 import flexiToy from './flexiToy.js';
 import birthSign from './birthSign.js';
+import birthFrame from './birthFrame.js';
 import phoneCase from './phoneCase.js';
 import qrCode from './qrCode.js';
 import coaster from './coaster.js';
@@ -35,7 +36,7 @@ import lacedOrnament from './lacedOrnament.js';
 
 export const TOOLS = [
   lacedOrnament, bilingualName, bizSign, letterCharm, letterTiles, bookmark, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
-  lithophane, photoLampshade, vase, puzzle, clicker, initialSign, birthSign,
+  lithophane, photoLampshade, vase, puzzle, clicker, initialSign, birthSign, birthFrame,
   dualName, lbPlate, plate, keycaps, pencilTopper, toteBag, flexiToy,
 ];
 

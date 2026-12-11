@@ -7,21 +7,27 @@ import { useT } from '../i18n/index.js';
 import { useLang } from '../../i18n/LanguageContext';
 import { SPLIT_TOOL } from '../split/meta.js';
 
+// صور جاهزة مرسومة مسبقاً في public/studio-thumbs (سريعة وخفيفة)؛ إذا لم توجد صورة لأداة (أداة جديدة)
+// نرسمها في المتصفح كما في السابق
+const THUMBS_V = 1;
 function Card({ tool }) {
   const tr = useT();
-  const [img, setImg] = useState(null);
+  const [img, setImg] = useState(`/studio-thumbs/${tool.id}.webp?v=${THUMBS_V}`);
+  const [live, setLive] = useState(false);
   useEffect(() => {
+    if (!live) return undefined;
     let alive = true;
-    // رسم الصور بالتتابع حتى لا يتجمّد المتصفح
-    const t = setTimeout(() => thumbnail(tool).then((u) => alive && setImg(u)).catch(() => {}), 30);
+    thumbnail(tool).then((u) => alive && setImg(u)).catch(() => {});
     return () => {
       alive = false;
-      clearTimeout(t);
     };
-  }, [tool]);
+  }, [tool, live]);
   return (
     <Link className="sd-card" to={`/studio/${tool.id}`}>
-      <div className="sd-card-img">{img ? <img src={img} alt={tr(tool.name)} /> : <div className="sd-shimmer" />}</div>
+      <div className="sd-card-img">
+        {live && img.startsWith('/') ? <div className="sd-shimmer" />
+          : <img src={img} alt={tr(tool.name)} loading="lazy" decoding="async" width="480" height="360" onError={() => { if (!live) setLive(true); }} />}
+      </div>
       <div className="sd-card-body">
         <span className="sd-chip">{tr(tool.category)}</span>
         <h3>{tr(tool.name)}</h3>

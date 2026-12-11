@@ -27,13 +27,37 @@ async function json(r, fallback) {
   return data;
 }
 
-export async function getConfig() {
+async function fetchConfig() {
   try {
     const r = await fetch(`${API}/api/studio/config`);
     if (!r.ok) throw new Error();
     return { ...DEFAULT_CONFIG, ...(await r.json()), online: true };
   } catch {
     return { ...DEFAULT_CONFIG, online: false };
+  }
+}
+
+// طلب واحد للإعدادات في كل زيارة (بدل طلب لكل صفحة ومكوّن)، مع نسخة محفوظة تظهر فوراً في الزيارة التالية
+const CFG_KEY = 'studioConfig';
+let cfgPromise = null;
+export function getConfig() {
+  if (!cfgPromise) {
+    cfgPromise = fetchConfig().then((c) => {
+      if (c.online) {
+        try { localStorage.setItem(CFG_KEY, JSON.stringify(c)); } catch {}
+      } else cfgPromise = null; // الخادم لم يردّ: نعيد المحاولة في المرة القادمة
+      return c;
+    });
+  }
+  return cfgPromise;
+}
+/** آخر إعدادات محفوظة من زيارة سابقة (أو null) */
+export function cachedConfig() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    return c ? { ...DEFAULT_CONFIG, ...c } : null;
+  } catch {
+    return null;
   }
 }
 
@@ -148,7 +172,7 @@ export const encodeParams = (obj) =>
   btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const decodeParams = (s) => {
   try {
-    return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/')))));
+    return expand(JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))))));
   } catch {
     return null;
   }
@@ -205,6 +229,26 @@ export async function restorePictures(params) {
   return out;
 }
 
-export const designPath = (toolId, params) =>
-  `/studio/${toolId}${params ? `?d=${encodeParams(shareable(params))}` : ''}`;
-export const designLink = (toolId, params) => `${window.location.origin}${designPath(toolId, params)}`;
+// رابط أقصر: نضع فقط الإعدادات التي تختلف عن الإعدادات الافتراضية للأداة (base)،
+// ونختصر عنوان الصور المحفوظة إلى «~:اسم الملف». الروابط القديمة الكاملة تبقى تعمل.
+const SHORT_PIC = '~:';
+function compact(params, base) {
+  const out = {};
+  for (const [k, v] of Object.entries(shareable(params))) {
+    if (base && k in base && JSON.stringify(base[k]) === JSON.stringify(v)) continue;
+    out[k] = isShared(v) ? SHORT_PIC + v.slice(SHARE_PREFIX.length) : v;
+  }
+  return out;
+}
+const expand = (obj) => {
+  if (!obj || typeof obj !== 'object') return obj;
+  const out = { ...obj };
+  for (const [k, v] of Object.entries(out))
+    if (typeof v === 'string' && v.startsWith(SHORT_PIC) && SHARE_PREFIX && /^[\w.-]+$/.test(v.slice(SHORT_PIC.length))) out[k] = SHARE_PREFIX + v.slice(SHORT_PIC.length);
+  return out;
+};
+export const designPath = (toolId, params, base) => {
+  const d = params ? compact(params, base) : null;
+  return `/studio/${toolId}${d && Object.keys(d).length ? `?d=${encodeParams(d)}` : ''}`;
+};
+export const designLink = (toolId, params, base) => `${window.location.origin}${designPath(toolId, params, base)}`;

@@ -146,12 +146,14 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
 
   const copyLink = async () => {
     if (copied === 'busy') return;
-    let link = designLink(tool.id, params);
+    // what a fresh design starts with (colours snapped to stock like the editor does): only changes go in the link
+    const base = palette.length && !isAdmin ? snapColors(tool, defaults(tool), palette) : defaults(tool);
+    let link = designLink(tool.id, params, base);
     if (hasPictures(params)) {
       // pictures are stored first, so whoever opens the link sees the whole design
       setCopied('busy');
       try {
-        link = designLink(tool.id, await withSharedPictures(params));
+        link = designLink(tool.id, await withSharedPictures(params), base);
       } catch {
         setCopied('pics'); // couldn't store them: copy the link without pictures and say so
       }

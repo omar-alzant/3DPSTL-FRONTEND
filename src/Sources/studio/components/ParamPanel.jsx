@@ -261,11 +261,15 @@ function Field({ def, value, onChange, params, tool, palette, isAdmin }) {
     case 'select':
       if (def.pictures) {
         // a grid of pictures (each option has an image)
+        // multi: several pictures can be on at once; the value is a comma-separated list
+        const sel = def.multi ? String(value || '').split(',').filter(Boolean) : null;
+        const isOn = (v) => (def.multi ? sel.includes(v) : v === value);
+        const pick = (v) => (def.multi ? set((isOn(v) ? sel.filter((x) => x !== v) : [...sel, v]).join(',')) : set(v));
         return (
-          <div className="sd-pics" role="radiogroup">
+          <div className="sd-pics" role={def.multi ? 'group' : 'radiogroup'}>
             {visibleOptions(def, params).map((o) => (
-              <button key={o.value} type="button" role="radio" aria-checked={o.value === value}
-                className={o.value === value ? 'on' : ''} onClick={() => set(o.value)} title={t(o.label)}>
+              <button key={o.value} type="button" role={def.multi ? 'checkbox' : 'radio'} aria-checked={isOn(o.value)}
+                className={isOn(o.value) ? 'on' : ''} onClick={() => pick(o.value)} title={t(o.label)}>
                 <img src={o.image} alt="" loading="lazy" />
                 <span>{t(o.label)}</span>
               </button>

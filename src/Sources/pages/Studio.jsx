@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { getTool } from '../studio/tools/index.js';
-import { getConfig, DEFAULT_CONFIG, decodeParams, hasSharedPictures, restorePictures } from '../studio/lib/api.js';
+import { getConfig, cachedConfig, DEFAULT_CONFIG, decodeParams, hasSharedPictures, restorePictures } from '../studio/lib/api.js';
 import { isToolEnabled } from '../studio/lib/pricing.js';
 import Gallery from '../studio/components/Gallery.jsx';
 import Editor from '../studio/components/Editor.jsx';
@@ -36,7 +36,7 @@ export default function Studio() {
   const { dir, lang } = useLang();
   const [search] = useSearchParams();
   const location = useLocation();
-  const [config, setConfig] = useState(DEFAULT_CONFIG);
+  const [config, setConfig] = useState(() => cachedConfig() || DEFAULT_CONFIG);
 
   useEffect(() => {
     getConfig().then(setConfig);
