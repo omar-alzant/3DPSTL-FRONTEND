@@ -3,6 +3,8 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls, Grid, RoundedBox } from '@react-three/drei';
 import * as THREE from 'three';
 import { useTheme } from '../../context/ThemeContext';
+import { hasWebGL } from '../lib/webgl.js';
+import NoWebGL from './NoWebGL.jsx';
 
 function Fit({ box, trigger }) {
   const { camera, controls, size: view } = useThree();
@@ -72,7 +74,7 @@ function Card({ x }) {
 
 const CAP = '#ff5a7a'; // the colour of the cut faces in the inside view
 
-export default function Viewer({ parts, fitKey, compare = 'none', section = null }) {
+function ViewerScene({ parts, fitKey, compare = 'none', section = null }) {
   const light = useTheme().theme === 'light';
   // توسيط المجسّم على سطح الطباعة
   const { offset, box } = useMemo(() => {
@@ -148,4 +150,9 @@ export default function Viewer({ parts, fitKey, compare = 'none', section = null
       <Fit box={fitBox} trigger={`${fitKey}|${compare}`} />
     </Canvas>
   );
+}
+
+// no WebGL (bots, old devices): show a message instead of crashing the page
+export default function Viewer(props) {
+  return hasWebGL() ? <ViewerScene {...props} /> : <NoWebGL />;
 }

@@ -7,6 +7,8 @@ import * as THREE from 'three';
 import { acceleratedRaycast, computeBoundsTree, disposeBoundsTree } from 'three-mesh-bvh';
 import { useTheme } from '../../context/ThemeContext';
 import { loopCurve } from './engine.js';
+import { hasWebGL } from '../lib/webgl.js';
+import NoWebGL from '../components/NoWebGL.jsx';
 
 // fast clicking on models with millions of triangles
 THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
@@ -66,7 +68,7 @@ function Part({ part, selected, shift }) {
   );
 }
 
-export default function SplitViewer({ parts, points, setPoints, drawing, fitKey, apiRef, selectedId, line = false, explode = false }) {
+function SplitScene({ parts, points, setPoints, drawing, fitKey, apiRef, selectedId, line = false, explode = false }) {
   const light = useTheme().theme === 'light';
   const [drag, setDrag] = useState(null);
   const dragRef = useRef(null);
@@ -182,4 +184,9 @@ export default function SplitViewer({ parts, points, setPoints, drawing, fitKey,
       </Canvas>
     </div>
   );
+}
+
+// no WebGL (bots, old devices): show a message instead of crashing the page
+export default function SplitViewer(props) {
+  return hasWebGL() ? <SplitScene {...props} /> : <NoWebGL />;
 }

@@ -37,6 +37,7 @@ import AdminWorkCard from './Sources/pages/AdminWorkCard';
 import AdminPrinters from './Sources/pages/AdminPrinters';
 import AdminCredits from './Sources/pages/AdminCredits';
 import AdminAccounts from './Sources/pages/AdminAccounts';
+import AdminSpecialAccess from './Sources/pages/AdminSpecialAccess';
 import Credits from './Sources/pages/Credits';
 import AdminSystem from './Sources/pages/AdminSystem';
 import AdminGuard from './Sources/components/AdminGuard';
@@ -53,6 +54,18 @@ function ToWorks() {
 
 // Studio (Three.js + HarfBuzz) is loaded on demand so the rest of the site stays light
 const Studio = lazyWithReload(() => import('./Sources/pages/Studio'));
+// private tools (invited people only — Admin → Private tools), also loaded on demand
+const SeparatorPage = lazyWithReload(() => import('./Sources/separators/SeparatorPage'));
+const separatorsPage = (
+  <MainLayout>
+    <ErrorBoundary>
+      <Suspense fallback={<PageLoader text="Loading…" />}>
+        <SeparatorPage />
+      </Suspense>
+    </ErrorBoundary>
+  </MainLayout>
+);
+
 const studioPage = (
   <MainLayout>
     <ErrorBoundary>
@@ -92,6 +105,7 @@ export default function AppRoutes() {
         <Route path="/studio" element={studioPage} />
         <Route path="/studio/:toolId" element={studioPage} />
         <Route path="/tools" element={<MainLayout><FreeTools /></MainLayout>} />
+        <Route path="/private/separators" element={separatorsPage} />
         <Route path="/credits" element={<MainLayout><Credits /></MainLayout>} />
 
         {/* Admin Section */}
@@ -112,6 +126,7 @@ export default function AppRoutes() {
            <Route path="printers" element={<AdminPrinters />} />
            <Route path="credits" element={<AdminCredits />} />
            <Route path="accounts" element={<AdminAccounts />} />
+           <Route path="private-access" element={<AdminSpecialAccess />} />
            <Route path="system" element={<AdminSystem />} />
           {/*<Route path="benefits" element={<AdminBenefits />} />
           <Route path="home" element={<AdminHome />} />

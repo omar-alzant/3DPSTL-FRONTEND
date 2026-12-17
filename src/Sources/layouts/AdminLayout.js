@@ -19,6 +19,7 @@ import {
   BsPrinter,
   BsBagCheck,
   BsPeople,
+  BsShieldLock,
 } from "react-icons/bs";
 
 import "../Style/AdminLayout.css";
@@ -58,6 +59,7 @@ const ADMIN_MENU = [
       { label: "Printers", ar: "الطابعات", path: "printers", icon: <BsPrinter /> },
       { label: "Studio Pricing", ar: "تسعير الاستوديو", path: "pricing", icon: <BsCurrencyDollar /> },
       { label: "Colors", ar: "الألوان", path: "colors", icon: <BsDisc /> },
+      { label: "Private tools", ar: "الأدوات الخاصة", path: "private-access", icon: <BsShieldLock /> },
     ],
   },
   {

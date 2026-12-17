@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { loadFonts } from './fonts.js';
 import { defaults } from '../tools/index.js';
 import { forBuild } from './samples.js';
+import { hasWebGL } from './webgl.js';
 
 let renderer;
 const cache = new Map();
@@ -10,6 +11,7 @@ const cache = new Map();
 let queue = Promise.resolve();
 export function thumbnail(tool, w = 480, h = 360) {
   if (cache.has(tool.id)) return Promise.resolve(cache.get(tool.id));
+  if (!hasWebGL()) return Promise.reject(new Error('no WebGL'));
   const job = queue.then(() => new Promise((r) => setTimeout(r, 0))).then(() => draw(tool, w, h));
   queue = job.catch(() => {});
   return job;

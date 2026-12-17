@@ -1,0 +1,15 @@
+/* Toe separator editor — extras on top of Studio.css */
+.sep-editor .sep-check { display: flex; align-items: center; gap: 8px; font-size: 14px; margin: 8px 0; cursor: pointer; }
+.sep-editor .sep-check input { accent-color: var(--sd-accent); width: 16px; height: 16px; }
+.sep-editor .sep-dim .sd-range { display: flex; align-items: center; gap: 8px; }
+.sep-editor .sep-dim input[type="number"] { width: 96px; }
+.sep-editor .sep-dim small { margin: 0 !important; }
+.sep-editor .sd-seg { margin: 6px 0 8px; }
+.sep-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12.5px; margin: 4px 0 8px; direction: ltr; }
+.sep-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.sep-legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
+.sep-legend small { width: 100%; }
+
+.private-gate { max-width: 520px; margin: 80px auto; padding: 28px; text-align: center; border-radius: 16px; border: 1px solid var(--sd-line, rgba(127,127,127,.25)); }
+.private-gate h2 { font-size: 22px; margin-bottom: 10px; }
+.private-gate p { opacity: .8; line-height: 1.7; }

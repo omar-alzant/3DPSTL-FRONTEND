@@ -9,9 +9,14 @@ const NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension:|moz-exten
 // in-app browser scripts: Instagram / Facebook "iabjs://", Android WebView bridges ("Java object is gone")
 const FOREIGN = /iabjs:\/\/|Java object is gone|Java bridge method invocation error/i;
 
+// robots that open pages only to read them (link previews, search engines). They have no
+// graphics card, so the 3D view fails there — that is not a real customer's crash.
+const BOT = /(google|bing|yandex|duckduck|baidu|apple|twitter|linkedin|slack|discord|telegram|whatsapp|petal|ahrefs|semrush|mj12)bot|bot\/|crawl|spider|slurp|meta-externalagent|facebookexternalhit|facebookcatalog|headlesschrome|lighthouse/i;
+
 export function reportError(err, extra = {}) {
   try {
     if (process.env.NODE_ENV !== 'production') return;
+    if (BOT.test(navigator.userAgent || '')) return;
     const message = String(err?.message || err || 'Unknown error').slice(0, 1000);
     if (!message || NOISE.test(message)) return;
     // errors thrown by scripts that apps inject into their in-app browsers (Instagram, Facebook…), not by our site
