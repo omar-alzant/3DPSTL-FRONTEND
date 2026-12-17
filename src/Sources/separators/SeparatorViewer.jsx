@@ -12,12 +12,11 @@ THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree;
 THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree;
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
-function Rig({ geometry, fitKey }) {
+function Rig({ box, fitKey }) {
   const { camera, controls } = useThree();
   useEffect(() => {
-    if (!geometry || !controls) return;
-    geometry.computeBoundingBox();
-    const size = geometry.boundingBox.getSize(new THREE.Vector3());
+    if (!box || !controls) return;
+    const size = box.getSize(new THREE.Vector3());
     const r = Math.max(size.x, size.y, size.z, 20);
     const dist = r * 2.4;
     controls.target.set(0, 0, size.z / 2);
@@ -45,7 +44,7 @@ function CutPlane({ plane, size }) {
   );
 }
 
-function Scene({ geometry, fitKey, paint, brush, onPaint, plane }) {
+function Scene({ geometry, parts, fitKey, paint, brush, onPaint, plane }) {
   const light = useTheme().theme === 'light';
   const painting = useRef(false);
   const cursor = useRef();
@@ -60,11 +59,14 @@ function Scene({ geometry, fitKey, paint, brush, onPaint, plane }) {
     return () => window.removeEventListener('pointerup', up);
   }, []);
 
-  const size = useMemo(() => {
-    if (!geometry) return 100;
-    geometry.computeBoundingBox();
-    return geometry.boundingBox.getSize(new THREE.Vector3()).length() * 1.15;
-  }, [geometry]);
+  // what the camera frames: the piece, or the mold parts laid out on the bed
+  const box = useMemo(() => {
+    const b = new THREE.Box3();
+    const list = parts ? parts.map((p) => p.geometry) : geometry ? [geometry] : [];
+    for (const g of list) { g.computeBoundingBox(); b.union(g.boundingBox); }
+    return b.isEmpty() ? null : b;
+  }, [geometry, parts]);
+  const size = box ? box.getSize(new THREE.Vector3()).length() * 1.15 : 100;
 
   const moveCursor = (e) => {
     if (!cursor.current) return;
@@ -79,7 +81,12 @@ function Scene({ geometry, fitKey, paint, brush, onPaint, plane }) {
       <directionalLight position={[60, -80, 140]} intensity={2.0} />
       <directionalLight position={[-90, 60, 60]} intensity={0.8} />
       <directionalLight position={[0, 120, -40]} intensity={0.5} />
-      {geometry && (
+      {parts && parts.map((p, i) => (
+        <mesh key={i} geometry={p.geometry}>
+          <meshStandardMaterial color={p.color} roughness={0.55} metalness={0.02} />
+        </mesh>
+      ))}
+      {!parts && geometry && (
         <mesh
           geometry={geometry}
           onPointerDown={(e) => {
@@ -121,7 +128,7 @@ function Scene({ geometry, fitKey, paint, brush, onPaint, plane }) {
           : { LEFT: THREE.MOUSE.ROTATE, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN }}
         touches={paint ? { ONE: -1, TWO: THREE.TOUCH.DOLLY_ROTATE } : { ONE: THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN }}
       />
-      <Rig geometry={geometry} fitKey={fitKey} />
+      <Rig box={box} fitKey={fitKey} />
     </>
   );
 }

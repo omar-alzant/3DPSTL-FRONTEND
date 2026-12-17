@@ -515,3 +515,43 @@ export function planeAt(b, axis, side, tilt, at) {
   point[k] = at;
   return { n, d: n[0] * point[0] + n[1] * point[1] + n[2] * point[2], point };
 }
+
+/**
+ * Which way should a 2-part mold open? For each axis, split through the middle of the piece and compare
+ * the piece's cross-section on that plane with its silhouette seen along the axis.
+ * Close to 1 = the whole outline lies on the split face, so both halves let go (good).
+ * Low = parts of the piece are buried inside one half (the split cuts through thin bits instead of the outline).
+ * → { x, y, z } scores between 0 and 1
+ */
+export function partingScores(mesh, cells = 90) {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(mesh.pos, 3));
+  geo.setIndex(new THREE.BufferAttribute(mesh.idx, 1));
+  const bvh = new MeshBVH(geo);
+  const b = bounds(mesh);
+  const ray = new THREE.Ray();
+  const out = {};
+  for (const [name, k] of [['x', 0], ['y', 1], ['z', 2]]) {
+    const u = (k + 1) % 3, v = (k + 2) % 3;
+    const step = Math.max(b.size[u], b.size[v]) / cells;
+    const mid = (b.min[k] + b.max[k]) / 2;
+    let silhouette = 0, section = 0;
+    for (let a = b.min[u] + step / 2; a < b.max[u]; a += step) {
+      for (let c = b.min[v] + step / 2; c < b.max[v]; c += step) {
+        const o = [0, 0, 0], d = [0, 0, 0];
+        o[u] = a; o[v] = c; o[k] = b.min[k] - 1; d[k] = 1;
+        ray.origin.set(...o); ray.direction.set(...d);
+        if (!bvh.raycastFirst(ray, THREE.DoubleSide)) continue;
+        silhouette++;
+        // is the middle of the split plane inside the piece here? (odd number of crossings from there out)
+        o[k] = mid;
+        ray.origin.set(...o);
+        const hits = bvh.raycast(ray, THREE.DoubleSide);
+        const dist = new Set(hits.map((h) => Math.round(h.distance * 1000)));
+        if (dist.size % 2 === 1) section++;
+      }
+    }
+    out[name] = silhouette ? section / silhouette : 0;
+  }
+  return out;
+}

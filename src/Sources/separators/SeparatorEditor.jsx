@@ -12,7 +12,9 @@ import { getConfig, cachedConfig, DEFAULT_CONFIG } from '../studio/lib/api.js';
 import { toolCredits } from '../studio/lib/pricing.js';
 import { spendCredits, designHash } from '../studio/lib/credits.js';
 import { SEPARATOR_TOOL } from './meta.js';
-import { download, slug } from '../studio/lib/export.js';
+import { download, slug, exportSTLParts, export3MF } from '../studio/lib/export.js';
+import moldMaker from '../studio/tools/moldMaker.js';
+import { putModel } from '../studio/lib/modelStore.js';
 import { planeAt } from './engine.js';
 import { call } from './run.js';
 import SeparatorViewer from './SeparatorViewer.jsx';
@@ -116,6 +118,11 @@ export default function SeparatorEditor() {
   // cut
   const [cutOn, setCutOn] = useState(false);
   const [cut, setCut] = useState({ axis: 'z', side: 1, tilt: 0, at: 0 });
+  // mold
+  const [mold, setMold] = useState({ parting: 'auto', parts: '2', wall: 10, pourD: 10, vent: true, pins: true });
+  const [moldParts, setMoldParts] = useState(null); // built mold pieces (laid out flat)
+  const [moldBuilt, setMoldBuilt] = useState(null); // the settings it was built with (what a mold download pays for)
+  const [showMold, setShowMold] = useState(false);
 
   const fileRef = useRef(null);
   const maskRef = useRef(null);
@@ -149,6 +156,7 @@ export default function SeparatorEditor() {
   }, []);
 
   useEffect(() => { recolor(); }, [showHeat, thick, cutOn, cut, stats, light, recolor]);
+  useEffect(() => { setMoldParts(null); setMoldBuilt(null); setShowMold(false); }, [edits, model]);
 
   // ---------- results from the worker
   const apply = useCallback((res, { fit = false } = {}) => {
@@ -301,39 +309,82 @@ export default function SeparatorEditor() {
 
   const undo = () => run({ type: 'undo' }, tx('Undone.', 'تم التراجع.'));
 
+  async function buildMold() {
+    setError(''); setNote('');
+    setBusy('mold');
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      const res = await call({ type: 'export', format: 'stl' });
+      if (res.error) throw new Error(res.error);
+      const ref = await putModel(res.data, `${slug(model?.name || 'separator')}.stl`);
+      const size = Math.max(...stats.size); // the mold maker sizes by the longest side: keep the real size
+      // which way the mold opens: the axis the split plane faces (auto = the one that shows most of the outline on the split)
+      let axis = mold.parting;
+      if (axis === 'auto') {
+        const r = await call({ type: 'parting' });
+        axis = r.scores ? Object.entries(r.scores).sort((a, b) => b[1] - a[1])[0][0] : 'y';
+      }
+      const settings = { ...mold, parting: axis };
+      // the mold maker splits on its own X = 0 plane and pours from the top, so turn the piece first:
+      //   y → front / back halves (pour on top) · z → top / bottom halves (pour at one end) · x → split across the length
+      const turn = { x: { orient: 'up', spin: 0 }, y: { orient: 'up', spin: 90 }, z: { orient: 'side', spin: 0 } }[axis];
+      const parts = await moldMaker.build({
+        model: ref, size, ...turn,
+        mode: 'cast', parts: settings.parts, shape: 'box', wall: settings.wall, pourD: settings.pourD,
+        vent: settings.vent, pins: settings.pins, moldColor: '#7fd88f', pinColor: '#f5f5f5',
+      });
+      setMoldParts(parts);
+      setMoldBuilt(settings);
+      setShowMold(true);
+      setPaint(false); setCutOn(false);
+      setFitKey((k) => k + 1);
+      const pins = parts.filter((q) => q.name === 'مسمار تثبيت').length;
+      const how = { x: tx('across the length', 'عرضياً'), y: tx('front / back', 'أمام / خلف'), z: tx('top / bottom', 'أعلى / أسفل') }[axis];
+      setNote(tx(`Mold ready: ${parts.length - pins} parts + ${pins} pins, opens ${how}.`, `القالب جاهز: ${parts.length - pins} قطع + ${pins} مسامير، ينفتح ${how}.`));
+    } catch (e) {
+      setError(e.message || tx('Could not make the mold.', 'تعذّر صنع القالب.'));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   // ---------- download: credits like every Studio tool (admins never pay; the server sets the price)
   const cost = isAdmin ? 0 : toolCredits(config, SEPARATOR_TOOL.id);
-  const params = model ? { file: model.hash, edits } : null;
+  const paramsFor = (kind) => (!model ? null : kind.startsWith('mold') ? { file: model.hash, edits, mold: moldBuilt } : { file: model.hash, edits });
   const [paid, setPaid] = useState(() => new Set());
   const [gate, setGate] = useState(null); // { step: login | low | confirm | busy, format, hash, error }
   const toolName = tx(SEPARATOR_TOOL.name, SEPARATOR_TOOL.nameAr);
-  const body = (hash) => ({ toolId: SEPARATOR_TOOL.id, hash, params, toolName, label: (model?.name || '').slice(0, 80) });
+  const body = (hash, params, kind) => ({
+    toolId: SEPARATOR_TOOL.id, hash, params, toolName,
+    label: `${(model?.name || '').slice(0, 64)}${kind.startsWith('mold') ? ' — mold' : ''}`,
+  });
 
   async function download(format) {
+    const params = paramsFor(format);
     if (!params) return;
     if (isAdmin) return save(format);
     const hash = await designHash(SEPARATOR_TOOL.id, params);
     if (paid.has(hash)) return save(format);
-    if (!token) return cost === 0 ? save(format) : setGate({ step: 'login', format, hash });
+    if (!token) return cost === 0 ? save(format) : setGate({ step: 'login', format, hash, params });
     if (cost > 0) {
       try {
-        const chk = await spendCredits({ ...body(hash), dry: true });
+        const chk = await spendCredits({ ...body(hash, params, format), dry: true });
         if (!chk.already) {
           if (typeof chk.balance === 'number') setBalance(chk.balance);
-          return setGate({ step: chk.balance < (chk.cost ?? cost) ? 'low' : 'confirm', format, hash });
+          return setGate({ step: chk.balance < (chk.cost ?? cost) ? 'low' : 'confirm', format, hash, params });
         }
       } catch (e) {
-        return setGate({ step: 'confirm', format, hash, error: e.message });
+        return setGate({ step: 'confirm', format, hash, params, error: e.message });
       }
     }
     try {
-      const r = await spendCredits(body(hash));
+      const r = await spendCredits(body(hash, params, format));
       if (typeof r.balance === 'number') setBalance(r.balance);
       setPaid((s) => new Set(s).add(hash));
       save(format);
     } catch (e) {
       if (cost === 0) return save(format);
-      setGate({ step: e.status === 402 ? 'low' : 'confirm', format, hash, error: e.status === 402 ? null : e.message });
+      setGate({ step: e.status === 402 ? 'low' : 'confirm', format, hash, params, error: e.status === 402 ? null : e.message });
     }
   }
 
@@ -341,7 +392,7 @@ export default function SeparatorEditor() {
     const g = gate;
     setGate({ ...g, step: 'busy', error: null });
     try {
-      const r = await spendCredits(body(g.hash));
+      const r = await spendCredits(body(g.hash, g.params, g.format));
       if (typeof r.balance === 'number') setBalance(r.balance);
       setPaid((s) => new Set(s).add(g.hash));
       setGate(null);
@@ -353,6 +404,12 @@ export default function SeparatorEditor() {
   }
 
   async function save(format) {
+    if (format === 'mold-zip' || format === 'mold-3mf') {
+      if (!moldParts) return;
+      const name = `${slug(model?.name || 'separator')}-mold`;
+      if (format === 'mold-zip') exportSTLParts(moldParts, name); else export3MF(moldParts, name);
+      return;
+    }
     setBusy('export');
     const name = `${slug(model?.name || 'separator')}-edited`;
     const res = await call({ type: 'export', format, name });
@@ -491,6 +548,46 @@ export default function SeparatorEditor() {
               )}
             </fieldset>
 
+            <fieldset>
+              <legend>{tx('6 · Mold to cast silicone', '٦ · قالب لصبّ السيليكون')}</legend>
+              <p className="sd-help">
+                {tx('A printable mold around the piece as it is now, with a pour hole, an air vent and pins so the parts line up. Print it in PLA or PETG — resin prints can stop platinum silicone from curing.',
+                  'قالب للطباعة حول القطعة كما هي الآن، فيه فتحة صبّ وفتحة هواء ومسامير لتركيب الأجزاء. اطبعه PLA أو PETG — قوالب الريزن قد تمنع سيليكون البلاتين من التصلّب.')}
+              </p>
+              <div className="sd-field">
+                <label>{tx('Where the mold opens', 'أين ينفتح القالب')}</label>
+                <Seg label={tx('Where the mold opens', 'أين ينفتح القالب')} value={mold.parting} onChange={(parting) => setMold((m) => ({ ...m, parting }))}
+                  options={[['auto', tx('Automatic', 'تلقائي')], ['y', tx('Front / back', 'أمام / خلف')], ['z', tx('Top / bottom', 'أعلى / أسفل')], ['x', tx('Ends', 'الطرفان')]]} />
+                <small>{tx('Automatic picks the split that puts the whole outline on the seam, so nothing stays trapped inside one half.', '«تلقائي» يختار القسمة التي تضع حدود القطعة كلها على خط الالتقاء، فلا يبقى جزء محبوس داخل نصف واحد.')}</small>
+              </div>
+              <Seg label={tx('Parts', 'القطع')} value={mold.parts} onChange={(parts) => setMold((m) => ({ ...m, parts }))}
+                options={[['2', tx('2 parts', 'قطعتان')], ['4', tx('4 parts (+ lid & base)', '4 قطع (+ غطاء وقاعدة)')]]} />
+              <NumberRange id="sep-wall" label={tx('Mold wall', 'جدار القالب')} value={mold.wall} onChange={(wall) => setMold((m) => ({ ...m, wall }))} min={6} max={25} step={1} />
+              <NumberRange id="sep-pour" label={tx('Pour hole', 'فتحة الصبّ')} value={mold.pourD} onChange={(pourD) => setMold((m) => ({ ...m, pourD }))} min={6} max={20} step={1} />
+              <label className="sep-check"><input type="checkbox" checked={mold.vent} onChange={(e) => setMold((m) => ({ ...m, vent: e.target.checked }))} /> {tx('Air vent', 'فتحة هواء')}</label>
+              <label className="sep-check"><input type="checkbox" checked={mold.pins} onChange={(e) => setMold((m) => ({ ...m, pins: e.target.checked }))} /> {tx('Alignment pins', 'مسامير تثبيت')}</label>
+              <div className="sd-actions">
+                <button type="button" className="sd-btn sd-primary" disabled={disabled} onClick={buildMold}>{moldParts ? tx('Rebuild the mold', 'أعِد صنع القالب') : tx('Make the mold', 'اصنع القالب')}</button>
+                {moldParts && (
+                  <button type="button" className={`sd-btn ${showMold ? 'sd-ghost' : ''}`} aria-pressed={showMold} onClick={() => { setShowMold((v) => !v); setFitKey((k) => k + 1); }}>
+                    {showMold ? tx('Show the piece', 'أظهر القطعة') : tx('Show the mold', 'أظهر القالب')}
+                  </button>
+                )}
+              </div>
+              {moldParts && (
+                <div className="sd-actions mt-2">
+                  <button type="button" className="sd-btn sd-primary" disabled={disabled} onClick={() => download('mold-zip')}>{tx('Mold: STL per part (ZIP)', 'القالب: STL لكل قطعة (ZIP)')}{tag}</button>
+                  <button type="button" className="sd-btn" disabled={disabled} onClick={() => download('mold-3mf')}>{tx('Mold: 3MF', 'القالب: 3MF')}{tag}</button>
+                </div>
+              )}
+              {moldParts && (
+                <small className="sd-hint">
+                  {tx(`Silicone needed: about ${Math.round((stats.volume / 1000) * SILICONE_DENSITY * 1.1)} g (piece + 10 % for the pour channel). Spray mold release before pouring.`,
+                    `السيليكون اللازم: حوالي ${Math.round((stats.volume / 1000) * SILICONE_DENSITY * 1.1)} غ (القطعة + 10% لقناة الصبّ). رشّ مادة فصل قبل الصبّ.`)}
+                </small>
+              )}
+            </fieldset>
+
             <button type="button" className="sd-btn sd-link" onClick={() => fileRef.current?.click()}>{tx('Open another file', 'افتح ملفاً آخر')}</button>
           </>
         )}
@@ -504,7 +601,7 @@ export default function SeparatorEditor() {
           onDrop={(e) => { e.preventDefault(); setDragOver(false); openFile(e.dataTransfer.files?.[0]); }}
         >
           {model ? (
-            <SeparatorViewer geometry={geometry} fitKey={fitKey} paint={paint && !disabled} brush={brush} onPaint={onPaint} plane={plane} />
+            <SeparatorViewer geometry={geometry} parts={showMold ? moldParts : null} fitKey={fitKey} paint={paint && !disabled && !showMold} brush={brush} onPaint={onPaint} plane={showMold ? null : plane} />
           ) : (
             <div className="sd-split-empty">
               <div
@@ -530,6 +627,7 @@ export default function SeparatorEditor() {
           {busy === 'working' && <div className="sd-badge">{tx('Working…', 'جارٍ التنفيذ…')}</div>}
           {busy === 'measuring' && <div className="sd-badge">{tx('Measuring the thickness…', 'جارٍ قياس السماكة…')}</div>}
           {busy === 'export' && <div className="sd-badge">{tx('Preparing the file…', 'جارٍ تجهيز الملف…')}</div>}
+          {busy === 'mold' && <div className="sd-badge">{tx('Building the mold… this can take a little while', 'جارٍ صنع القالب… قد يستغرق بعض الوقت')}</div>}
           {!busy && error && <div className="sd-badge sd-err" role="alert">{error}</div>}
           {!busy && !error && note && <div className="sd-badge">{note}</div>}
         </div>

@@ -83,6 +83,11 @@ self.onmessage = (e) => {
       return;
     }
 
+    if (type === 'parting') {
+      self.postMessage({ id, scores: E.partingScores(mesh) });
+      return;
+    }
+
     if (type === 'export') {
       const { format, name } = e.data;
       if (format === 'obj') self.postMessage({ id, text: E.toOBJ(mesh, name) });
