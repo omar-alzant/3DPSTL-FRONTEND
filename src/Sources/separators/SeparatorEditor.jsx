@@ -7,6 +7,11 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../i18n/LanguageContext';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useCredits } from '../context/CreditsContext';
+import { getConfig, cachedConfig, DEFAULT_CONFIG } from '../studio/lib/api.js';
+import { toolCredits } from '../studio/lib/pricing.js';
+import { spendCredits, designHash } from '../studio/lib/credits.js';
+import { SEPARATOR_TOOL } from './meta.js';
 import { download, slug } from '../studio/lib/export.js';
 import { planeAt } from './engine.js';
 import { call } from './run.js';
@@ -17,6 +22,24 @@ const AXES = ['x', 'y', 'z'];
 const SILICONE_DENSITY = 1.1; // g/cm³, typical platinum silicone
 const LEVELS = { light: { iterations: 4, strength: 0.5 }, medium: { iterations: 10, strength: 0.6 }, strong: { iterations: 24, strength: 0.7 } };
 const r1 = (v) => Math.round(v * 10) / 10;
+
+async function fileHash(buffer) {
+  try {
+    const h = await crypto.subtle.digest('SHA-256', buffer);
+    return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  } catch {
+    return `${buffer.byteLength}`;
+  }
+}
+
+/** one edit step, small enough to store with the download (the painted area becomes a fingerprint) */
+function describe({ op, params = {} }) {
+  const { mask, ...rest } = params;
+  if (!mask) return { op, ...rest };
+  let n = 0, sum = 0;
+  for (let i = 0; i < mask.length; i++) if (mask[i] > 0) { n++; sum += mask[i] * ((i % 997) + 1); }
+  return { op, ...rest, mask: `${n}:${Math.round(sum)}` };
+}
 
 // thickness colour: red (too thin) → orange → green → blue (thick)
 const HEAT = [[0, [0.95, 0.25, 0.3]], [1.5, [0.95, 0.25, 0.3]], [2.5, [1, 0.65, 0.2]], [4, [0.35, 0.8, 0.35]], [10, [0.3, 0.55, 1]]];
@@ -59,9 +82,13 @@ function Seg({ value, onChange, options, label }) {
 export default function SeparatorEditor() {
   const { tx } = useLang();
   const light = useTheme().theme === 'light';
-  const { isAdmin } = useAuth();
+  const { isAdmin, token } = useAuth();
+  const { balance, setBalance } = useCredits();
+  const [config, setConfig] = useState(() => cachedConfig() || DEFAULT_CONFIG);
+  useEffect(() => { getConfig().then(setConfig); }, []);
 
-  const [model, setModel] = useState(null); // { name }
+  const [model, setModel] = useState(null); // { name, hash }
+  const [edits, setEdits] = useState([]); // the steps done since opening (undo removes the last) — the paid design
   const [stats, setStats] = useState(null);
   const [geometry, setGeometry] = useState(null);
   const [fitKey, setFitKey] = useState(0);
@@ -170,7 +197,10 @@ export default function SeparatorEditor() {
     await new Promise((r) => setTimeout(r, 30)); // let the badge paint
     const res = await call(msg);
     setBusy(null);
-    if (apply(res) && okNote) setNote(typeof okNote === 'function' ? okNote(res) : okNote);
+    if (!apply(res)) return;
+    if (msg.type === 'undo') setEdits((e) => e.slice(0, -1));
+    else if (msg.type === 'op') setEdits((e) => [...e, describe(msg)]);
+    if (okNote) setNote(typeof okNote === 'function' ? okNote(res) : okNote);
   }
 
   // ---------- open a file
@@ -182,11 +212,13 @@ export default function SeparatorEditor() {
     setError(''); setNote(''); setBusy('loading');
     setPaint(false); setCutOn(false); setShowHeat(false);
     const buffer = await file.arrayBuffer();
+    const hash = await fileHash(buffer); // before the buffer goes to the worker
     const res = await call({ type: 'load', buffer, ext }, [buffer]);
     setBusy(null);
     if (res.error) { setError(tx('Could not read this file. Is it a valid STL / OBJ?', 'تعذّرت قراءة الملف. هل هو STL / OBJ صالح؟')); return; }
     maskRef.current = null;
-    setModel({ name: file.name.replace(/\.(stl|obj)$/i, '') });
+    setModel({ name: file.name.replace(/\.(stl|obj)$/i, ''), hash });
+    setEdits([]);
     apply(res, { fit: true });
     const s = res.stats;
     setCut({ axis: 'z', side: 1, tilt: 0, at: r1(s.min[2] + s.size[2] * 0.75) });
@@ -269,6 +301,57 @@ export default function SeparatorEditor() {
 
   const undo = () => run({ type: 'undo' }, tx('Undone.', 'تم التراجع.'));
 
+  // ---------- download: credits like every Studio tool (admins never pay; the server sets the price)
+  const cost = isAdmin ? 0 : toolCredits(config, SEPARATOR_TOOL.id);
+  const params = model ? { file: model.hash, edits } : null;
+  const [paid, setPaid] = useState(() => new Set());
+  const [gate, setGate] = useState(null); // { step: login | low | confirm | busy, format, hash, error }
+  const toolName = tx(SEPARATOR_TOOL.name, SEPARATOR_TOOL.nameAr);
+  const body = (hash) => ({ toolId: SEPARATOR_TOOL.id, hash, params, toolName, label: (model?.name || '').slice(0, 80) });
+
+  async function download(format) {
+    if (!params) return;
+    if (isAdmin) return save(format);
+    const hash = await designHash(SEPARATOR_TOOL.id, params);
+    if (paid.has(hash)) return save(format);
+    if (!token) return cost === 0 ? save(format) : setGate({ step: 'login', format, hash });
+    if (cost > 0) {
+      try {
+        const chk = await spendCredits({ ...body(hash), dry: true });
+        if (!chk.already) {
+          if (typeof chk.balance === 'number') setBalance(chk.balance);
+          return setGate({ step: chk.balance < (chk.cost ?? cost) ? 'low' : 'confirm', format, hash });
+        }
+      } catch (e) {
+        return setGate({ step: 'confirm', format, hash, error: e.message });
+      }
+    }
+    try {
+      const r = await spendCredits(body(hash));
+      if (typeof r.balance === 'number') setBalance(r.balance);
+      setPaid((s) => new Set(s).add(hash));
+      save(format);
+    } catch (e) {
+      if (cost === 0) return save(format);
+      setGate({ step: e.status === 402 ? 'low' : 'confirm', format, hash, error: e.status === 402 ? null : e.message });
+    }
+  }
+
+  async function confirmDownload() {
+    const g = gate;
+    setGate({ ...g, step: 'busy', error: null });
+    try {
+      const r = await spendCredits(body(g.hash));
+      if (typeof r.balance === 'number') setBalance(r.balance);
+      setPaid((s) => new Set(s).add(g.hash));
+      setGate(null);
+      save(g.format);
+    } catch (e) {
+      if (e.status === 402) setGate({ ...g, step: 'low' });
+      else setGate({ ...g, step: 'confirm', error: e.message });
+    }
+  }
+
   async function save(format) {
     setBusy('export');
     const name = `${slug(model?.name || 'separator')}-edited`;
@@ -294,6 +377,7 @@ export default function SeparatorEditor() {
     return v.length ? v[Math.floor(v.length * 0.005)] : null;
   })();
   const disabled = !!busy;
+  const tag = cost > 0 ? <small className="sd-cost"> · {cost} {tx('credits', 'كريدت')}</small> : null;
   const axisName = { x: tx('Length (X)', 'الطول (X)'), y: tx('Width (Y)', 'العرض (Y)'), z: tx('Height (Z)', 'الارتفاع (Z)') };
 
   return (
@@ -459,12 +543,57 @@ export default function SeparatorEditor() {
             </dl>
             <div className="sd-actions">
               <button className="sd-btn" disabled={disabled || !stats.canUndo} onClick={undo}>{tx('↶ Undo', '↶ تراجع')}</button>
-              <button className="sd-btn sd-primary" disabled={disabled} onClick={() => save('stl')}>{tx('Download STL', 'نزّل STL')}</button>
-              <button className="sd-btn" disabled={disabled} onClick={() => save('obj')}>{tx('Download OBJ', 'نزّل OBJ')}</button>
+              <button className="sd-btn sd-primary" disabled={disabled} onClick={() => download('stl')}>{tx('Download STL', 'نزّل STL')}{tag}</button>
+              <button className="sd-btn" disabled={disabled} onClick={() => download('obj')}>{tx('Download OBJ', 'نزّل OBJ')}{tag}</button>
             </div>
+            {cost > 0 && (
+              <p className="sd-credit-line">
+                {tx('Downloading costs', 'التنزيل يكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('(once for both formats of the same edits).', '(مرة واحدة للصيغتين لنفس التعديلات).')}
+                {token && balance !== null && <> {tx('Your balance:', 'رصيدك:')} <b>{balance}</b>.</>} <Link to="/credits">{tx('Top up', 'اشحن رصيدك')}</Link>
+              </p>
+            )}
           </div>
         )}
       </section>
+
+      {gate && (
+        <div className="sd-modal-bg" onClick={() => gate.step !== 'busy' && setGate(null)}>
+          <div className="sd-modal sd-gate" onClick={(e) => e.stopPropagation()}>
+            <button className="sd-x" onClick={() => setGate(null)} aria-label={tx('Close', 'إغلاق')}>×</button>
+            {gate.step === 'login' ? (
+              <>
+                <h3>{tx('Log in to download the file', 'سجّل الدخول لتنزيل الملف')}</h3>
+                <p className="sd-muted">{tx('Downloading costs', 'التنزيل يكلّف')} <b>{cost} {tx('credits', 'كريدت')}</b>. {tx('Your edits are lost if you leave this page, so log in in a new tab, then come back and download.', 'تضيع تعديلاتك إذا غادرت الصفحة، لذا سجّل الدخول في تبويب جديد ثم عُد ونزّل.')}</p>
+                <div className="sd-row">
+                  <a className="sd-btn sd-primary" href="/login" target="_blank" rel="noreferrer">{tx('Log in (new tab)', 'تسجيل الدخول (تبويب جديد)')}</a>
+                </div>
+              </>
+            ) : gate.step === 'low' ? (
+              <>
+                <h3>{tx('Not enough credits', 'رصيدك لا يكفي')}</h3>
+                <p className="sd-muted">{tx('Downloading needs', 'التنزيل يحتاج')} <b>{cost} {tx('credits', 'كريدت')}</b>{tx(', and you have', '، ورصيدك')} <b>{balance ?? 0}</b>.</p>
+                <div className="sd-row">
+                  <a className="sd-btn sd-primary" href="/credits" target="_blank" rel="noreferrer">{tx('Top up (new tab)', 'اشحن رصيدك (تبويب جديد)')}</a>
+                  <button className="sd-btn" onClick={() => setGate(null)}>{tx('Later', 'لاحقاً')}</button>
+                </div>
+              </>
+            ) : (
+              <>
+                <h3>{tx('Download the file', 'تنزيل الملف')}</h3>
+                <p>{tx('This uses', 'سيُخصم')} <b>{cost} {tx('credits', 'كريدت')}</b> {tx('from your balance', 'من رصيدك')}{balance !== null && <> (<span dir="ltr">{balance} → {Math.max(0, balance - cost)}</span>)</>}.</p>
+                <p className="sd-muted small">{tx('After that, STL and OBJ of these same edits download free. Any new edit is a new file.', 'بعدها يُنزَّل STL وOBJ لنفس التعديلات مجاناً. أي تعديل جديد يعني ملفاً جديداً.')}</p>
+                {gate.error && <p className="sd-error">{gate.error}</p>}
+                <div className="sd-row">
+                  <button className="sd-btn sd-primary" disabled={gate.step === 'busy'} onClick={confirmDownload}>
+                    {gate.step === 'busy' ? tx('Working…', 'جارٍ…') : tx('Confirm & download', 'تأكيد وتنزيل')}
+                  </button>
+                  <button className="sd-btn" disabled={gate.step === 'busy'} onClick={() => setGate(null)}>{tx('Cancel', 'إلغاء')}</button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
