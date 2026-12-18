@@ -3,6 +3,7 @@ import { getSettings, saveSettings } from '../studio/lib/api.js';
 import { priceFor, TIME_DEFAULTS, formatMinutes } from '../studio/lib/pricing.js';
 import { TOOLS as TEMPLATE_TOOLS } from '../studio/tools/index.js';
 import { SPLIT_TOOL } from '../studio/split/meta.js';
+import { PLATE_TOOL } from '../studio/plate/meta.js';
 import { SEPARATOR_TOOL } from '../separators/meta.js';
 import '../Style/Studio.css';
 import { PageLoader } from '../components/BrandSpinner';
@@ -12,6 +13,7 @@ import { useLang } from '../i18n/LanguageContext';
 const TOOLS = [
   ...TEMPLATE_TOOLS,
   { id: SPLIT_TOOL.id, name: SPLIT_TOOL.nameAr, params: [] },
+  { id: PLATE_TOOL.id, name: PLATE_TOOL.nameAr, params: [] },
   { id: SEPARATOR_TOOL.id, name: `${SEPARATOR_TOOL.nameAr} (خاصة)`, params: [] }, // private tool: only its credits matter here
 ];
 

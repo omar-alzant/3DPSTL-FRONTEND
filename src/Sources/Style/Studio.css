@@ -619,3 +619,31 @@
 .sd-no3d-icon { font-size: 42px; line-height: 1; }
 .sd-no3d-title { margin: 0; font-weight: 600; color: inherit; }
 .sd-no3d-text { margin: 0; max-width: 420px; font-size: 14px; line-height: 1.6; }
+
+/* plate tool (edit & combine files) */
+.sd-plate-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sd-plate-warn { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: #ff2d55; color: #fff; font-size: 12px; font-weight: 700; }
+.sd-plate-xyz { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sd-plate-xyz label { display: flex; align-items: center; gap: 6px; margin: 0; }
+.sd-plate-xyz span { font-weight: 700; color: var(--sd-dim); font-size: 13px; }
+.sd-plate-xyz input { width: 100%; min-width: 0; }
+.sd-panel .sd-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13.5px; }
+.sd-plate-tools { position: absolute; top: 12px; inset-inline-start: 12px; z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.sd-plate-tools button { display: flex; align-items: center; gap: 8px; min-width: 44px; height: 40px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--sd-line); background: var(--sd-surface); color: var(--sd-ink); font: inherit; font-size: 14px; cursor: pointer; box-shadow: 0 2px 8px rgba(30, 20, 90, .08); }
+.sd-plate-tools button:hover { border-color: var(--sd-accent); }
+.sd-plate-tools button.on { background: var(--sd-accent); border-color: var(--sd-accent); color: #fff; }
+.sd-plate-tools button:focus-visible { outline: 2px solid var(--brand-light); outline-offset: 2px; }
+.sd-plate-tools b { font-size: 11px; padding: 1px 5px; border-radius: 5px; background: rgba(106, 77, 255, .14); }
+.sd-plate-tools button.on b { background: rgba(255, 255, 255, .25); }
+.sd-plate-tool-name { font-size: 13px; }
+@media (max-width: 700px) { .sd-plate-tool-name { display: none; } }
+.sd-plate-mode legend kbd { font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5px; border: 1px solid var(--sd-line); margin-inline-start: 6px; }
+.sd-plate-measure { padding: 3px 8px; border-radius: 8px; background: #1e1b4b; color: #ffd43b; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; }
+.sd-plate-cut { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--sd-line); border-radius: 12px; background: var(--sd-bg); display: flex; flex-direction: column; gap: 8px; }
+.sd-plate-cut-h { font-size: 13px; font-weight: 700; color: var(--sd-dim); }
+.sd-plate-cut-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13.5px; }
+.sd-plate-cut-row.is-off { opacity: .45; }
+.sd-plate-cut-row label { display: inline-flex; align-items: center; gap: 5px; margin: 0; cursor: pointer; }
+.sd-plate-cut-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; min-width: 105px; }
+.sd-plate-cut-name i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.sd-plate-cut .sd-check { margin-top: 2px; }

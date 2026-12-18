@@ -4,6 +4,7 @@ import { listOrders, updateOrder, designPath, orderFileLink, createAdminOrder, d
 import { Modal } from 'react-bootstrap';
 import { TOOLS as TEMPLATE_TOOLS } from '../studio/tools/index.js';
 import { SPLIT_TOOL } from '../studio/split/meta.js';
+import { PLATE_TOOL } from '../studio/plate/meta.js';
 import NewStudioOrder from '../components/NewStudioOrder';
 import OrderFiles from '../components/OrderFiles';
 import ReadyNotice, { waNumber } from '../components/ReadyNotice';
@@ -44,7 +45,7 @@ export default function AdminStudioOrders() {
     }
   };
   const [readyFor, setReadyFor] = useState(null); // order that just turned "ready": offer to tell the customer
-  const tools = [...TEMPLATE_TOOLS.map((t) => ({ id: t.id, name: t.name })), { id: SPLIT_TOOL.id, name: SPLIT_TOOL.nameAr }];
+  const tools = [...TEMPLATE_TOOLS.map((t) => ({ id: t.id, name: t.name })), { id: SPLIT_TOOL.id, name: SPLIT_TOOL.nameAr }, { id: PLATE_TOOL.id, name: PLATE_TOOL.nameAr }];
 
   // the ready mold file the customer's browser sent with the order (a link that works for 10 minutes)
   const openFile = async (id) => {

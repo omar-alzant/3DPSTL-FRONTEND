@@ -6,6 +6,7 @@ import { isToolEnabled } from '../studio/lib/pricing.js';
 import Gallery from '../studio/components/Gallery.jsx';
 import Editor from '../studio/components/Editor.jsx';
 import SplitEditor, { SPLIT_TOOL } from '../studio/split/SplitEditor.jsx';
+import PlateEditor, { PLATE_TOOL } from '../studio/plate/PlateEditor.jsx';
 import '../Style/Studio.css';
 import { useLang } from '../i18n/LanguageContext';
 
@@ -47,10 +48,11 @@ export default function Studio() {
   }, [toolId]);
 
   const isSplit = toolId === SPLIT_TOOL.id;
-  const tool = toolId && !isSplit ? getTool(toolId) : null;
+  const isPlate = toolId === PLATE_TOOL.id;
+  const tool = toolId && !isSplit && !isPlate ? getTool(toolId) : null;
   // أداة مخفية من لوحة التسعير: لا تُفتح إلا من طلب موجود (لوحة الإدارة)
   const hidden = tool && !isToolEnabled(config, tool.id) && !location.state?.params;
-  if ((toolId && !tool && !isSplit) || hidden || (isSplit && !isToolEnabled(config, SPLIT_TOOL.id))) return <Navigate to="/studio" replace />;
+  if ((toolId && !tool && !isSplit && !isPlate) || hidden || (isSplit && !isToolEnabled(config, SPLIT_TOOL.id)) || (isPlate && !isToolEnabled(config, PLATE_TOOL.id))) return <Navigate to="/studio" replace />;
 
   const d = search.get('d');
   // من لوحة الإدارة نمرّر الإعدادات كاملة (مع الشعار) عبر state بدل الرابط
@@ -60,6 +62,8 @@ export default function Studio() {
     <div className="studio" dir={dir} lang={lang}>
       {isSplit ? (
         <SplitEditor config={config} />
+      ) : isPlate ? (
+        <PlateEditor config={config} />
       ) : tool ? (
         <LinkedEditor key={toolId + (d || '') + (location.state?.params ? location.key : '')} tool={tool} initial={initial} config={config} orderId={location.state?.orderId} downloadId={location.state?.downloadId} />
       ) : (

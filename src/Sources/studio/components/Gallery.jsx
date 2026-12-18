@@ -6,6 +6,7 @@ import { isToolEnabled } from '../lib/pricing.js';
 import { useT } from '../i18n/index.js';
 import { useLang } from '../../i18n/LanguageContext';
 import { SPLIT_TOOL } from '../split/meta.js';
+import { PLATE_TOOL } from '../plate/meta.js';
 
 // صور جاهزة مرسومة مسبقاً في public/studio-thumbs (سريعة وخفيفة)؛ إذا لم توجد صورة لأداة (أداة جديدة)
 // نرسمها في المتصفح كما في السابق
@@ -64,6 +65,21 @@ export default function Gallery({ config }) {
             <span className="sd-chip">{tx('New', 'جديد')}</span>
             <h3>{tx(SPLIT_TOOL.name, SPLIT_TOOL.nameAr)}</h3>
             <p>{tx('Upload your own STL or 3MF, draw a line around any area and cut it into its own part — then print every part in its own colour.', 'ارفع ملف STL أو 3MF الخاص بك، وارسم خطاً حول أي منطقة واقطعها كقطعة مستقلة — ثم اطبع كل قطعة بلونها.')}</p>
+          </div>
+        </Link>
+      )}
+      {isToolEnabled(config, PLATE_TOOL.id) && (
+        <Link className="sd-split-card" to={`/studio/${PLATE_TOOL.id}`}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <path d="M10 80 60 104 110 80 60 56z" fill="#3b2f9a" />
+            <path d="M24 66 46 77 46 51 24 40z" fill="#ffd43b" /><path d="M24 40 46 29 68 40 46 51z" fill="#ffe680" /><path d="M46 51 68 40 68 66 46 77z" fill="#e0b020" />
+            <circle cx="82" cy="58" r="16" fill="#ff3b5c" /><circle cx="77" cy="53" r="5" fill="#ff8aa0" />
+            <path d="M60 14v20M50 24h20" stroke="#8f7bff" strokeWidth="6" strokeLinecap="round" />
+          </svg>
+          <div>
+            <span className="sd-chip">{tx('New', 'جديد')}</span>
+            <h3>{tx(PLATE_TOOL.name, PLATE_TOOL.nameAr)}</h3>
+            <p>{tx('Upload several STL, 3MF or OBJ files, put them on one bed, change size, colours and direction, then download one ready 3MF or STL.', 'ارفع عدّة ملفات STL أو 3MF أو OBJ، وضعها على سرير واحد، وغيّر المقاس والألوان والاتجاه، ثم نزّل ملف 3MF أو STL جاهزاً.')}</p>
           </div>
         </Link>
       )}

@@ -1,6 +1,7 @@
 // Read an STL or 3MF the customer uploads → parts [{ name, color, geometry }] sitting on the bed.
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader.js';
 import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
+import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { THREE, clean } from '../lib/geo.js';
 
 export const MAX_BYTES = 120 * 1024 * 1024;
@@ -38,19 +39,20 @@ export function dropDegenerate(g) {
 
 export async function loadModelFile(file) {
   const buffer = await file.arrayBuffer();
-  const name = file.name.replace(/\.(stl|3mf)$/i, '');
+  const name = file.name.replace(/\.(stl|3mf|obj)$/i, '');
   const ext = (file.name.split('.').pop() || '').toLowerCase();
   let parts = [];
   if (ext === 'stl') {
     const g = new STLLoader().parse(buffer);
     parts = [{ name, color: null, geometry: dropDegenerate(clean(g)) }];
-  } else if (ext === '3mf') {
-    const group = new ThreeMFLoader().parse(buffer);
+  } else if (ext === '3mf' || ext === 'obj') {
+    const group = ext === 'obj' ? new OBJLoader().parse(new TextDecoder().decode(buffer)) : new ThreeMFLoader().parse(buffer);
     group.updateMatrixWorld(true);
     group.traverse((o) => {
       if (!o.isMesh || !o.geometry?.attributes?.position) return;
       const g = o.geometry.clone();
       g.applyMatrix4(o.matrixWorld);
+      if (ext === 'obj') g.applyMatrix4(new THREE.Matrix4().makeRotationX(Math.PI / 2)); // OBJ is Y-up; the bed is Z-up
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       parts.push({ name: o.name || name, color: m?.color ? hex(m.color) : null, geometry: dropDegenerate(clean(g)) });
     });

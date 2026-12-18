@@ -183,29 +183,40 @@ function meshXml(g) {
 }
 
 export function buildBambu3MF(parts, name) {
-  // جزء لكل لون
+  // ألوان المشروع (خيط لكل لون)، ومجموعات = كائنات منفصلة في السلايسر (p.group؛ بدونها كائن واحد)
   const colors = [];
-  const byColor = new Map();
+  const groupKeys = [];
+  const cells = new Map(); // group → Map(color → { label, list })
   for (const p of parts) {
     if (!p.geometry) continue;
-    if (!byColor.has(p.color)) {
-      byColor.set(p.color, { label: p.name, list: [] });
-      colors.push(p.color);
-    }
-    byColor.get(p.color).list.push(p.geometry);
+    if (!colors.includes(p.color)) colors.push(p.color);
+    const gk = p.group ?? 0;
+    if (!cells.has(gk)) { cells.set(gk, new Map()); groupKeys.push(gk); }
+    const m = cells.get(gk);
+    if (!m.has(p.color)) m.set(p.color, { label: p.name, list: [] });
+    m.get(p.color).list.push(p.geometry);
   }
   const N = colors.length;
   const box = new THREE.Box3();
-  const meshes = colors.map((c) => {
-    const g = merge(byColor.get(c).list);
-    g.computeBoundingBox();
-    box.union(g.boundingBox);
-    return meshXml(g);
-  });
+  const meshes = []; // { xml, faces, group, color, label }
+  for (const gk of groupKeys) {
+    for (const [c, { label, list }] of cells.get(gk)) {
+      const g = merge(list);
+      g.computeBoundingBox();
+      box.union(g.boundingBox);
+      meshes.push({ ...meshXml(g), group: gk, color: c, label });
+    }
+  }
+  const M = meshes.length;
+  const groups = groupKeys.map((gk, gi) => ({
+    key: gk,
+    id: M + 1 + gi,
+    name: (parts.find((p) => (p.group ?? 0) === gk && p.groupName)?.groupName) || name,
+    meshes: meshes.map((m, i) => ({ ...m, id: i + 1 })).filter((m) => m.group === gk),
+  }));
   const title = xml(name);
-  const mainId = N + 1;
   const today = new Date().toISOString().slice(0, 10);
-  // وسط سرير A1 (256×256) والقاعدة على z = 0
+  // وسط سرير A1 (256×256) والقاعدة على z = 0 (نفس الإزاحة لكل الكائنات فيبقى ترتيبها)
   const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2;
   const T = `1 0 0 0 1 0 0 0 1 ${(128 - cx).toFixed(4)} ${(128 - cy).toFixed(4)} ${(-box.min.z).toFixed(4)}`;
   const ns =
@@ -223,8 +234,15 @@ ${objects}
  <build/>
 </model>`;
 
-  const comps = colors
-    .map((_, i) => `    <component p:path="/3D/Objects/object_1.model" objectid="${i + 1}" p:UUID="${uuid(0x10000 + i, i + 1)}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`)
+  const mains = groups
+    .map((g) => `  <object id="${g.id}" p:UUID="${uuid(g.id, 0)}" type="model">
+   <components>
+${g.meshes.map((m) => `    <component p:path="/3D/Objects/object_1.model" objectid="${m.id}" p:UUID="${uuid(0x10000 + m.id - 1, m.id)}" transform="1 0 0 0 1 0 0 0 1 0 0 0"/>`).join('\n')}
+   </components>
+  </object>`)
+    .join('\n');
+  const items = groups
+    .map((g, gi) => `  <item objectid="${g.id}" p:UUID="${uuid(0x20000 + gi, 2)}" transform="${T}" printable="1"/>`)
     .join('\n');
   const mainFile = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" ${ns}>
@@ -235,45 +253,42 @@ ${objects}
  <metadata name="Title">${title}</metadata>
  <metadata name="Designer">3DPSTL Studio</metadata>
  <resources>
-  <object id="${mainId}" p:UUID="${uuid(mainId, 0)}" type="model">
-   <components>
-${comps}
-   </components>
-  </object>
+${mains}
  </resources>
  <build p:UUID="${uuid(0x20000, 1)}">
-  <item objectid="${mainId}" p:UUID="${uuid(0x20000, 2)}" transform="${T}" printable="1"/>
+${items}
  </build>
 </model>`;
 
-  const partsXml = colors
-    .map(
-      (c, i) => `    <part id="${i + 1}" subtype="normal_part">
-      <metadata key="name" value="${xml(byColor.get(c).label || `color-${i + 1}`)}"/>
+  const objSettings = groups
+    .map((g) => `  <object id="${g.id}">
+    <metadata key="name" value="${xml(g.name)}"/>
+    <metadata key="extruder" value="1"/>
+    <metadata face_count="${g.meshes.reduce((s, m) => s + m.faces, 0)}"/>
+${g.meshes.map((m, k) => `    <part id="${k + 1}" subtype="normal_part">
+      <metadata key="name" value="${xml(m.label || `color-${colors.indexOf(m.color) + 1}`)}"/>
       <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>
-      <metadata key="extruder" value="${i + 1}"/>
-      <mesh_stat face_count="${meshes[i].faces}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>
-    </part>`
-    )
+      <metadata key="extruder" value="${colors.indexOf(m.color) + 1}"/>
+      <mesh_stat face_count="${m.faces}" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>
+    </part>`).join('\n')}
+  </object>`)
+    .join('\n');
+  const instances = groups
+    .map((g) => `    <model_instance>
+      <metadata key="object_id" value="${g.id}"/>
+      <metadata key="instance_id" value="0"/>
+      <metadata key="identify_id" value="${100 + g.id}"/>
+    </model_instance>`)
     .join('\n');
   const modelSettings = `<?xml version="1.0" encoding="UTF-8"?>
 <config>
-  <object id="${mainId}">
-    <metadata key="name" value="${title}"/>
-    <metadata key="extruder" value="1"/>
-    <metadata face_count="${meshes.reduce((s, m) => s + m.faces, 0)}"/>
-${partsXml}
-  </object>
+${objSettings}
   <plate>
     <metadata key="plater_id" value="1"/>
     <metadata key="plater_name" value=""/>
     <metadata key="locked" value="false"/>
     <metadata key="filament_map_mode" value="Auto For Flush"/>
-    <model_instance>
-      <metadata key="object_id" value="${mainId}"/>
-      <metadata key="instance_id" value="0"/>
-      <metadata key="identify_id" value="${100 + mainId}"/>
-    </model_instance>
+${instances}
   </plate>
   <assemble>
   </assemble>
