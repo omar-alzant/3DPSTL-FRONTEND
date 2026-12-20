@@ -152,6 +152,29 @@ export function export3MF(parts, name) {
 // Bambu Studio يتجاهل ألوان ملفات 3MF العامة ويطابقها مع أقرب خيط عند المستخدم.
 // لكن ملف المشروع الأصلي (بنفس بنية ما يحفظه Bambu Studio) يحمل قائمة الخيوط بألوانها في
 // Metadata/project_settings.config، وكل جزء مربوط برقم خيطه في model_settings.config — فيفتح بالألوان الصحيحة.
+// خيوط غير PLA: قيم تُكتب فوق قالب PLA لكل خيط (p.material على الجزء: 'TPU' أو 'PETG')
+const MATERIALS = {
+  TPU: {
+    filament_type: 'TPU', filament_settings_id: 'Generic TPU @BBL A1', filament_ids: 'GFU99', filament_vendor: 'Generic',
+    nozzle_temperature: '230', nozzle_temperature_initial_layer: '230', nozzle_temperature_range_low: '200', nozzle_temperature_range_high: '250',
+    filament_max_volumetric_speed: '3.6', filament_density: '1.22', filament_flow_ratio: '1',
+    cool_plate_temp: '35', cool_plate_temp_initial_layer: '35', hot_plate_temp: '45', hot_plate_temp_initial_layer: '45',
+    textured_plate_temp: '45', textured_plate_temp_initial_layer: '45', temperature_vitrification: '30',
+    fan_min_speed: '100', fan_max_speed: '100',
+  },
+  PETG: {
+    filament_type: 'PETG', filament_settings_id: 'Generic PETG @BBL A1', filament_ids: 'GFG99', filament_vendor: 'Generic',
+    nozzle_temperature: '250', nozzle_temperature_initial_layer: '250', nozzle_temperature_range_low: '220', nozzle_temperature_range_high: '270',
+    filament_max_volumetric_speed: '12', filament_density: '1.27', filament_flow_ratio: '0.95',
+    cool_plate_temp: '60', cool_plate_temp_initial_layer: '60', hot_plate_temp: '70', hot_plate_temp_initial_layer: '70',
+    textured_plate_temp: '70', textured_plate_temp_initial_layer: '70', temperature_vitrification: '70',
+    fan_min_speed: '20', fan_max_speed: '40', overhang_fan_speed: '90',
+  },
+};
+const matOf = (p) => (MATERIALS[String(p.material || '').toUpperCase()] ? String(p.material).toUpperCase() : 'PLA');
+// خيط لكل (لون + خامة): نفس اللون بخامتين = خيطان
+const filKey = (p) => `${p.color}|${matOf(p)}`;
+
 const uuid = (a, b) => `${a.toString(16).padStart(8, '0')}-61cb-4c03-9d28-${b.toString(16).padStart(12, '0')}`;
 
 function meshXml(g) {
@@ -189,12 +212,13 @@ export function buildBambu3MF(parts, name) {
   const cells = new Map(); // group → Map(color → { label, list })
   for (const p of parts) {
     if (!p.geometry) continue;
-    if (!colors.includes(p.color)) colors.push(p.color);
+    const fk = filKey(p);
+    if (!colors.includes(fk)) colors.push(fk);
     const gk = p.group ?? 0;
     if (!cells.has(gk)) { cells.set(gk, new Map()); groupKeys.push(gk); }
     const m = cells.get(gk);
-    if (!m.has(p.color)) m.set(p.color, { label: p.name, list: [] });
-    m.get(p.color).list.push(p.geometry);
+    if (!m.has(fk)) m.set(fk, { label: p.name, list: [] });
+    m.get(fk).list.push(p.geometry);
   }
   const N = colors.length;
   const box = new THREE.Box3();
@@ -297,7 +321,14 @@ ${instances}
   // إعدادات المشروع: قالب A1 + خيط PLA لكل لون بلونه
   const settings = { ...bambuA1.base };
   for (const [k, v] of Object.entries(bambuA1.perFilament)) settings[k] = Array(N).fill(v);
-  settings.filament_colour = colors.map((c) => c.toUpperCase() + 'FF');
+  settings.filament_colour = colors.map((k) => k.split('|')[0].toUpperCase() + 'FF');
+  // خامة كل خيط (TPU / PETG فوق قالب PLA)
+  colors.forEach((k, i) => {
+    const over = MATERIALS[k.split('|')[1]];
+    if (over) for (const [key, v] of Object.entries(over)) if (Array.isArray(settings[key])) settings[key][i] = v;
+  });
+  // صفيحة PEI تناسب PLA و PETG و TPU معاً (الصفيحة الباردة لا تناسب PETG)
+  if (colors.some((k) => !k.endsWith('|PLA'))) settings.curr_bed_type = 'Textured PEI Plate';
   settings.filament_self_index = colors.map((_, i) => String(i + 1));
   settings.flush_volumes_matrix = [];
   for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) settings.flush_volumes_matrix.push(a === b ? '0' : '280');

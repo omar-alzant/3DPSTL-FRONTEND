@@ -6,7 +6,7 @@
 // الإحداثيات: منظر من الخلف — x لليمين، y للأعلى (أعلى الهاتف).
 import { textBox } from '../lib/fonts.js';
 import { imageShape } from '../lib/colors.js';
-import { union, difference, intersection, offset, roundRect, circle, bounds2, extrude, merge } from '../lib/geo.js';
+import { union, difference, intersection, offset, roundRect, circle, bounds2, extrude, merge, inside } from '../lib/geo.js';
 import { PHONES, BRANDS, manualPhone, resolveKeys, camList } from '../lib/phones.js';
 import { stockColor } from '../lib/palette.js';
 
@@ -76,6 +76,77 @@ function pattern(kind, region, cell, line) {
   return intersection(union(...out), region);
 }
 
+// ——— غطاء مدموج: TPU + PLA/PETG بطباعة واحدة متعددة الخامات ———
+// يُطبع والظهر على السطح (التصميم مدمج بأول الطبقات، يُقرأ من الخارج). الظهر الصلب يدخل بـ«لسان» داخل قناة
+// في الـ TPU (TPU تحته وفوقه)، وفي اللسان ثقوب يملؤها الـ TPU فتصير «براغي» تربط الطبقتين — فلا ينفكّ الإطار
+// حتى لو كان الالتصاق بين الخامتين ضعيفاً. كل الأشكال مرسومة «من الخلف» ثم تُعكس لأن الظهر على السطح.
+const mirrorX = (cs) => cs.map((c) => c.map(([x, y]) => [-x, y]).reverse());
+const exM = (cs, depth, z0) => (cs && cs.length && depth > 0 ? extrude(mirrorX(cs), depth, z0) : null);
+const biggest = (cs) => cs.reduce((best, c) => {
+  let a = 0;
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) a += (c[j][0] + c[i][0]) * (c[j][1] - c[i][1]);
+  return Math.abs(a) > best.a ? { a: Math.abs(a), c } : best;
+}, { a: 0, c: null }).c;
+// نقاط على مسار مغلق كل «step» مم
+function alongPath(ring, step) {
+  const pts = [];
+  let carry = step / 2;
+  for (let i = 0; i < ring.length; i++) {
+    const [x0, y0] = ring[i], [x1, y1] = ring[(i + 1) % ring.length];
+    const L = Math.hypot(x1 - x0, y1 - y0);
+    let t = carry;
+    while (t <= L) { pts.push([x0 + ((x1 - x0) * t) / L, y0 + ((y1 - y0) * t) / L]); t += step; }
+    carry = t - L;
+  }
+  return pts;
+}
+
+function buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor, d }) {
+  const backT = Math.max(1.4, p.backT);
+  const inlay = 0.6, lipT = 1.0, sb = 0.9, N = 4;
+  const bot = 0.4, top = backT - 0.4;            // TPU تحت اللسان (0→bot) وفوقه (top→backT)
+  // ١) مناطق الظهر
+  const core = difference(offset(cavity, -2.5), offset(camHole, 2));          // الظهر الصلب الظاهر
+  if (!core.length) throw new Error('فتحة الكاميرا أكبر من الظهر — صغّر التوسيع');
+  const rivetPath = biggest(offset(cavity, -1.05));
+  const camKeep = offset(camHole, 2.4);
+  const rivets = union(...alongPath(rivetPath || [], 6).filter((pt) => !inside(camKeep, pt)).map(([x, y]) => circle(x, y, 0.7, 16)));
+  const tongue = difference(offset(outer, -1.2), offset(camHole, 1.2), rivets); // يمتدّ تحت الحيطان
+  const backAll = difference(outer, camHole);
+  const design = union(...layers.map((L) => L.shape));
+
+  // ٢) الظهر على شرائح بالارتفاع (حدود كل الشرائح)
+  const cuts = [...new Set([0, bot, top, backT, design.length ? inlay : null].filter((z) => z !== null))].sort((a, b) => a - b);
+  const tpuG = [], hardG = [], designG = layers.map(() => []);
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const z0 = cuts[i], z1 = cuts[i + 1], mid = (z0 + z1) / 2;
+    let hard = mid > bot && mid < top ? tongue : core;
+    if (mid < inlay && design.length) {
+      layers.forEach((L, k) => designG[k].push(exM(intersection(L.shape, hard), z1 - z0, z0)));
+      hard = difference(hard, design);
+    }
+    hardG.push(exM(hard, z1 - z0, z0));
+    tpuG.push(exM(difference(backAll, mid > bot && mid < top ? tongue : core), z1 - z0, z0));
+  }
+  // ٣) الحيطان (TPU) فوق الظهر، ثم شفة الشاشة مشطوفة 45° (بلا دعامات)
+  const ring = difference(outer, cavity);
+  const zb = backT;
+  tpuG.push(exM(ring, sb, zb));
+  tpuG.push(exM(difference(ring, port, ...slots), d - 2 * sb, zb + sb));
+  tpuG.push(exM(difference(ring, port), sb, zb + d - sb));
+  for (let k = 1; k <= N; k++) tpuG.push(exM(difference(outer, offset(cavity, -(p.lip * k) / N), port), lipT / N, zb + d + ((k - 1) * lipT) / N));
+
+  const ob = bounds2(outer);
+  if (ob.w > BED || ob.h > BED) throw new Error(`القطع أكبر من سطح الطباعة (${BED} مم) — اختر «الإطار فقط» أو «الظهر فقط»`);
+  const mat = p.backMat === 'PETG' ? 'PETG' : 'PLA';
+  const parts = [
+    { name: 'الإطار (TPU)', color: p.frameColor, material: 'TPU', geometry: merge(tpuG) },
+    { name: `الظهر (${mat})`, color: backColor, material: mat, geometry: merge(hardG) },
+  ];
+  layers.forEach((L, k) => { const g = merge(designG[k]); if (g) parts.push({ name: L.name, color: L.color, material: 'PLA', geometry: g }); });
+  return parts;
+}
+
 export default {
   id: 'phone-case',
   name: 'غطاء هاتف',
@@ -114,15 +185,23 @@ export default {
     { key: 'patternText', label: 'اسم فوق النقش', type: 'checkbox', default: false, group: 'التصميم', show: (p) => p.design === 'pattern' },
     { key: 'size', label: 'حجم التصميم', type: 'number', min: 20, max: 100, step: 1, unit: '%', default: 70, group: 'التصميم', show: (p) => p.design !== 'plain' && !(p.design === 'pattern' && !p.patternText) },
     { key: 'shiftY', label: 'تحريك التصميم للأعلى/للأسفل', type: 'number', min: -60, max: 60, step: 1, unit: 'مم', default: 0, group: 'التصميم', show: (p) => p.design !== 'plain' && !(p.design === 'pattern' && !p.patternText) },
-    { key: 'finish', label: 'شكل التصميم', type: 'select', default: 'flush', group: 'التصميم', show: (p) => p.design !== 'plain',
+    { key: 'finish', label: 'شكل التصميم', type: 'select', default: 'flush', group: 'التصميم', show: (p) => p.design !== 'plain' && p.assembly !== 'fused',
       options: [{ value: 'flush', label: 'مسطّح (ألوان مدمجة)' }, { value: 'raised', label: 'بارز' }] },
 
     { key: 'frameColor', label: 'لون الإطار (TPU)', type: 'color', material: 'TPU', default: '#1f1f24', group: 'الألوان' },
-    { key: 'backColor', label: 'لون الظهر', type: 'color', default: '#f4f1ea', group: 'الألوان' },
+    { key: 'backColor', label: 'لون الظهر', type: 'color', default: '#f4f1ea', group: 'الألوان', show: (p) => p.assembly !== 'fused' },
+    { key: 'backColorPla', label: 'لون الظهر (PLA)', type: 'color', material: 'PLA', default: '#f4f1ea', group: 'الألوان', show: (p) => p.assembly === 'fused' && p.backMat !== 'PETG' },
+    { key: 'backColorPetg', label: 'لون الظهر (PETG)', type: 'color', material: 'PETG', default: '#f4f1ea', group: 'الألوان', show: (p) => p.assembly === 'fused' && p.backMat === 'PETG' },
     { key: 'designColor', label: 'لون التصميم', type: 'color', default: '#d6336c', group: 'الألوان', show: (p) => p.design !== 'plain' && !(p.design === 'image' && p.imageColors > 1) },
     { key: 'patternColor', label: 'لون النقش', type: 'color', default: '#9ec5e8', group: 'الألوان', show: (p) => p.design === 'pattern' && p.patternText },
 
-    { key: 'parts', label: 'القطع', type: 'select', default: 'both', group: 'الطباعة',
+    { key: 'assembly', label: 'طريقة التصنيع', type: 'select', default: 'separate', group: 'الطباعة',
+      options: [{ value: 'separate', label: 'قطعتان منفصلتان' }, { value: 'fused', label: 'قطعة واحدة مدموجة (TPU + صلب)' }],
+      help: 'المدموج يُطبع دفعة واحدة: إطار TPU وظهر صلب متداخلان بلسان وقناة وبراغي TPU فلا ينفكّان. يحتاج طابعة برأسين أو أكثر (مثل Snapmaker U1 أو Bambu H2D) — معظم أنظمة AMS لا تمرّر الـ TPU' },
+    { key: 'backMat', label: 'خامة الظهر', type: 'select', default: 'PLA', group: 'الطباعة', show: (p) => p.assembly === 'fused',
+      options: [{ value: 'PLA', label: 'PLA' }, { value: 'PETG', label: 'PETG' }],
+      help: 'PETG يلتصق بالـ TPU أقوى ويتحمّل الحرارة أكثر (مثلاً بالسيارة). PLA ألوانه أكثر وطباعته أسهل' },
+    { key: 'parts', label: 'القطع', type: 'select', default: 'both', group: 'الطباعة', show: (p) => p.assembly !== 'fused',
       options: [{ value: 'both', label: 'الاثنتان' }, { value: 'frame', label: 'الإطار فقط' }, { value: 'back', label: 'الظهر فقط' }, { value: 'test', label: 'قطعة تجربة' }],
       help: 'الإطار TPU والظهر PLA — اطبع كلاً منهما في مهمة منفصلة. «قطعة تجربة»: قالب رفيع يُطبع في دقائق، ضعه على ظهر الهاتف لتتأكد من مكان الكاميرا والأزرار قبل طباعة الغطاء' },
     { key: 'tol', label: 'خلوص الإطار', type: 'number', min: -0.4, max: 0.8, step: 0.05, unit: 'مم', default: 0.1, group: 'تعديل دقيق',
@@ -244,6 +323,11 @@ export default {
       } else layers.push({ name: 'الصورة', color: p.designColor, shape });
     }
 
+    if (p.assembly === 'fused') {
+      const backColor = p.backMat === 'PETG' ? p.backColorPetg : p.backColorPla;
+      return buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor, d });
+    }
+
     const raised = p.finish === 'raised';
     const design = union(...layers.map((L) => L.shape));
     const plateGs = [];
@@ -277,7 +361,7 @@ export default {
     const parts = [];
     if (p.parts !== 'back') {
       frame.translate(fx, 0, 0);
-      parts.push({ name: 'الإطار (TPU)', color: p.frameColor, geometry: frame });
+      parts.push({ name: 'الإطار (TPU)', color: p.frameColor, material: 'TPU', geometry: frame });
     }
     if (p.parts !== 'frame') {
       const base = merge(plateGs);
