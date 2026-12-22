@@ -106,11 +106,30 @@ function buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor,
   const inlay = 0.6, lipT = 1.0, sb = 0.9, N = 4;
   const bot = 0.4, top = backT - 0.4;            // TPU تحت اللسان (0→bot) وفوقه (top→backT)
   // ١) مناطق الظهر
-  const core = difference(offset(cavity, -2.5), offset(camHole, 2));          // الظهر الصلب الظاهر
+  // أسنان dovetail على حافة الظهر (ضيّقة عند الظهر، عريضة داخل الـ TPU) كل 12 مم — تظهر من الخارج وتقفل القطعتين
+  const coreRect = offset(cavity, -2.5);
+  const camKeep = offset(camHole, 2.4), camFar = offset(camHole, 4);
+  const teethAt = [], teeth = [];
+  const coreRing = biggest(coreRect) || [];
+  const tpts = alongPath(coreRing, 12);
+  tpts.forEach(([x, y], i) => {
+    if (inside(camFar, [x, y])) return;
+    const [nx0, ny0] = tpts[(i + 1) % tpts.length];
+    let tx = nx0 - x, ty = ny0 - y;
+    const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    let nx = ty, ny = -tx;                                   // عمودي على الحافة
+    if (inside(coreRect, [x + nx * 0.5, y + ny * 0.5])) { nx = -nx; ny = -ny; } // نحو الخارج
+    const P = (a, b) => [x + tx * a + nx * b, y + ty * a + ny * b];
+    teeth.push(union([[P(-1.5, -0.3), P(1.5, -0.3), P(2.6, 2.3), P(-2.6, 2.3)]]));
+    teethAt.push([x, y]);
+  });
+  const core = difference(intersection(union(coreRect, ...teeth), offset(outer, -1.3)), offset(camHole, 2)); // الظهر الصلب الظاهر
   if (!core.length) throw new Error('فتحة الكاميرا أكبر من الظهر — صغّر التوسيع');
+  // براغي TPU في اللسان — بعيداً عن الأسنان (فوقها وتحتها ظهر صلب)
   const rivetPath = biggest(offset(cavity, -1.05));
-  const camKeep = offset(camHole, 2.4);
-  const rivets = union(...alongPath(rivetPath || [], 6).filter((pt) => !inside(camKeep, pt)).map(([x, y]) => circle(x, y, 0.7, 16)));
+  const rivets = union(...alongPath(rivetPath || [], 6)
+    .filter((pt) => !inside(camKeep, pt) && teethAt.every(([x, y]) => Math.hypot(pt[0] - x, pt[1] - y) > 3.8))
+    .map(([x, y]) => circle(x, y, 0.7, 16)));
   const tongue = difference(offset(outer, -1.2), offset(camHole, 1.2), rivets); // يمتدّ تحت الحيطان
   const backAll = difference(outer, camHole);
   const design = union(...layers.map((L) => L.shape));

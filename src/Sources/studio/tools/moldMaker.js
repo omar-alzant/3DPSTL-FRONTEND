@@ -1,10 +1,13 @@
 /* eslint-disable import/no-anonymous-default-export */
 // Mold maker: the customer uploads a 3D file (STL / OBJ / 3MF) and gets a printable mold around it.
+//   silicone (سيليكون): the model on a base + a two-part frame, to pour a silicone mold over it (see buildSilicone)
 //   casting (صب): a pour funnel + an air vent, for plaster, wax, soap, concrete, resin…
 //   pressing (كبس): no funnel, for clay, dough, polymer clay…
 //   2 parts (two halves) · 4 parts (two halves + lid + base) · 8 parts (round: 6 side pieces + lid + base)
 // The parts line up with loose printed pins, and come laid out flat for printing.
-import { THREE, clean, subtract, intersect, extrude, union } from '../lib/geo.js';
+import {
+  THREE, clean, subtract, intersect, extrude, union, difference, intersection, offset, circle, roundRect, frame, bounds2, add, merge, volume,
+} from '../lib/geo.js';
 import { getModel } from '../lib/modelStore.js';
 import { loadPrepared } from '../lib/loadModel.js';
 
@@ -84,8 +87,8 @@ function sampleModel() {
   return sampleGeo;
 }
 
-async function modelGeometry(ref) {
-  if (!ref) return sampleModel();
+async function modelGeometry(ref, mode) {
+  if (!ref) return mode === 'silicone' ? sampleReliefModel() : sampleModel();
   const prepared = await loadPrepared(ref, getModel);
   return prepared.geometry;
 }
@@ -117,10 +120,139 @@ function layout(parts, gap = 10, rowMax = 250) {
   return { parts: out, size: all.getSize(new THREE.Vector3()) };
 }
 
+// ── silicone mold: what gets printed is the model itself standing on a base plate, plus a frame in two
+//    halves that sits in a groove of the plate and is held shut with binder clips. Silicone is poured over
+//    the model; once cured, the frame opens, the silicone comes off and is the mold for resin or plaster.
+const BASE_T = 4; // base plate
+const GROOVE = 2; // how deep the frame sits in the plate
+const PLAY = 0.25; // room on each side of the frame in its groove
+const FLANGE_T = 2.5; // each half: thickness of the clip flange
+const FLANGE_W = 11; // how far it sticks out
+const SPILL = 3; // the frame is this much higher than the silicone
+
+// sample for this mode: a flat-backed plaque with a raised star
+let sampleRelief = null;
+function sampleReliefModel() {
+  if (sampleRelief) return sampleRelief;
+  const star = (r, k, rot = 0) => {
+    const pts = [];
+    for (let i = 0; i < 16; i++) {
+      const a = rot + (i * Math.PI) / 8;
+      const q = i % 2 ? r * k : r;
+      pts.push([q * Math.cos(a), q * Math.sin(a)]);
+    }
+    return [pts];
+  };
+  const layers = [
+    extrude(roundRect(0, 0, 60, 80, 6), 7),
+    extrude(frame(0, 0, 55, 75, 4, 2.5), 3.5, 6),
+    extrude(difference(circle(0, 0, 23, 72), circle(0, 0, 20.5, 72)), 3, 6),
+    extrude(star(19, 0.72), 3, 6),
+    extrude(star(13, 0.72, Math.PI / 8), 3, 8),
+    coneZ(6, 2.5, 10, 14),
+  ];
+  for (const x of [-19, 19]) for (const y of [-29, 29]) layers.push(coneZ(4, 1.6, 6, 10.5, x, y));
+  sampleRelief = add(...layers);
+  return sampleRelief;
+}
+
+function buildSilicone(p, source) {
+  let g = source;
+  g.computeBoundingBox();
+  let bb = g.boundingBox;
+  const full = bb.max.z - bb.min.z;
+  // slice off the bottom when the back isn't flat (never more than half of the model)
+  const cut = Math.min(p.flat || 0, full * 0.5);
+  if (cut > 0) {
+    const m = 5;
+    const keep = box(bb.min.x - m, bb.max.x + m, bb.min.y - m, bb.max.y + m, bb.min.z + cut, bb.max.z + m);
+    try { g = intersect(g, keep); } catch (e) { console.error(e); g = null; }
+    if (!g) throw new Error('لم ينجح القصّ، جرّب ملفاً مغلقاً (دون فتحات) أو غيّر الحجم قليلاً');
+    g.computeBoundingBox();
+    bb = g.boundingBox;
+  }
+  // centred, and sunk a hair into the plate so both print as one piece
+  const SINK = 0.2;
+  g.translate(-(bb.min.x + bb.max.x) / 2, -(bb.min.y + bb.max.y) / 2, BASE_T - SINK - bb.min.z);
+  const hx = (bb.max.x - bb.min.x) / 2;
+  const hy = (bb.max.y - bb.min.y) / 2;
+  const height = bb.max.z - bb.min.z - SINK;
+
+  // does the back really sit on the plate? (flat area at the bottom compared with everything facing down)
+  const pos = g.attributes.position.array;
+  let rMax = 0, flatArea = 0, downArea = 0;
+  for (let i = 0; i < pos.length; i += 9) {
+    for (let k = 0; k < 9; k += 3) rMax = Math.max(rMax, Math.hypot(pos[i + k], pos[i + k + 1]));
+    const a = ((pos[i + 3] - pos[i]) * (pos[i + 7] - pos[i + 1]) - (pos[i + 6] - pos[i]) * (pos[i + 4] - pos[i + 1])) / 2;
+    if (a >= 0) continue; // seen from above, a triangle facing down turns the other way
+    downArea -= a;
+    if (Math.max(pos[i + 2], pos[i + 5], pos[i + 8]) < BASE_T + 0.1) flatArea -= a;
+  }
+
+  const { gap, top, frameT } = p;
+  const round = p.shape === 'round';
+  const inner = round ? circle(0, 0, rMax + gap, 128) : roundRect(0, 0, 2 * (hx + gap), 2 * (hy + gap), Math.min(6, gap));
+  const outer = offset(inner, frameT);
+  // the halves meet across the longer side, so each one stays short
+  const turned = !round && hy > hx;
+  const swap = (c) => (turned ? c.map((r) => r.map(([x, y]) => [-y, x])) : c); // drawn with the split at x = 0, then turned
+  const reach = (round ? rMax : Math.min(hx, hy)) + gap; // from the centre to the inside of the frame at the split
+  const rect = (x0, x1, y0, y1) => [[[x0, y0], [x1, y0], [x1, y1], [x0, y1]]];
+  const wing = reach + frameT + FLANGE_W;
+  const bar = swap(union(rect(-FLANGE_T, FLANGE_T, reach + frameT / 2, wing), rect(-FLANGE_T, FLANGE_T, -wing, -reach - frameT / 2)));
+  const solid = union(outer, bar);
+  const ring = difference(solid, inner);
+  // a rib on one half runs in a slot of the other: keeps them level and slows leaks
+  const rib = (w, d) => {
+    const y = reach + frameT + 2.5;
+    return swap(union(rect(-d, 0.2, y - w / 2, y + w / 2), rect(-d, 0.2, -y - w / 2, -y + w / 2)));
+  };
+  const far = 1000;
+  const left = difference(intersection(ring, swap(rect(-far, -0.05, -far, far))), rib(2, 1.2));
+  const right = union(intersection(ring, swap(rect(0.05, far, -far, far))), rib(1.5, 0.9));
+
+  const plate = offset(solid, 4);
+  const b2 = bounds2(plate);
+  if (Math.max(b2.w, b2.h) > 300) throw new Error('القالب أكبر من 30 سم، صغّر المجسّم أو خفّف سماكة السيليكون');
+  // two overlapping solid layers (the slicer joins them), so the plate is always watertight
+  const slot = difference(offset(solid, PLAY), offset(inner, -PLAY));
+  const base = [extrude(plate, BASE_T - GROOVE), extrude(difference(plate, slot), GROOVE + 0.1, BASE_T - GROOVE - 0.1)];
+
+  const frameH = GROOVE + height + top + SPILL;
+  const pieces = [
+    { name: 'القاعدة والمجسّم', color: p.masterColor, geometry: merge([...base, g]) },
+    { name: 'نصف الإطار ١', color: p.moldColor, geometry: extrude(left, frameH) },
+    { name: 'نصف الإطار ٢', color: p.moldColor, geometry: extrude(right, frameH) },
+  ].map((q, i) => ({ ...q, group: i, groupName: q.name })); // three separate objects in the slicer
+
+  // how much to mix, with 10% / 5% to spare
+  const area2 = (c) => Math.abs(c.reduce((s, r) => s + r.reduce((t, [x, y], i) => { const [u, v] = r[(i + 1) % r.length]; return t + x * v - u * y; }, 0) / 2, 0));
+  const modelV = volume(g);
+  const siliconeV = Math.max(0, area2(inner) * (height + top) - modelV);
+  const { parts } = layout(pieces);
+  const ml = (v) => Math.ceil(v / 1000 / 5) * 5;
+  parts.info = [
+    { label: 'السيليكون (مع 10% احتياط)', value: ml(siliconeV * 1.1), unit: 'مل' },
+    { label: 'الريزن لكل نسخة (تقريباً)', value: ml(modelV * 1.05), unit: 'مل' },
+  ];
+  parts.tips = [];
+  if (flatArea < downArea * 0.5) parts.tips.push({ warn: true, text: 'ظهر المجسّم غير مسطّح على القاعدة. غيّر «وقفة المجسّم» أو زد «قصّ من الأسفل» حتى يستقرّ عليها.' });
+  if (Math.max(b2.w, b2.h) > 250) parts.tips.push({ warn: true, text: 'القاعدة أكبر من 25 سم، تحتاج طابعة بسرير كبير.' });
+  parts.tips.push(
+    { text: 'ضع نصفي الإطار في مجرى القاعدة، وثبّتهما بملاقط ورق على الجانبين.' },
+    { text: 'صبّ السيليكون ببطء من زاوية واحدة، وتوقّف قبل حافة الإطار بـ3 مم.' },
+    { text: 'بعد أن يجفّ، افتح الإطار وانزع السيليكون، ثم صبّ الريزن أو الجبس فيه.' },
+  );
+  return parts;
+}
+
+const notSil = (p) => p.mode !== 'silicone';
+const isSil = (p) => p.mode === 'silicone';
+
 export default {
   id: 'mold-maker',
   name: 'صانع القوالب',
-  description: 'ارفع ملفاً ثلاثي الأبعاد (STL أو OBJ أو 3MF) ليظهر لك قالب جاهز للطباعة من 2 أو 4 أو 8 قطع، مع فتحة صبّ ومسامير تثبيت. للجبس والشمع والصابون والإسمنت والريزن، أو قالب كبس للطين والعجين.',
+  description: 'ارفع ملفاً ثلاثي الأبعاد (STL أو OBJ أو 3MF) واطبع ما يلزم لصنع قالب سيليكون: المجسّم بارزاً على قاعدة، وإطار من قطعتين. صبّ السيليكون مرة، ثم صبّ فيه الريزن أو الجبس مرات كثيرة. أو اختر قالباً بلاستيكياً من 2 أو 4 أو 8 قطع للصبّ أو الكبس.',
   category: 'أعمال',
   attachFile: true, // orders carry the finished mold file (the customer's model isn't in the design link)
   params: [
@@ -133,34 +265,41 @@ export default {
         { value: 'front', label: 'مسطّح إلى الأمام' },
         { value: 'side', label: 'مسطّح على الجانب' },
       ] },
-    { key: 'spin', label: 'التفاف المجسّم (مكان خط القسمة)', type: 'number', min: 0, max: 180, step: 15, unit: '°', default: 0, group: 'المجسّم' },
+    { key: 'spin', label: 'التفاف المجسّم (مكان خط القسمة)', type: 'number', min: 0, max: 180, step: 15, unit: '°', default: 0, group: 'المجسّم', show: notSil },
+    { key: 'flat', label: 'قصّ من الأسفل (لتسطيح الظهر)', type: 'number', min: 0, max: 50, step: 0.5, unit: 'مم', default: 0, group: 'المجسّم', show: isSil,
+      help: 'اتركه 0 إذا كان ظهر المجسّم مسطّحاً' },
 
-    { key: 'mode', label: 'نوع القالب', type: 'select', default: 'cast', group: 'إعدادات القالب',
+    { key: 'mode', label: 'نوع القالب', type: 'select', default: 'silicone', group: 'إعدادات القالب',
       options: [
+        { value: 'silicone', label: 'قالب سيليكون' },
         { value: 'cast', label: 'صب (جبس، شمع، صابون، إسمنت، ريزن)' },
         { value: 'press', label: 'كبس (طين، عجين، صلصال)' },
       ] },
-    { key: 'parts', label: 'عدد القطع', type: 'select', default: '2', group: 'إعدادات القالب',
+    { key: 'parts', label: 'عدد القطع', type: 'select', default: '2', group: 'إعدادات القالب', show: notSil,
       options: [
         { value: '2', label: '2 قطع (نصفان)' },
         { value: '4', label: '4 قطع (نصفان + غطاء + قاعدة)' },
         { value: '8', label: '8 قطع (دائري: 6 جوانب + غطاء + قاعدة)' },
       ] },
-    { key: 'shape', label: 'شكل قالب الصب', type: 'select', default: 'box', group: 'إعدادات القالب', show: (p) => p.parts !== '8',
+    { key: 'shape', label: 'شكل قالب الصب', type: 'select', default: 'box', group: 'إعدادات القالب', show: (p) => isSil(p) || p.parts !== '8',
       options: [{ value: 'box', label: 'مربّع' }, { value: 'round', label: 'دائري' }] },
-    { key: 'wall', label: 'سماكة جدار القالب', type: 'number', min: 8, max: 25, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب' },
+    { key: 'wall', label: 'سماكة جدار القالب', type: 'number', min: 8, max: 25, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب', show: notSil },
+    { key: 'gap', label: 'سماكة السيليكون حول المجسّم', type: 'number', min: 5, max: 25, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب', show: isSil },
+    { key: 'top', label: 'سماكة السيليكون فوق المجسّم', type: 'number', min: 5, max: 25, step: 1, unit: 'مم', default: 8, group: 'إعدادات القالب', show: isSil },
+    { key: 'frameT', label: 'سماكة الإطار', type: 'number', min: 1.6, max: 5, step: 0.4, unit: 'مم', default: 2.4, group: 'إعدادات القالب', show: isSil },
     { key: 'pourD', label: 'قطر فتحة الصب', type: 'number', min: 6, max: 20, step: 1, unit: 'مم', default: 10, group: 'إعدادات القالب', show: (p) => p.mode === 'cast' },
     { key: 'vent', label: 'فتحة هواء صغيرة', type: 'checkbox', default: true, group: 'إعدادات القالب', show: (p) => p.mode === 'cast' },
-    { key: 'pins', label: 'مسامير تثبيت', type: 'checkbox', default: true, group: 'إعدادات القالب' },
+    { key: 'pins', label: 'مسامير تثبيت', type: 'checkbox', default: true, group: 'إعدادات القالب', show: notSil },
 
+    { key: 'masterColor', label: 'لون القاعدة والمجسّم', type: 'color', default: '#6b7f99', group: 'الألوان', show: isSil },
     { key: 'moldColor', label: 'لون قطع القالب', type: 'color', default: '#7fd88f', group: 'الألوان' },
-    { key: 'pinColor', label: 'لون المسامير', type: 'color', default: '#f5f5f5', group: 'الألوان', show: (p) => p.pins },
+    { key: 'pinColor', label: 'لون المسامير', type: 'color', default: '#f5f5f5', group: 'الألوان', show: (p) => notSil(p) && p.pins },
   ],
   fonts: () => [],
   async build(p) {
     let g;
     try {
-      g = (await modelGeometry(p.model)).clone();
+      g = (await modelGeometry(p.model, p.mode)).clone();
     } catch (e) {
       if (e.message === 'missingModel') throw new Error('ارفع ملفك من جديد (لا يُحفظ الملف في الرابط)');
       if (e.message === 'badType') throw new Error('لا نقرأ هذا النوع من الملفات، ارفع STL أو OBJ أو 3MF');
@@ -171,12 +310,13 @@ export default {
     if (p.orient === 'flip') g.rotateX(Math.PI);
     else if (p.orient === 'front') g.rotateX(-Math.PI / 2);
     else if (p.orient === 'side') g.rotateY(Math.PI / 2);
-    if (p.spin) g.rotateZ((p.spin * Math.PI) / 180);
+    if (p.spin && notSil(p)) g.rotateZ((p.spin * Math.PI) / 180);
     g.computeBoundingBox();
     let bb = g.boundingBox;
     const dims = bb.getSize(new THREE.Vector3());
     const s = p.size / Math.max(dims.x, dims.y, dims.z, 1e-6);
     g.scale(s, s, s);
+    if (isSil(p)) return buildSilicone(p, g);
     g.computeBoundingBox();
     bb = g.boundingBox;
     const c = bb.getCenter(new THREE.Vector3());

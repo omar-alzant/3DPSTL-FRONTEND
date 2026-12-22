@@ -10,7 +10,7 @@ import { PLATE_TOOL } from '../plate/meta.js';
 
 // صور جاهزة مرسومة مسبقاً في public/studio-thumbs (سريعة وخفيفة)؛ إذا لم توجد صورة لأداة (أداة جديدة)
 // نرسمها في المتصفح كما في السابق
-const THUMBS_V = 1;
+const THUMBS_V = 2;
 function Card({ tool }) {
   const tr = useT();
   const [img, setImg] = useState(`/studio-thumbs/${tool.id}.webp?v=${THUMBS_V}`);

@@ -264,8 +264,14 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
               <div><dt>{tx('Approx. weight', 'الوزن التقريبي')}</dt><dd>{stats.grams.toFixed(1)} {tx('g', 'غ')}</dd></div>
               {isAdmin && <div><dt>{tx('Approx. print time', 'وقت الطباعة التقريبي')} <span className="sd-muted">(admin)</span></dt><dd>{formatMinutes(minutes, lang)}</dd></div>}
               <div><dt>{tx('Colours', 'الألوان')}</dt><dd>{colors}</dd></div>
+              {!error && parts?.info?.map((x) => <div key={x.label}><dt>{t(x.label)}</dt><dd>{x.value} {t(x.unit)}</dd></div>)}
               {showPrice && <div><dt>{tx('Approx. price', 'السعر التقريبي')}{adminOnly}</dt><dd><b>{price.toFixed(2)} {config.currency}</b></dd></div>}
             </dl>
+          )}
+          {!error && parts?.tips?.length > 0 && (
+            <ul className="sd-tips">
+              {parts.tips.map((x) => <li key={x.text} className={x.warn ? 'warn' : undefined}>{t(x.text)}</li>)}
+            </ul>
           )}
           <div className="sd-actions">
             <button className="sd-btn sd-primary" disabled={!parts?.length || !!error} onClick={() => setOrder(true)}>{tx('Order the print', 'اطلب الطباعة')}</button>
