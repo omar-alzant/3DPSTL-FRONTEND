@@ -33,9 +33,10 @@ import letterTiles from './letterTiles.js';
 import bookmark from './bookmark.js';
 import bilingualName from './bilingualName.js';
 import lacedOrnament from './lacedOrnament.js';
+import pictureFrame from './pictureFrame.js';
 
 export const TOOLS = [
-  lacedOrnament, bilingualName, bizSign, letterCharm, letterTiles, bookmark, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
+  pictureFrame, lacedOrnament, bilingualName, bizSign, letterCharm, letterTiles, bookmark, jobOutfit, moldMaker, embosser, patternSign, keychain, qrCode, phoneCase, coaster, cookieCutter, stamp, ramadanTray, deskOrganizer, lebanonKeychain,
   lithophane, photoLampshade, vase, puzzle, clicker, initialSign, birthSign, birthFrame,
   dualName, lbPlate, plate, keycaps, pencilTopper, toteBag, flexiToy,
 ];

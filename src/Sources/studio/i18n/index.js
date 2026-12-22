@@ -25,6 +25,7 @@ const DYN = [
   [/^أيقونة خاصة للبطاقة (\d+) \(اختياري\)$/, (m) => `Own icon for card ${m[1]} (optional)`],
   [/^اكتب رابط البطاقة (\d+)$/, (m) => `Type the link for card ${m[1]}`],
   [/^الرمز كثيف على هذا الحجم — كبّر عرض اللوحة أو قلّل عدد البطاقات أو قصّر الرابط \((.*)\)$/, (m) => `The QR is too dense at this size — widen the sign, use fewer cards or a shorter link (${m[1]})`],
+  [/^ضلع (\d+)$/, (m) => `Side ${m[1]}`],
   [/^لون (\d+)$/, (m) => `Colour ${m[1]}`],
   [/^عدد الحروف يجب أن يتساوى: الأمام (\d+) — الجانب (\d+)$/, (m) => `Both names need the same number of letters: front ${m[1]} — side ${m[2]}`],
 ];
