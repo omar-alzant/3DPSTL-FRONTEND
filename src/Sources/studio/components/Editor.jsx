@@ -44,6 +44,8 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
   const pickCompare = (v) => { setCompare(v); try { localStorage.setItem('sdCompare', v); } catch {} };
   // inside view: cut the preview open to check the inside (on screen only, the files stay whole)
   const [section, setSection] = useState(null); // null | { axis: 'x' | 'y' | 'z', at: 0..1 }
+  // on-screen extras (where the LEDs go): the front turns see-through so they can be seen
+  const [ghosts, setGhosts] = useState(true);
   // the 3D preview can open over the whole screen and back (Esc closes it)
   const [big, setBig] = useState(false);
   useEffect(() => {
@@ -180,7 +182,12 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
 
       <section className="sd-stage">
         <div className={`sd-canvas-wrap${big ? ' is-big' : ''}`}>
-          <Viewer parts={parts} fitKey={big ? `${tool.id}-big` : tool.id} compare={compare} section={section} />
+          <Viewer parts={parts} fitKey={big ? `${tool.id}-big` : tool.id} compare={compare} section={section} ghosts={ghosts} />
+          {parts?.ghost?.length > 0 && (
+            <button type="button" className={`sd-ghost-btn${ghosts ? ' on' : ''}`} aria-pressed={ghosts} onClick={() => setGhosts((g) => !g)}>
+              {ghosts ? tx('Hide the LEDs', 'أخفِ الـLED') : tx('Show the LEDs', 'أظهر الـLED')}
+            </button>
+          )}
           <button
             type="button"
             className={`sd-zoom-btn sd-section-btn${section ? ' on' : ''}`}

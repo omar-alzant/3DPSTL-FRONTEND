@@ -74,7 +74,7 @@ function Card({ x }) {
 
 const CAP = '#ff5a7a'; // the colour of the cut faces in the inside view
 
-function ViewerScene({ parts, fitKey, compare = 'none', section = null }) {
+function ViewerScene({ parts, fitKey, compare = 'none', section = null, ghosts = false }) {
   const light = useTheme().theme === 'light';
   // توسيط المجسّم على سطح الطباعة
   const { offset, box } = useMemo(() => {
@@ -123,7 +123,8 @@ function ViewerScene({ parts, fitKey, compare = 'none', section = null }) {
         {parts?.map((p, i) => (
           <group key={i}>
             <mesh geometry={p.geometry}>
-              <meshStandardMaterial color={p.color} roughness={0.55} metalness={0.02} clippingPlanes={planes} />
+              <meshStandardMaterial key={ghosts && p.cover ? 'see' : 'solid'} color={p.color} roughness={0.55} metalness={0.02} clippingPlanes={planes}
+                transparent={!!(ghosts && p.cover)} opacity={ghosts && p.cover ? 0.28 : 1} depthWrite={!(ghosts && p.cover)} />
             </mesh>
             {planes && (
               <mesh geometry={p.geometry}>
@@ -131,6 +132,12 @@ function ViewerScene({ parts, fitKey, compare = 'none', section = null }) {
               </mesh>
             )}
           </group>
+        ))}
+        {/* things shown on screen only, never in the files (e.g. where the LEDs go) */}
+        {ghosts && parts?.ghost?.map((g, i) => (
+          <mesh key={`g${i}`} geometry={g.geometry}>
+            <meshStandardMaterial color={g.color} emissive={g.color} emissiveIntensity={0.7} clippingPlanes={planes} />
+          </mesh>
         ))}
       </group>
       {box && compare === 'phone' && <Phone x={refX} />}

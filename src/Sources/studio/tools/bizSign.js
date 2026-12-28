@@ -115,7 +115,7 @@ function qrShape(payload, size, cx, cy, soft) {
 }
 
 /** صورة مرفوعة → طبقات ألوان (لون واحد أو حتى 4 ألوان من الصورة) */
-async function imageLayers(src, n, tol, color, w, h, cx, cy, prefix) {
+export async function imageLayers(src, n, tol, color, w, h, cx, cy, prefix) {
   const im = await imageShape(src, { tol, colors: n > 1 ? n : 0 });
   if (!im.contours.length) return [];
   const b0 = bounds2(im.contours);

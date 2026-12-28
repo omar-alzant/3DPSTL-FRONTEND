@@ -26,6 +26,11 @@ export const STRIPS = {
   strip12: { label: 'شريط 12 مم', w: 12.6 },
 };
 
+// محوّلات الكهرباء المتوفّرة عادةً (واط)
+const SUPPLIES = [6, 12, 24, 36, 48, 60, 100, 150, 200, 300, 400, 600];
+/** أصغر محوّل يكفي مع هامش أمان 25% */
+export const supplyFor = (watts) => SUPPLIES.find((w) => w >= watts * 1.25) || Math.ceil((watts * 1.25) / 100) * 100;
+
 // الكهرباء: تقب شريط، مدخل USB-C، أو خانة بطارية (مع غطاء)
 export const POWERS = {
   wire: { label: 'تقب لشريط الكهرباء' },
