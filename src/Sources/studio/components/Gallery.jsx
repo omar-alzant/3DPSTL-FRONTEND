@@ -7,6 +7,7 @@ import { useT } from '../i18n/index.js';
 import { useLang } from '../../i18n/LanguageContext';
 import { SPLIT_TOOL } from '../split/meta.js';
 import { PLATE_TOOL } from '../plate/meta.js';
+import { LED_TOOL } from '../led/meta.js';
 
 // صور جاهزة مرسومة مسبقاً في public/studio-thumbs (سريعة وخفيفة)؛ إذا لم توجد صورة لأداة (أداة جديدة)
 // نرسمها في المتصفح كما في السابق
@@ -80,6 +81,21 @@ export default function Gallery({ config }) {
             <span className="sd-chip">{tx('New', 'جديد')}</span>
             <h3>{tx(PLATE_TOOL.name, PLATE_TOOL.nameAr)}</h3>
             <p>{tx('Upload several STL, 3MF or OBJ files, put them on one bed, change size, colours and direction, then download one ready 3MF or STL.', 'ارفع عدّة ملفات STL أو 3MF أو OBJ، وضعها على سرير واحد، وغيّر المقاس والألوان والاتجاه، ثم نزّل ملف 3MF أو STL جاهزاً.')}</p>
+          </div>
+        </Link>
+      )}
+      {isToolEnabled(config, LED_TOOL.id) && (
+        <Link className="sd-split-card" to={`/studio/${LED_TOOL.id}`}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle cx="60" cy="52" r="34" fill="#ffd43b" opacity=".25" /><circle cx="60" cy="52" r="20" fill="#ffd43b" opacity=".45" />
+            <path d="M46 52a14 14 0 1 1 28 0c0 7-6 10-6 18H52c0-8-6-11-6-18z" fill="#fff6c8" stroke="#3b2f9a" strokeWidth="4" strokeLinejoin="round" />
+            <path d="M52 78h16M54 86h12" stroke="#3b2f9a" strokeWidth="5" strokeLinecap="round" />
+            <path d="M60 100c0 8 14 8 26 8" stroke="#ff3b5c" strokeWidth="4" fill="none" strokeLinecap="round" />
+          </svg>
+          <div>
+            <span className="sd-chip">{tx('New', 'جديد')}</span>
+            <h3>{tx(LED_TOOL.name, LED_TOOL.nameAr)}</h3>
+            <p>{tx('Upload your STL, 3MF or OBJ and add LEDs: click where they go or hollow a pocket underneath, with channels for the wires and a wire hole, USB-C or battery box.', 'ارفع ملف STL أو 3MF أو OBJ وأضف إليه الإضاءة: اضغط على أماكن الـLED أو جوّف مكاناً من الأسفل، مع مجارٍ للأسلاك وتقب للشريط أو مدخل USB-C أو خانة بطارية.')}</p>
           </div>
         </Link>
       )}

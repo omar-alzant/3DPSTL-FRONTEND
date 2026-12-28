@@ -7,6 +7,7 @@ import Gallery from '../studio/components/Gallery.jsx';
 import Editor from '../studio/components/Editor.jsx';
 import SplitEditor, { SPLIT_TOOL } from '../studio/split/SplitEditor.jsx';
 import PlateEditor, { PLATE_TOOL } from '../studio/plate/PlateEditor.jsx';
+import LedEditor, { LED_TOOL } from '../studio/led/LedEditor.jsx';
 import '../Style/Studio.css';
 import { useLang } from '../i18n/LanguageContext';
 
@@ -49,10 +50,11 @@ export default function Studio() {
 
   const isSplit = toolId === SPLIT_TOOL.id;
   const isPlate = toolId === PLATE_TOOL.id;
-  const tool = toolId && !isSplit && !isPlate ? getTool(toolId) : null;
+  const isLed = toolId === LED_TOOL.id;
+  const tool = toolId && !isSplit && !isPlate && !isLed ? getTool(toolId) : null;
   // أداة مخفية من لوحة التسعير: لا تُفتح إلا من طلب موجود (لوحة الإدارة)
   const hidden = tool && !isToolEnabled(config, tool.id) && !location.state?.params;
-  if ((toolId && !tool && !isSplit && !isPlate) || hidden || (isSplit && !isToolEnabled(config, SPLIT_TOOL.id)) || (isPlate && !isToolEnabled(config, PLATE_TOOL.id))) return <Navigate to="/studio" replace />;
+  if ((toolId && !tool && !isSplit && !isPlate && !isLed) || hidden || (isSplit && !isToolEnabled(config, SPLIT_TOOL.id)) || (isPlate && !isToolEnabled(config, PLATE_TOOL.id)) || (isLed && !isToolEnabled(config, LED_TOOL.id))) return <Navigate to="/studio" replace />;
 
   const d = search.get('d');
   // من لوحة الإدارة نمرّر الإعدادات كاملة (مع الشعار) عبر state بدل الرابط
@@ -64,6 +66,8 @@ export default function Studio() {
         <SplitEditor config={config} />
       ) : isPlate ? (
         <PlateEditor config={config} />
+      ) : isLed ? (
+        <LedEditor config={config} />
       ) : tool ? (
         <LinkedEditor key={toolId + (d || '') + (location.state?.params ? location.key : '')} tool={tool} initial={initial} config={config} orderId={location.state?.orderId} downloadId={location.state?.downloadId} />
       ) : (
