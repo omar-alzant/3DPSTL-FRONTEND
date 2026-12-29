@@ -8,6 +8,7 @@ import { useLang } from '../../i18n/LanguageContext';
 import { SPLIT_TOOL } from '../split/meta.js';
 import { PLATE_TOOL } from '../plate/meta.js';
 import { LED_TOOL } from '../led/meta.js';
+import { GuideCard } from './GuideVideo.jsx';
 
 // صور جاهزة مرسومة مسبقاً في public/studio-thumbs (سريعة وخفيفة)؛ إذا لم توجد صورة لأداة (أداة جديدة)
 // نرسمها في المتصفح كما في السابق
@@ -41,6 +42,8 @@ function Card({ tool }) {
 
 export default function Gallery({ config }) {
   const { tx } = useLang();
+  const tr = useT();
+  const litName = TOOLS.find((t) => t.id === 'lit-name');
   const tools = TOOLS.filter((t) => isToolEnabled(config, t.id));
   return (
     <div className="sd-gallery">
@@ -53,6 +56,15 @@ export default function Gallery({ config }) {
           <Link className="sd-btn sd-ghost" to="/tools">{tx('Free tools', 'أدوات مجانية')}</Link>
         </div>
       </section>
+      {(isToolEnabled(config, 'lit-name') || isToolEnabled(config, SPLIT_TOOL.id)) && (
+        <section className="sd-guides">
+          <h2 className="sd-section-title">{tx('Video guides', 'فيديوهات تعليمية')}</h2>
+          <div className="sd-guides-row">
+            {litName && isToolEnabled(config, litName.id) && <GuideCard file="lit-name" toolId={litName.id} title={tr(litName.name)} />}
+            {isToolEnabled(config, SPLIT_TOOL.id) && <GuideCard file="split" toolId={SPLIT_TOOL.id} title={tx(SPLIT_TOOL.name, SPLIT_TOOL.nameAr)} />}
+          </div>
+        </section>
+      )}
       {isToolEnabled(config, SPLIT_TOOL.id) && (
         <Link className="sd-split-card" to={`/studio/${SPLIT_TOOL.id}`}>
           <svg viewBox="0 0 120 120" aria-hidden="true">

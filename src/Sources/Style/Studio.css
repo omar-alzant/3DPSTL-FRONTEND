@@ -497,6 +497,12 @@
 }
 .sd-guide-label { position: absolute; inset-inline: 0; bottom: 0; padding: 10px 14px; background: rgba(13, 13, 51, .82); color: #fff; font-weight: 600; font-size: 14px; }
 .sd-modal.sd-guide-modal { width: min(980px, 96vw); max-width: none; }
+.sd-guides { margin: 6px 0 26px; }
+.sd-guides-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px; max-width: 860px; }
+.sd-guides .sd-guide-card { width: 100%; }
+.sd-guides .sd-guide-card img { height: auto; }
+.sd-guides .sd-guide-label { text-align: start; }
+.sd-guide-go { display: inline-block; margin-top: 12px; }
 .sd-guide-modal video { display: block; width: 100%; border-radius: 12px; background: #000; margin-top: 10px; }
 
 /* picture picker (e.g. the job outfits) */
