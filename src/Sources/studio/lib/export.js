@@ -51,6 +51,9 @@ export function exportSTLParts(parts, name) {
   download(zipSync(files), `${slug(name)}-parts.zip`, 'application/zip');
 }
 
+/** بعض الأدوات تعرض القطع مجمّعة: place تنقل كل قطعة إلى مكانها على سرير الطباعة عند التصدير */
+export const laidOut = (parts) => parts.map((p) => (p.place && p.geometry ? { ...p, geometry: p.geometry.clone().translate(...p.place) } : p));
+
 const xml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**

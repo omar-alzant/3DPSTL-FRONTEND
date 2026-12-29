@@ -2,7 +2,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { defaults } from '../tools/index.js';
 import { useBuild } from '../lib/useBuild.js';
-import { exportSTL, exportSTLByColor, exportBambu3MF } from '../lib/export.js';
+import { exportSTL, exportSTLByColor, exportBambu3MF, laidOut } from '../lib/export.js';
 import { designLink, hasPictures, withSharedPictures } from '../lib/api.js';
 import { priceFor, printMinutes, formatMinutes, toolCredits } from '../lib/pricing.js';
 import { spendCredits, designHash } from '../lib/credits.js';
@@ -284,9 +284,9 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
           )}
           <div className="sd-actions">
             <button className="sd-btn sd-primary" disabled={!parts?.length || !!error} onClick={() => setOrder(true)}>{tx('Order the print', 'اطلب الطباعة')}</button>
-            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTL(parts, name))}>{tx('Download STL', 'تحميل STL')}{tag}</button>
-            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportBambu3MF(parts, name))} title={tx('Bambu Studio project (A1 printer) that opens with the colours you chose', 'مشروع Bambu Studio (طابعة A1) يفتح بنفس الألوان التي اخترتها')}>{tx('3MF file', '3MF ملف')}{tag}</button>
-            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTLByColor(parts, name))}>{tx('STL per colour', 'STL لكل لون')}{tag}</button>
+            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTL(laidOut(parts), name))}>{tx('Download STL', 'تحميل STL')}{tag}</button>
+            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportBambu3MF(laidOut(parts), name))} title={tx('Bambu Studio project (A1 printer) that opens with the colours you chose', 'مشروع Bambu Studio (طابعة A1) يفتح بنفس الألوان التي اخترتها')}>{tx('3MF file', '3MF ملف')}{tag}</button>
+            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTLByColor(laidOut(parts), name))}>{tx('STL per colour', 'STL لكل لون')}{tag}</button>
             <button className="sd-btn sd-link" onClick={copyLink}>{copied === 'busy' ? tx('Preparing the link…', 'جارٍ تجهيز الرابط…') : copied === 'pics' ? tx('Copied ✓ (without the pictures)', 'تم النسخ ✓ (بلا الصور)') : copied ? tx('Copied ✓', 'تم النسخ ✓') : tx('Copy design link', 'نسخ رابط التصميم')}</button>
           </div>
           {cost > 0 && (

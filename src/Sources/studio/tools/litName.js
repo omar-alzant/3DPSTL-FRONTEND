@@ -4,6 +4,7 @@
 //  • ضوء من الخلف (halo): أحرف مغلقة من الأمام ومفتوحة من الخلف، مرفوعة عن الحائط بأعمدة، فيخرج الضوء حولها.
 //  • لوحة مضيئة من الخلف: لوحة مغلقة من الأمام عليها الشعار أو الاسم بالألوان، والضوء يخرج من خلفها على الحائط.
 //    الشعار مدموج بمستوى الوجه (وليس بارزاً) حتى تُطبع والوجه على السرير بلا دعامات.
+//  • لوحة خارجية (مطر وشمس): علبة مغلقة لأي اسم أو شعار: وجه ببراغٍ فوق جلدة سيليكون، وظهر بلا أي ثقب نافذ، ومدخل سلك محكم.
 //  • اسم على قاعدة مضيئة: الاسم يقف في شقّ فوق قاعدة مجوّفة فيها الإضاءة، والكهرباء من ظهر القاعدة.
 // الكهرباء حسب اختيار الزبون: ثقب شريط، مدخل USB-C، أو خانة بطارية بغطاء.
 import { textBox } from '../lib/fonts.js';
@@ -24,6 +25,7 @@ const LIGHTS = {
 const DENSITY = { soft: 2.2, normal: 1.6, strong: 1.1 };
 const MARK = 0.6; // عمق مجرى الـLED
 const BED = 300;
+const isPanel = (p) => p.style === 'panel' || p.style === 'outdoor';
 
 /** توزيع الـLED داخل الشكل حسب النوع والكثافة: المجاري، والقطع للمعاينة، والأرقام */
 function layoutLeds(p, inner) {
@@ -131,13 +133,13 @@ async function contentLayers(p, f) {
   const text = (p.text || '').trim();
   if (src !== 'logo' && !text) throw new Error('اكتب الاسم');
   if (src !== 'text' && !p.logo) throw new Error('ارفع صورة الشعار');
-  const maxW = p.style === 'panel' ? 230 : p.separate && p.style !== 'base' ? 3000 : 290 - 2 * (p.grow || 0);
+  const maxW = isPanel(p) ? 230 : p.separate && p.style !== 'base' ? 3000 : 290 - 2 * (p.grow || 0);
   // ارتفاع الحروف المطلوب يشمل التسمين
-  const textH = p.style === 'panel' ? p.height : Math.max(10, p.height - 2 * (p.grow || 0));
+  const textH = isPanel(p) ? p.height : Math.max(10, p.height - 2 * (p.grow || 0));
   const layers = [];
   let top = 0;
   if (src !== 'text') {
-    const n = p.style === 'panel' ? Math.round(p.logoColors) : 1;
+    const n = isPanel(p) ? Math.round(p.logoColors) : 1;
     const ls = await imageLayers(p.logo, n, p.bgTol, p.artColor, maxW, p.logoH, 0, 0, 'logo');
     if (!ls.length) throw new Error('لم نجد شكلاً في الصورة — غيّر حساسية إزالة الخلفية أو جرّب صورة أوضح');
     layers.push(...ls.map((l) => ({ color: l.color, shape: l.shape })));
@@ -179,7 +181,7 @@ function powerBox(kind, ox, oy) {
 export default {
   id: 'lit-name',
   name: 'اسم أو شعار مضيء',
-  description: 'اسمك أو شعارك مضيئاً بشريط LED: ضوء من الأمام، أو ضوء من الخلف على الحائط والشعار في الأمام، أو على قاعدة مضيئة. مع ثقب للشريط أو مدخل USB-C أو خانة بطارية.',
+  description: 'اسمك أو شعارك مضيئاً بشريط LED: ضوء من الأمام، أو ضوء من الخلف على الحائط والشعار في الأمام، أو لوحة خارجية تتحمّل المطر والشمس، أو على قاعدة مضيئة. مع ثقب للشريط أو مدخل USB-C أو خانة بطارية.',
   category: 'ديكور',
   params: [
     { key: 'source', label: 'المحتوى', type: 'select', default: 'text', options: [
@@ -193,19 +195,19 @@ export default {
       { value: 'front', label: 'أحرف مضيئة من الأمام' },
       { value: 'halo', label: 'ضوء من الخلف (halo)' },
       { value: 'panel', label: 'لوحة: الشعار من الأمام والضوء من الخلف' },
+      { value: 'outdoor', label: 'لوحة خارجية (مطر وشمس)' },
       { value: 'base', label: 'اسم على قاعدة مضيئة' },
     ] },
-    { key: 'panel', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'circle', options: PANEL_OPTIONS, show: (p) => p.style === 'panel',
-      help: 'اطبع اللوحة والوجه على السرير: يخرج الشعار أملس وبلا دعامات' },
-    { key: 'panelPad', label: 'الهامش حول الشعار', type: 'number', min: 4, max: 40, step: 1, unit: 'مم', default: 12, show: (p) => p.style === 'panel' },
-    { key: 'logoColors', label: 'ألوان الشعار', type: 'number', min: 1, max: 4, step: 1, default: 3, show: (p) => p.style === 'panel' && p.source !== 'text',
+    { key: 'panel', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'circle', options: PANEL_OPTIONS, show: isPanel },
+    { key: 'panelPad', label: 'الهامش حول الشعار', type: 'number', min: 4, max: 40, step: 1, unit: 'مم', default: 12, show: isPanel },
+    { key: 'logoColors', label: 'ألوان الشعار', type: 'number', min: 1, max: 4, step: 1, default: 3, show: (p) => isPanel(p) && p.source !== 'text',
       help: '1 = لون واحد من اختيارك، أو حتى 4 ألوان مأخوذة من الصورة' },
     { key: 'height', label: 'ارتفاع الحروف', type: 'number', min: 30, max: 300, step: 1, unit: 'مم', default: 80, show: (p) => p.source !== 'logo' },
     { key: 'separate', label: 'حروف منفصلة', type: 'checkbox', default: false, show: (p) => p.style === 'front' || p.style === 'halo',
       help: 'للوحات الكبيرة: يسمح باسم أعرض من سرير الطابعة. الحروف العربية المتّصلة تبقى قطعة واحدة' },
-    { key: 'grow', label: 'تسمين الحروف', type: 'number', min: 0, max: 8, step: 0.5, unit: 'مم', default: 2, help: 'يعرّض الحروف لتتّسع للإضاءة داخلها', show: (p) => p.style !== 'panel' },
-    { key: 'depth', label: 'عمق الحروف', type: 'number', min: 12, max: 60, step: 1, unit: 'مم', default: 25, show: (p) => p.style !== 'base' },
-    { key: 'gap', label: 'البُعد عن الحائط', type: 'number', min: 6, max: 40, step: 1, unit: 'مم', default: 15, show: (p) => p.style === 'halo' || p.style === 'panel' },
+    { key: 'grow', label: 'تسمين الحروف', type: 'number', min: 0, max: 8, step: 0.5, unit: 'مم', default: 2, help: 'يعرّض الحروف لتتّسع للإضاءة داخلها', show: (p) => !isPanel(p) },
+    { key: 'depth', label: 'عمق الحروف', type: 'number', min: 12, max: 60, step: 1, unit: 'مم', default: 25, show: (p) => p.style !== 'base' && p.style !== 'outdoor' },
+    { key: 'boxD', label: 'عمق العلبة', type: 'number', min: 42, max: 70, step: 1, unit: 'مم', default: 45, show: (p) => p.style === 'outdoor' },
     { key: 'thick', label: 'سماكة الاسم', type: 'number', min: 3, max: 10, step: 0.5, unit: 'مم', default: 5, show: (p) => p.style === 'base' },
 
     { key: 'light', label: 'نوع الإضاءة', type: 'select', default: 'strip8', group: 'الإضاءة', options: Object.entries(LIGHTS).map(([value, v]) => ({ value, label: v.label })) },
@@ -216,20 +218,21 @@ export default {
     { key: 'modL', label: 'طول القطعة', type: 'number', min: 10, max: 90, step: 0.5, unit: 'مم', default: 40, group: 'الإضاءة', show: (p) => p.light === 'module', help: 'قِس قطعة الـLED التي لديك' },
     { key: 'modW', label: 'عرض القطعة', type: 'number', min: 6, max: 30, step: 0.5, unit: 'مم', default: 15, group: 'الإضاءة', show: (p) => p.light === 'module' },
     { key: 'modWatt', label: 'قدرة القطعة', type: 'number', min: 0.1, max: 5, step: 0.01, unit: 'واط', default: 0.72, group: 'الإضاءة', show: (p) => p.light === 'module' && p.style !== 'base' },
-    { key: 'wall', label: 'سماكة الجدار', type: 'number', min: 1.2, max: 3, step: 0.2, unit: 'مم', default: 1.6, group: 'الإضاءة', show: (p) => p.style !== 'base' },
+    { key: 'wall', label: 'سماكة الجدار', type: 'number', min: 1.2, max: 3, step: 0.2, unit: 'مم', default: 1.6, group: 'الإضاءة', show: (p) => p.style !== 'base' && p.style !== 'outdoor' },
     { key: 'faceT', label: 'سماكة الوجه الأبيض', type: 'number', min: 0.6, max: 2.4, step: 0.2, unit: 'مم', default: 1.2, group: 'الإضاءة', help: 'أرقّ = ضوء أقوى، وأسمك = ضوء أنعم', show: (p) => p.style === 'front' },
 
-    { key: 'power', label: 'الكهرباء', type: 'select', default: 'wire', group: 'الكهرباء', options: powerOptions() },
+    { key: 'power', label: 'الكهرباء', type: 'select', default: 'wire', group: 'الكهرباء', options: powerOptions(), show: (p) => p.style !== 'outdoor' },
     { key: 'wireD', label: 'قطر ثقب الشريط', type: 'number', min: 3, max: 8, step: 0.5, unit: 'مم', default: 5, group: 'الكهرباء', show: (p) => p.power === 'wire' && (p.style === 'front' || p.style === 'base') },
 
     { key: 'wallColor', label: 'لون الجدران', type: 'color', default: '#1d1d1f', group: 'الألوان' },
-    { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: (p) => p.style === 'panel' },
-    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base', help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
+    { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: isPanel },
+    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || p.style === 'outdoor', help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
   ],
   fonts: (p) => [p.font],
   async build(p, fonts) {
     const layers = await contentLayers(p, fonts[p.font]);
     if (p.style === 'panel') return buildPanel(p, layers);
+    if (p.style === 'outdoor') return buildOutdoor(p, layers);
     const L0 = union(...layers.map((l) => l.shape));
     const L = p.grow ? offset(L0, p.grow) : L0;
     const lb = bounds2(L);
@@ -299,15 +302,21 @@ export default {
   },
 };
 
-/** لوحة مغلقة من الأمام عليها الشعار، ومفتوحة من الخلف نحو الحائط */
-function buildPanel(p, layers) {
-  const art = union(...layers.map((l) => l.shape));
-  let O = p.panel === 'outline' ? offset(art, p.panelPad) : centredPanel(p.panel, art, p.panelPad);
+/** حدود اللوحة حول المحتوى */
+function panelOutline(p, art, pad) {
+  let O = p.panel === 'outline' ? offset(art, pad) : centredPanel(p.panel, art, pad);
   if (p.panel === 'outline') {
     O = union(...components(O).map((c) => [c[0]]));
     const cs = bridges(O, 20);
     if (cs.length) O = union(O, cs);
   }
+  return O;
+}
+
+/** لوحة مغلقة من الأمام عليها الشعار، ومفتوحة من الخلف نحو الحائط */
+function buildPanel(p, layers) {
+  const art = union(...layers.map((l) => l.shape));
+  const O = panelOutline(p, art, p.panelPad);
   const b = bounds2(O);
   if (Math.max(b.w, b.h) > 296) throw new Error('اللوحة أكبر من سرير الطابعة — صغّر الشعار أو الاسم أو الهامش');
   const D = p.depth, faceT = 2, inlay = 0.8;
@@ -329,6 +338,177 @@ function buildPanel(p, layers) {
   }
   describe(parts, p, led, D + MARK, -1);
   parts.tips.push({ text: 'اطبعها والوجه على السرير، فلا تحتاج دعامات.' });
+  return parts;
+}
+
+/** نقاط موزّعة بالتساوي على محيط شكل، والمسافة بينها لا تزيد على gap */
+function around(contour, gap) {
+  const n = contour.length;
+  const len = contour.map((q, i) => Math.hypot(contour[(i + 1) % n][0] - q[0], contour[(i + 1) % n][1] - q[1]));
+  const total = len.reduce((a, v) => a + v, 0);
+  const k = Math.max(4, Math.ceil(total / gap));
+  const out = [];
+  let i = 0, done = 0;
+  for (let j = 0; j < k; j++) {
+    const at = ((j + 0.5) * total) / k;
+    while (i < n - 1 && done + len[i] < at) { done += len[i]; i += 1; }
+    const t = len[i] ? (at - done) / len[i] : 0, [x1, y1] = contour[i], [x2, y2] = contour[(i + 1) % n];
+    out.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t]);
+  }
+  return { points: out, total };
+}
+
+/**
+ * لوحة خارجية: علبة مغلقة تتحمّل المطر والشمس، لأي اسم أو شعار.
+ * العلبة: ظهر 3 مم + جدار 3 مم + حافة داخلية مائلة (بلا دعامات) عليها مجرى جلدة وثقوب براغٍ.
+ * الوجه: يجلس داخل الحافة، وعليه الشعار بالألوان. الأسفل = الاتجاه السالب لمحور y.
+ * لا ماء إلى الداخل: براغي الوجه خارج الجلدة، وبراغي التثبيت في ثقوب مسدودة، والفتحة الوحيدة هي مدخل السلك PG9.
+ */
+function buildOutdoor(p, layers0) {
+  const W = 3, BACK = 3, FACE = 3.5, INLAY = 1, LIP = 17; // LIP = من الحدّ الخارجي إلى نهاية الحافة الداخلية
+  const H = p.boxD, seat = H - FACE;
+  // الشعار داخل المنطقة المضيئة دائماً، والزوايا الداخلية ملساء حتى تلفّ الجلدة حولها
+  const pad = LIP + Math.max(2, p.panelPad - 8);
+  const outline = (ls) => {
+    let o = panelOutline(p, union(...ls.map((l) => l.shape)), pad);
+    if (p.panel === 'outline') o = offset(offset(o, 14), -14);
+    // أخفض مكان: قاعدة صغيرة مسطّحة لمدخل السلك
+    const k = bounds2(o);
+    const low = o.flat().filter((q) => q[1] < k.minY + 0.3).map((q) => q[0]);
+    const x = (Math.min(...low) + Math.max(...low)) / 2;
+    return { fx: x, O: union(o, roundRect(x, k.minY + 11, 38, 22, 3)) };
+  };
+  // إن كانت اللوحة أكبر من السرير نصغّر المحتوى حتى تتّسع
+  const MAX = 296;
+  let layers = layers0, scale = 1, shape = outline(layers), b = bounds2(shape.O);
+  for (let i = 0; i < 8 && Math.max(b.w, b.h) > MAX; i++) {
+    const big = Math.max(b.w, b.h);
+    scale *= Math.max(0.3, (MAX - 2 * pad - 1) / (big - 2 * pad));
+    const f = scale;
+    layers = layers0.map((l) => ({ ...l, shape: l.shape.map((c) => c.map(([x, y]) => [x * f, y * f])) }));
+    shape = outline(layers);
+    b = bounds2(shape.O);
+  }
+  if (Math.max(b.w, b.h) > MAX) throw new Error('اللوحة أكبر من سرير الطابعة — صغّر الشعار أو الاسم أو الهامش');
+  const { O, fx } = shape;
+  const art = union(...layers.map((l) => l.shape));
+  const open = offset(O, -LIP);
+  if (components(open).length !== 1 || components(O).length !== 1)
+    throw new Error('الشكل رفيع في بعض الأماكن فلا تتّسع حوله الجلدة — زِد الهامش أو اختر شكلاً أبسط');
+  const inner = offset(O, -W);
+
+  // تثبيت من الخلف: 4 ثقوب مسدودة (لا تصل إلى داخل العلبة) تُربط بها أقدام تُثبَّت على الحائط
+  const edge = offset(O, -13).flat();
+  const spots = [];
+  for (const [sx, sy] of [[-1, 1], [1, 1], [1, -1], [-1, -1]]) {
+    let best = null;
+    for (const [x, y] of edge) {
+      const v = (sx * (x - b.cx)) / b.w + (sy * (y - b.cy)) / b.h;
+      if (!best || v > best.v + 1e-6) best = { v, q: [x, y] };
+    }
+    if (best && spots.every((o) => Math.hypot(o[0] - best.q[0], o[1] - best.q[1]) > 20)) spots.push(best.q);
+  }
+  if (spots.length < 2) throw new Error('اللوحة صغيرة على التثبيت والجلدة — كبّر الشعار أو الاسم');
+  const BOLT = 9; // عمق الثقب المسدود
+  const mount = union(...spots.map(([x, y]) => circle(x, y, 2.8, 24)));
+  const boss = intersection(union(...spots.map(([x, y]) => circle(x, y, 7, 32))), O);
+  const glandR = 8;
+  const room = difference(offset(O, -(LIP + 1)), offset(boss, 1));
+  const led = layoutLeds({ ...p, depth: (H - 7) * 0.65 }, room);
+  if (!led.marks.length) throw new Error('اللوحة صغيرة على هذه الإضاءة — كبّرها أو اختر إضاءة أضيق');
+
+  const ring = difference(O, inner);
+  const floor = difference(O, mount);
+  const g = [
+    extrude(floor, BACK - MARK, 0),
+    extrude(difference(floor, led.marks), MARK, BACK - MARK),
+    extrude(difference(boss, mount), BOLT - BACK, BACK),
+    extrude(boss, 3, BOLT),
+  ];
+
+  // الجدار من طبقات: فيه أسفل العلبة فتحة السلك الدائرية
+  const yLow = b.minY + W / 2;
+  const slot = (x, w) => roundRect(x, yLow, w, W * 4);
+  const cz = BACK + 0.5 + glandR;
+  const cuts = [];
+  const levels = new Set([BACK]);
+  for (let i = 0; i < 32; i++) {
+    const z = cz - glandR + i * 0.5, dz = Math.abs(z + 0.25 - cz);
+    cuts.push([z, z + 0.5, slot(fx, 2 * Math.sqrt(glandR * glandR - dz * dz))]);
+    levels.add(z); levels.add(z + 0.5);
+  }
+  const lipZ = seat - 4 - (LIP - W); // بداية الميل
+  const zs = [...levels].filter((z) => z < lipZ).concat(lipZ).sort((x, y) => x - y);
+  for (let i = 0; i < zs.length - 1; i++) {
+    const m = (zs[i] + zs[i + 1]) / 2;
+    const c = cuts.filter(([a, e]) => m > a && m < e).map((k) => k[2]);
+    g.push(extrude(c.length ? difference(ring, union(...c)) : ring, zs[i + 1] - zs[i], zs[i]));
+  }
+
+  // الحافة الداخلية: تميل 45 درجة، ثم طبقة الثقوب، ثم مجرى الجلدة
+  const groove = difference(offset(O, -12.2), offset(O, -15.4));
+  const { points: screws, total } = around(components(offset(O, -7.6))[0][0], 75);
+  const holes = (r) => union(...screws.map(([x, y]) => circle(x, y, r, 24)));
+  const pilot = holes(2.1);
+  for (let t = 0; t < LIP - W; t += 0.5) {
+    const z = lipZ + t, shelf = difference(O, offset(O, -(W + t + 0.5)));
+    g.push(extrude(z >= seat - 8 ? difference(shelf, pilot) : shelf, 0.5, z));
+  }
+  const rim = difference(O, open, pilot);
+  g.push(extrude(rim, 2, seat - 4), extrude(difference(rim, groove), 2, seat - 2));
+
+  // حول الوجه: جدار فيه فتحات في الأسفل يخرج منها ماء الوجه (كلها خارج الجلدة)
+  const spread = Math.min(b.w * 0.25, 45);
+  const drains = [fx - spread, fx + spread].map((x) => {
+    let y = b.minY;
+    while (y < b.cy && !inside(O, [x, y])) y += 0.5;
+    return roundRect(x, y + 1, 8, 16);
+  });
+  g.push(extrude(difference(ring, union(slot(fx, 8), ...drains)), FACE, seat));
+
+  // الوجه: أبيض يمرّر الضوء، وعليه إطار وشعار بمستوى السطح
+  const F = offset(O, -(W + 0.5));
+  const thru = holes(1.7), head = holes(3.3);
+  const body = difference(F, thru);
+  const frame = difference(F, open, head);
+  const fz = seat + FACE - INLAY;
+  const parts = [{ name: 'العلبة', color: p.wallColor, cover: true, geometry: merge(g), group: 0, groupName: 'العلبة' }];
+  const face = { cover: true, group: 1, groupName: 'الوجه', place: [0, -(b.h + 10), -seat] };
+  parts.push({ ...face, name: 'الوجه المضيء', color: p.faceColor, geometry: merge([extrude(body, FACE - 1.8, seat), extrude(difference(F, head), 1.8 - INLAY, fz - (1.8 - INLAY)), extrude(difference(open, art), INLAY, fz)]) });
+  parts.push({ ...face, name: 'الإطار', color: p.wallColor, geometry: extrude(frame, INLAY, fz) });
+  let taken = [];
+  for (const l of layers) {
+    const sh = intersection(difference(l.shape, taken), open);
+    taken = union(taken, l.shape);
+    if (sh.length) parts.push({ ...face, name: 'الشعار', color: l.color, geometry: extrude(sh, INLAY, fz) });
+  }
+  // أقدام التثبيت: طرف يُربط بالعلبة من الخلف، وطرف يخرج عن حدّها ويُثبَّت على الحائط
+  const feet = spots.map(([x, y], i) => {
+    // الاتجاه إلى الخارج: يميناً أو يساراً، والأقدام لا تلمس مدخل السلك في الأسفل
+    const dx = Math.sign(x - b.cx) || 1;
+    let ex = x;
+    while (inside(O, [ex, y]) && Math.abs(ex - x) < 60) ex += dx;
+    const ox = ex + dx * 11;
+    const bar = union(circle(x, y, 10, 32), circle(ox, y, 10, 32), roundRect((x + ox) / 2, y, Math.abs(ox - x), 20));
+    const wallHole = circle(ox, y, 2.5, 24);
+    // رأس برغي العلبة غاطس من جهة الحائط
+    const geometry = merge([extrude(difference(bar, circle(x, y, 4.4, 24), wallHole), 3, -5), extrude(difference(bar, circle(x, y, 2.2, 24), wallHole), 2, -2)]);
+    // place = مكان القطعة في ملف الطباعة: كل قطعة وحدها على السرير
+    const place = [b.maxX + 45 - (x + ox) / 2, b.minY + 12 + i * 25 - y, 5];
+    return { name: 'أقدام التثبيت', color: p.wallColor, geometry, group: 2 + i, groupName: 'أقدام التثبيت', place };
+  });
+  parts.push(...feet);
+
+  describe(parts, { ...p, power: 'wire' }, led, BACK - MARK, 1);
+  parts.info.push({ label: 'جلدة سيليكون 3 مم', value: ((total - 2 * Math.PI * 6.2) / 1000).toFixed(2), unit: 'متر' }, { label: 'براغي M3', value: screws.length, unit: 'قطعة' }, { label: 'براغي M4', value: spots.length, unit: 'قطعة' });
+  parts.tips.unshift(
+    ...(scale < 0.99 ? [{ warn: true, text: 'صغّرنا الاسم أو الشعار حتى تتّسع اللوحة على سرير 30 سم.' }] : []),
+    { warn: true, text: 'للشمس والمطر اطبعها بخيط ASA. خيط PLA يلين في الشمس، وABS يصفرّ مع الوقت.' },
+    { text: 'من الأمام: ضع جلدة سيليكون قطرها 3 مم في المجرى والصق طرفيها، وصواميل نحاسية M3 في ثقوب الحافة، ثم شدّ الوجه بالبراغي بالتساوي.' },
+    { text: 'من الخلف: الظهر مغلق ولا يخرقه أي برغي. ضع صواميل نحاسية M4 في الثقوب الأربعة، واربط بها أقدام التثبيت، ثم ثبّت الأقدام على الحائط.' },
+    { text: 'السلك: ركّب مدخل سلك محكماً مقاس PG9 مع جلدته في الفتحة السفلية، فهي الفتحة الوحيدة في العلبة.' },
+    { text: 'اطبع العلبة بأربعة جدران على الأقل حتى لا يتسرّب الماء بين الطبقات، وجرّبها برشّ الماء قبل تركيب الكهرباء.' },
+  );
   return parts;
 }
 
