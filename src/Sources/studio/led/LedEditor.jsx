@@ -17,6 +17,7 @@ import { POINT_LEDS, CAVITY_LEDS, POWERS, isBattery, powerOptions } from '../lib
 import { loadModelFile, MAX_BYTES } from '../split/load.js';
 import { runLedCut } from './run.js';
 import LedViewer from './LedViewer.jsx';
+import GuideVideo from '../components/GuideVideo.jsx';
 import { plan, DIRS, r1 } from './plan.js';
 import { LED_TOOL } from './meta.js';
 import { useT } from '../i18n/index.js';
@@ -202,6 +203,7 @@ export default function LedEditor({ config }) {
       <aside className="sd-panel">
         <Link className="sd-back" to="/studio">{tx('← All templates', '→ كل الأدوات')}</Link>
         <h1>{toolName}</h1>
+        <GuideVideo toolId={LED_TOOL.id} title={toolName} />
         <p className="sd-muted">
           {tx('Upload your model, click where the LEDs go or add a pocket underneath, choose the power, and download a file ready to print with every hole and wire channel.',
             'ارفع مجسّمك، واضغط على أماكن الـLED أو أضف تجويفاً من الأسفل، واختر مصدر الكهرباء، ثم نزّل ملفاً جاهزاً للطباعة فيه كل الفتحات ومجاري الأسلاك.')}
@@ -290,7 +292,7 @@ export default function LedEditor({ config }) {
                   {powerOptions().map((o) => <option key={o.value} value={o.value}>{tr(o.label)}</option>)}
                 </select>
               </div>
-              {s.power === 'wire' && num('wireD', 3, 8, 0.5, 'mm', tx('Wire hole size', 'قطر تقب الشريط'))}
+              {s.power === 'wire' && num('wireD', 3, 8, 0.5, 'mm', tx('Wire hole size', 'قطر ثقب الشريط'))}
               {s.power !== 'none' && (
                 <div className="sd-field">
                   <label htmlFor="led-dir">{tx('Comes out at the', 'يخرج من جهة')}</label>

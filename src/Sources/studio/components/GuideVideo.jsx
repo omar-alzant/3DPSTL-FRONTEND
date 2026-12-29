@@ -7,6 +7,7 @@ import { useLang } from '../../i18n/LanguageContext';
 
 const GUIDES = {
   'lit-name': { sec: 63 },
+  'led-model': { sec: 53 },
 };
 
 const useGuide = (name) => {

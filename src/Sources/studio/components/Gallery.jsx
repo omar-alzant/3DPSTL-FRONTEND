@@ -56,11 +56,12 @@ export default function Gallery({ config }) {
           <Link className="sd-btn sd-ghost" to="/tools">{tx('Free tools', 'أدوات مجانية')}</Link>
         </div>
       </section>
-      {(isToolEnabled(config, 'lit-name') || isToolEnabled(config, SPLIT_TOOL.id)) && (
+      {['lit-name', LED_TOOL.id, SPLIT_TOOL.id].some((id) => isToolEnabled(config, id)) && (
         <section className="sd-guides">
           <h2 className="sd-section-title">{tx('Video guides', 'فيديوهات تعليمية')}</h2>
           <div className="sd-guides-row">
             {litName && isToolEnabled(config, litName.id) && <GuideCard file="lit-name" toolId={litName.id} title={tr(litName.name)} />}
+            {isToolEnabled(config, LED_TOOL.id) && <GuideCard file="led-model" toolId={LED_TOOL.id} title={tx(LED_TOOL.name, LED_TOOL.nameAr)} />}
             {isToolEnabled(config, SPLIT_TOOL.id) && <GuideCard file="split" toolId={SPLIT_TOOL.id} title={tx(SPLIT_TOOL.name, SPLIT_TOOL.nameAr)} />}
           </div>
         </section>
@@ -107,7 +108,7 @@ export default function Gallery({ config }) {
           <div>
             <span className="sd-chip">{tx('New', 'جديد')}</span>
             <h3>{tx(LED_TOOL.name, LED_TOOL.nameAr)}</h3>
-            <p>{tx('Upload your STL, 3MF or OBJ and add LEDs: click where they go or hollow a pocket underneath, with channels for the wires and a wire hole, USB-C or battery box.', 'ارفع ملف STL أو 3MF أو OBJ وأضف إليه الإضاءة: اضغط على أماكن الـLED أو جوّف مكاناً من الأسفل، مع مجارٍ للأسلاك وتقب للشريط أو مدخل USB-C أو خانة بطارية.')}</p>
+            <p>{tx('Upload your STL, 3MF or OBJ and add LEDs: click where they go or hollow a pocket underneath, with channels for the wires and a wire hole, USB-C or battery box.', 'ارفع ملف STL أو 3MF أو OBJ وأضف إليه الإضاءة: اضغط على أماكن الـLED أو جوّف مكاناً من الأسفل، مع مجارٍ للأسلاك وثقب للشريط أو مدخل USB-C أو خانة بطارية.')}</p>
           </div>
         </Link>
       )}

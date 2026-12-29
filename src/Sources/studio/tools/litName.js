@@ -5,7 +5,7 @@
 //  • لوحة مضيئة من الخلف: لوحة مغلقة من الأمام عليها الشعار أو الاسم بالألوان، والضوء يخرج من خلفها على الحائط.
 //    الشعار مدموج بمستوى الوجه (وليس بارزاً) حتى تُطبع والوجه على السرير بلا دعامات.
 //  • اسم على قاعدة مضيئة: الاسم يقف في شقّ فوق قاعدة مجوّفة فيها الإضاءة، والكهرباء من ظهر القاعدة.
-// الكهرباء حسب اختيار الزبون: تقب شريط، مدخل USB-C، أو خانة بطارية بغطاء.
+// الكهرباء حسب اختيار الزبون: ثقب شريط، مدخل USB-C، أو خانة بطارية بغطاء.
 import { textBox } from '../lib/fonts.js';
 import { union, difference, intersection, offset, circle, roundRect, bounds2, components, inside, extrude, merge } from '../lib/geo.js';
 import { bridges } from './initialSign.js';
@@ -57,7 +57,7 @@ function layoutLeds(p, inner) {
   return { light, marks, count: pcs.length, pieces: 0, metres: 0, watts: pcs.length * (p.light === 'module' ? p.modWatt : light.watt), volts: p.light === 'module' ? 12 : p.light === 'ws2812' ? 5 : 3 };
 }
 
-/** أماكن قريبة من الجدار وبعيدة عن الـLED (لأعمدة التثبيت أو تقب الشريط) */
+/** أماكن قريبة من الجدار وبعيدة عن الـLED (لأعمدة التثبيت أو ثقب الشريط) */
 function clearSpots(region, marks, n, apart) {
   const pts = [];
   for (const c of region)
@@ -167,7 +167,7 @@ function powerBox(kind, ox, oy) {
   const out = roundRect(ox, oy, lx + 2 * W, ly + 2 * W, 3);
   const cav = roundRect(ox, oy, lx, ly, 1.5);
   const ring = difference(out, cav);
-  // USB-C في جهة، وتقب الشريط في الجهة المقابلة
+  // USB-C في جهة، وثقب الشريط في الجهة المقابلة
   const holes = [roundRect(ox + lx / 2 + W / 2, oy, W * 3, 5.5)];
   if (kind === 'usbc') holes.push(roundRect(ox - lx / 2 - W / 2, oy, W * 3, P.open[0]));
   const z0 = kind === 'usbc' ? 2.4 : lz / 2 - 2.75, z1 = kind === 'usbc' ? 2.4 + P.open[1] : lz / 2 + 2.75;
@@ -179,7 +179,7 @@ function powerBox(kind, ox, oy) {
 export default {
   id: 'lit-name',
   name: 'اسم أو شعار مضيء',
-  description: 'اسمك أو شعارك مضيئاً بشريط LED: ضوء من الأمام، أو ضوء من الخلف على الحائط والشعار في الأمام، أو على قاعدة مضيئة. مع تقب للشريط أو مدخل USB-C أو خانة بطارية.',
+  description: 'اسمك أو شعارك مضيئاً بشريط LED: ضوء من الأمام، أو ضوء من الخلف على الحائط والشعار في الأمام، أو على قاعدة مضيئة. مع ثقب للشريط أو مدخل USB-C أو خانة بطارية.',
   category: 'ديكور',
   params: [
     { key: 'source', label: 'المحتوى', type: 'select', default: 'text', options: [
@@ -220,7 +220,7 @@ export default {
     { key: 'faceT', label: 'سماكة الوجه الأبيض', type: 'number', min: 0.6, max: 2.4, step: 0.2, unit: 'مم', default: 1.2, group: 'الإضاءة', help: 'أرقّ = ضوء أقوى، وأسمك = ضوء أنعم', show: (p) => p.style === 'front' },
 
     { key: 'power', label: 'الكهرباء', type: 'select', default: 'wire', group: 'الكهرباء', options: powerOptions() },
-    { key: 'wireD', label: 'قطر تقب الشريط', type: 'number', min: 3, max: 8, step: 0.5, unit: 'مم', default: 5, group: 'الكهرباء', show: (p) => p.power === 'wire' && (p.style === 'front' || p.style === 'base') },
+    { key: 'wireD', label: 'قطر ثقب الشريط', type: 'number', min: 3, max: 8, step: 0.5, unit: 'مم', default: 5, group: 'الكهرباء', show: (p) => p.power === 'wire' && (p.style === 'front' || p.style === 'base') },
 
     { key: 'wallColor', label: 'لون الجدران', type: 'color', default: '#1d1d1f', group: 'الألوان' },
     { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: (p) => p.style === 'panel' },
@@ -267,7 +267,7 @@ export default {
           const holes = components(U).flatMap((c) => clearSpots(offset(offset(c, -W), -(wr + 0.6)), marks, 1, 1)).map(([x, y]) => circle(x, y, wr, 24));
           if (holes.length) back = difference(back, union(...holes));
         }
-        // LED عادي: تقب كامل حتى تخرج أرجله من الخلف
+        // LED عادي: ثقب كامل حتى تخرج أرجله من الخلف
         if (p.light === 'led5' && marks.length) back = difference(back, marks);
         const g = [extrude(back, backT - MARK, 0), extrude(difference(back, marks), MARK, backT - MARK), extrude(ring, D, backT)];
         parts.push({ name: 'الجدران والظهر', color: p.wallColor, cover: true, geometry: merge(g), ...grp });
