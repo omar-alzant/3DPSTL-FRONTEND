@@ -1280,8 +1280,8 @@ export const EN = {
  "منفذ USB يعطي 5 فولت. استعمل شريط 5 فولت أو محوّلاً رافعاً إلى 12 فولت.": "USB gives 5 V. Use a 5 V strip, or a step-up converter to 12 V.",
  "اطبعها والوجه على السرير، فلا تحتاج دعامات.": "Print it face down, so it needs no supports.",
  "المعاينة تعرض الاسم مجمّعاً. افتح ملف 3MF واختر «ترتيب تلقائي»، فكل حرف قطعة وحده.": "The preview shows the name put together. Open the 3MF and use “Auto arrange”: every letter is its own piece.",
- "كل حرف قطعة منفصلة (للوحات الكبيرة)": "Every letter separate (for big signs)",
- "يسمح باسم أعرض من سرير الطابعة. الحروف العربية المتّصلة تبقى قطعة واحدة": "Lets the name be wider than the print bed. Joined Arabic letters stay one piece",
+ "حروف منفصلة": "Separate letters",
+ "للوحات الكبيرة: يسمح باسم أعرض من سرير الطابعة. الحروف العربية المتّصلة تبقى قطعة واحدة": "For big signs: lets the name be wider than the print bed. Joined Arabic letters stay one piece",
  "توزيع الإضاءة": "LED spacing",
  "خفيف": "Light",
  "قوي": "Strong",
@@ -1292,6 +1292,6 @@ export const EN = {
  "قدرة القطعة": "Module power",
  "قِس قطعة الـLED التي لديك": "Measure the LED module you have",
  "أحد الأجزاء أكبر من سرير الطابعة (30 سم) — صغّر الارتفاع أو اختر خطاً بحروف منفصلة": "One piece is bigger than the print bed (30 cm) — lower the height or pick a font with separate letters",
- "الاسم أكبر من سرير الطابعة — صغّره أو فعّل «كل حرف قطعة منفصلة»": "The name is bigger than the print bed — make it smaller or turn on “Every letter separate”",
+ "الاسم أكبر من سرير الطابعة — صغّره أو فعّل «حروف منفصلة»": "The name is bigger than the print bed — make it smaller or turn on “Separate letters”",
  "بعض الأجزاء (مثل النقاط) لا تتّسع لهذا الـLED وستبقى معتمة. كبّر الحروف أو زِد «تسمين الحروف» أو اختر إضاءة أضيق.": "Some parts (such as dots) are too small for this LED and will stay dark. Make the letters bigger, raise “Thicken letters” or pick narrower lighting.",
 };

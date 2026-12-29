@@ -184,7 +184,7 @@ export default {
   params: [
     { key: 'source', label: 'المحتوى', type: 'select', default: 'text', options: [
       { value: 'text', label: 'اسم' }, { value: 'logo', label: 'شعار' }, { value: 'both', label: 'شعار مع اسم' }] },
-    { key: 'text', label: 'الاسم', type: 'text', default: 'نور', maxLength: 14, show: (p) => p.source !== 'logo' },
+    { key: 'text', label: 'الاسم', type: 'text', default: 'سما', maxLength: 14, show: (p) => p.source !== 'logo' },
     { key: 'font', label: 'الخط', type: 'font', sample: ['text'], default: 'lalezar', show: (p) => p.source !== 'logo' },
     { key: 'logo', label: 'الشعار', type: 'image', default: '', samplePic: 'drawing', maxSize: 600, show: (p) => p.source !== 'text' },
     { key: 'bgTol', label: 'حساسية إزالة خلفية الصور', type: 'number', min: 5, max: 120, step: 1, default: 40, show: (p) => p.source !== 'text' },
@@ -201,8 +201,8 @@ export default {
     { key: 'logoColors', label: 'ألوان الشعار', type: 'number', min: 1, max: 4, step: 1, default: 3, show: (p) => p.style === 'panel' && p.source !== 'text',
       help: '1 = لون واحد من اختيارك، أو حتى 4 ألوان مأخوذة من الصورة' },
     { key: 'height', label: 'ارتفاع الحروف', type: 'number', min: 30, max: 300, step: 1, unit: 'مم', default: 80, show: (p) => p.source !== 'logo' },
-    { key: 'separate', label: 'كل حرف قطعة منفصلة (للوحات الكبيرة)', type: 'checkbox', default: false, show: (p) => p.style === 'front' || p.style === 'halo',
-      help: 'يسمح باسم أعرض من سرير الطابعة. الحروف العربية المتّصلة تبقى قطعة واحدة' },
+    { key: 'separate', label: 'حروف منفصلة', type: 'checkbox', default: false, show: (p) => p.style === 'front' || p.style === 'halo',
+      help: 'للوحات الكبيرة: يسمح باسم أعرض من سرير الطابعة. الحروف العربية المتّصلة تبقى قطعة واحدة' },
     { key: 'grow', label: 'تسمين الحروف', type: 'number', min: 0, max: 8, step: 0.5, unit: 'مم', default: 2, help: 'يعرّض الحروف لتتّسع للإضاءة داخلها', show: (p) => p.style !== 'panel' },
     { key: 'depth', label: 'عمق الحروف', type: 'number', min: 12, max: 60, step: 1, unit: 'مم', default: 25, show: (p) => p.style !== 'base' },
     { key: 'gap', label: 'البُعد عن الحائط', type: 'number', min: 6, max: 40, step: 1, unit: 'مم', default: 15, show: (p) => p.style === 'halo' || p.style === 'panel' },
@@ -249,7 +249,7 @@ export default {
     const comps = components(L);
     const units = p.separate ? comps : [L];
     if (units.some((u) => { const b = bounds2(u); return b.w > BED || b.h > BED; }))
-      throw new Error(p.separate ? 'أحد الأجزاء أكبر من سرير الطابعة (30 سم) — صغّر الارتفاع أو اختر خطاً بحروف منفصلة' : 'الاسم أكبر من سرير الطابعة — صغّره أو فعّل «كل حرف قطعة منفصلة»');
+      throw new Error(p.separate ? 'أحد الأجزاء أكبر من سرير الطابعة (30 سم) — صغّر الارتفاع أو اختر خطاً بحروف منفصلة' : 'الاسم أكبر من سرير الطابعة — صغّره أو فعّل «حروف منفصلة»');
 
     const parts = [];
     units.forEach((U, i) => {

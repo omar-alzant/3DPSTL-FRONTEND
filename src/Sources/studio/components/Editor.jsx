@@ -12,6 +12,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useLang } from '../../i18n/LanguageContext';
 import { useT } from '../i18n/index.js';
 import ParamPanel from './ParamPanel.jsx';
+import GuideVideo from './GuideVideo.jsx';
 import Viewer from './Viewer.jsx';
 import OrderDialog from './OrderDialog.jsx';
 import { loadPalette, snapColors, setStockPalette } from '../lib/palette.js';
@@ -175,6 +176,7 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
         <Link className="sd-back" to="/studio">{tx('← All templates', '→ كل الأدوات')}</Link>
         {orderId && <div className="sd-order-tag">{tx('Order', 'طلب رقم')} <b dir="ltr">{orderId}</b> — {tx('every downloaded file carries this number', 'كل الملفات المنزّلة تحمل هذا الرقم')}</div>}
         <h1>{t(tool.name)}</h1>
+        <GuideVideo toolId={tool.id} title={t(tool.name)} />
         <p className="sd-muted">{t(tool.description)}</p>
         <ParamPanel tool={tool} params={params} onChange={onChange} palette={palette} isAdmin={isAdmin} />
         <button className="sd-btn sd-link" onClick={() => setParams(defaults(tool))}>{tx('Reset', 'إعادة الضبط')}</button>
