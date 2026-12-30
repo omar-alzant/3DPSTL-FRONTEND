@@ -220,10 +220,14 @@ export async function restorePictures(params) {
   const out = { ...params };
   for (const [k, v] of Object.entries(out)) {
     if (isShared(v)) {
-      try {
-        const r = await fetch(v);
-        out[k] = r.ok ? await toDataURL(await r.blob()) : '';
-      } catch { out[k] = ''; }
+      out[k] = '';
+      // محاولة ثانية إن انقطع الاتصال
+      for (let i = 0; i < 2 && !out[k]; i++) {
+        try {
+          const r = await fetch(v);
+          if (r.ok) out[k] = await toDataURL(await r.blob());
+        } catch { /* نعيد المحاولة */ }
+      }
     }
   }
   return out;
@@ -240,11 +244,13 @@ function compact(params, base) {
   }
   return out;
 }
+// اسم الملف كما يعيده الخادم: img/<hash>.png — بلا «..» ولا مسار آخر
+const PIC_KEY = /^(?:[\w-]+\/)?[\w-]+\.\w+$/;
 const expand = (obj) => {
   if (!obj || typeof obj !== 'object') return obj;
   const out = { ...obj };
   for (const [k, v] of Object.entries(out))
-    if (typeof v === 'string' && v.startsWith(SHORT_PIC) && SHARE_PREFIX && /^[\w.-]+$/.test(v.slice(SHORT_PIC.length))) out[k] = SHARE_PREFIX + v.slice(SHORT_PIC.length);
+    if (typeof v === 'string' && v.startsWith(SHORT_PIC) && SHARE_PREFIX && PIC_KEY.test(v.slice(SHORT_PIC.length))) out[k] = SHARE_PREFIX + v.slice(SHORT_PIC.length);
   return out;
 };
 export const designPath = (toolId, params, base) => {

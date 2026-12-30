@@ -234,6 +234,7 @@ export default {
     { key: 'wireD', label: 'قطر ثقب الشريط', type: 'number', min: 3, max: 8, step: 0.5, unit: 'مم', default: 5, group: 'الكهرباء', show: (p) => p.power === 'wire' && (p.style === 'front' || p.style === 'base') },
 
     { key: 'wallColor', label: 'لون الجدران', type: 'color', default: '#1d1d1f', group: 'الألوان' },
+    { key: 'frameColor', label: 'لون الإطار حول الوجه', type: 'color', default: '#1d1d1f', group: 'الألوان', show: (p) => p.style === 'outdoor', help: 'كلون الجزء المضيء = لوحة بلا إطار ظاهر' },
     { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: isPanel },
     { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || p.style === 'outdoor', help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
   ],
@@ -536,7 +537,7 @@ function buildOutdoor(p, layers0) {
   const parts = [{ name: 'العلبة', color: p.wallColor, cover: true, geometry: merge(g), group: 0, groupName: 'العلبة', plate: 1, settings: { wall_loops: 4 } }];
   const face = { cover: true, group: 1, groupName: 'الوجه', plate: 2, settings: { wall_loops: 4, sparse_infill_density: '100%' }, place: [0, -(b.h + 10), -seat] };
   parts.push({ ...face, name: 'الوجه المضيء', color: p.faceColor, geometry: merge([extrude(body, FACE - 1.8, seat), extrude(difference(F, head), 1.8 - INLAY, fz - (1.8 - INLAY)), extrude(difference(open, art), INLAY, fz)]) });
-  parts.push({ ...face, name: 'الإطار', color: p.wallColor, geometry: extrude(frame, INLAY, fz) });
+  parts.push({ ...face, name: 'الإطار', color: p.frameColor, geometry: extrude(frame, INLAY, fz) });
   let taken = [];
   for (const l of layers) {
     const sh = intersection(difference(l.shape, taken), open);

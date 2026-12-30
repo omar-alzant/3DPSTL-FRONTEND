@@ -1298,6 +1298,8 @@ export const EN = {
  "جلدة TPU": "TPU seal",
  "جلدة TPU مطبوعة": "Printed TPU seal",
  "من الأمام: اطبع الجلدة بخيط TPU لين (95A أو ألين) وضعها في المجرى والشفة الرفيعة إلى الأعلى مع القليل من شحم السيليكون، وصواميل نحاسية M3 في ثقوب الحافة، ثم شدّ البراغي بالتساوي.": "Front: print the seal in soft TPU (95A or softer), lay it in the groove with the thin lip facing up and a little silicone grease, press M3 brass inserts into the rim holes, then tighten the screws evenly.",
+ "لون الإطار حول الوجه": "Frame colour around the face",
+ "كلون الجزء المضيء = لوحة بلا إطار ظاهر": "Same as the lit part = no visible frame",
  "طول شريط الـLED": "LED strip length",
  "متر": "m",
  "عدد قطع الـLED": "Number of LEDs",

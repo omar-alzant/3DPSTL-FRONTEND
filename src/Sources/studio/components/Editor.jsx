@@ -19,7 +19,7 @@ import { loadPalette, snapColors, setStockPalette } from '../lib/palette.js';
 import { forBuild } from '../lib/samples.js';
 import { fitParams } from '../lib/limits.js';
 
-export default function Editor({ tool, initial, config, orderId, downloadId }) {
+export default function Editor({ tool, initial, picLost, config, orderId, downloadId }) {
   const { token, isAdmin } = useAuth();
   const { tx, lang } = useLang();
   const t = useT();
@@ -175,6 +175,7 @@ export default function Editor({ tool, initial, config, orderId, downloadId }) {
       <aside className="sd-panel">
         <Link className="sd-back" to="/studio">{tx('← All templates', '→ كل الأدوات')}</Link>
         {orderId && <div className="sd-order-tag">{tx('Order', 'طلب رقم')} <b dir="ltr">{orderId}</b> — {tx('every downloaded file carries this number', 'كل الملفات المنزّلة تحمل هذا الرقم')}</div>}
+        {picLost && <div className="sd-order-tag" role="alert">{tx('We couldn’t load the picture from this link. The one shown is a sample: reload the page, or upload the picture again.', 'تعذّر تحميل الصورة من هذا الرابط، والظاهرة هنا صورة تجريبية. أعد تحميل الصفحة أو ارفع الصورة من جديد.')}</div>}
         <h1>{t(tool.name)}</h1>
         <GuideVideo toolId={tool.id} title={t(tool.name)} />
         <p className="sd-muted">{t(tool.description)}</p>

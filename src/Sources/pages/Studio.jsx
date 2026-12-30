@@ -29,7 +29,10 @@ function LinkedEditor({ tool, initial, ...rest }) {
     return () => { alive = false; };
   }, [clean, needs]);
   if (needs && !restored) return <div className="sd-loading-link">{tx('Opening the design…', 'جارٍ فتح التصميم…')}</div>;
-  return <Editor tool={tool} initial={needs ? restored : clean} {...rest} />;
+  // صورة كانت في الرابط ولم تصل: نقول ذلك بدل عرض الصورة التجريبية بصمت
+  const ready = needs ? restored : clean;
+  const picLost = !!initial && tool.params.some((p) => p.type === 'image' && initial[p.key] && !ready[p.key]);
+  return <Editor tool={tool} initial={ready} picLost={picLost} {...rest} />;
 }
 
 // صفحة Studio: معرض الأدوات على /studio والمحرّر على /studio/:toolId (و ?d=… لتصميم محفوظ)
