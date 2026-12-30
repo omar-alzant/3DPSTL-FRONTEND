@@ -30,13 +30,16 @@ export function exportSTL(parts, name) {
 export function exportSTLByColor(parts, name) {
   const byColor = new Map();
   for (const p of parts) {
-    if (!byColor.has(p.color)) byColor.set(p.color, { label: p.name, list: [] });
-    byColor.get(p.color).list.push(p.geometry);
+    // نفس اللون بخامة أخرى (مثل جلدة TPU) = ملف لحاله
+    const k = filKey(p);
+    if (!byColor.has(k)) byColor.set(k, { label: p.name, list: [] });
+    byColor.get(k).list.push(p.geometry);
   }
   const files = {};
   let i = 1;
-  for (const [color, { label, list }] of byColor) {
-    files[`${slug(name)}-${i++}-${slug(label)}-${color.replace('#', '')}.stl`] = new Uint8Array(stl(merge(list)).buffer);
+  for (const [k, { label, list }] of byColor) {
+    const [color, mat] = k.split('|');
+    files[`${slug(name)}-${i++}-${slug(label)}-${color.replace('#', '')}${mat === 'PLA' ? '' : `-${mat}`}.stl`] = new Uint8Array(stl(merge(list)).buffer);
   }
   download(zipSync(files), `${slug(name)}-colors.zip`, 'application/zip');
 }
@@ -231,7 +234,7 @@ export function buildBambu3MF(parts, name) {
       const g = merge(list);
       g.computeBoundingBox();
       box.union(g.boundingBox);
-      meshes.push({ ...meshXml(g), group: gk, color: c, label });
+      meshes.push({ ...meshXml(g), group: gk, color: c, label, bounds: g.boundingBox.clone() });
     }
   }
   const M = meshes.length;
@@ -240,12 +243,29 @@ export function buildBambu3MF(parts, name) {
     id: M + 1 + gi,
     name: (parts.find((p) => (p.group ?? 0) === gk && p.groupName)?.groupName) || name,
     meshes: meshes.map((m, i) => ({ ...m, id: i + 1 })).filter((m) => m.group === gk),
+    // p.plate = رقم الصفيحة (1 إن لم يُحدَّد)، وp.settings = إعدادات طباعة لهذا الكائن وحده
+    plate: parts.find((p) => (p.group ?? 0) === gk && p.plate)?.plate || 1,
+    settings: Object.assign({}, ...parts.filter((p) => (p.group ?? 0) === gk && p.settings).map((p) => p.settings)),
   }));
+  const plates = Math.max(...groups.map((g) => g.plate));
   const title = xml(name);
   const today = new Date().toISOString().slice(0, 10);
   // وسط سرير A1 (256×256) والقاعدة على z = 0 (نفس الإزاحة لكل الكائنات فيبقى ترتيبها)
   const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2;
-  const T = `1 0 0 0 1 0 0 0 1 ${(128 - cx).toFixed(4)} ${(128 - cy).toFixed(4)} ${(-box.min.z).toFixed(4)}`;
+  const one = `1 0 0 0 1 0 0 0 1 ${(128 - cx).toFixed(4)} ${(128 - cy).toFixed(4)} ${(-box.min.z).toFixed(4)}`;
+  // أكثر من صفيحة: Bambu/Orca يرتّبانها شبكةً، والمسافة بينها 1.2 من عرض السرير
+  const cols = Math.ceil(Math.sqrt(plates));
+  const place = (g) => {
+    if (plates === 1) return one;
+    const k = g.plate - 1, c = g.boxOfPlate;
+    return `1 0 0 0 1 0 0 0 1 ${(128 + (k % cols) * 307.2 - (c.min.x + c.max.x) / 2).toFixed(4)} ${(128 - Math.floor(k / cols) * 307.2 - (c.min.y + c.max.y) / 2).toFixed(4)} ${(-c.min.z).toFixed(4)}`;
+  };
+  const plateBox = new Map();
+  for (const g of groups) {
+    if (!plateBox.has(g.plate)) plateBox.set(g.plate, new THREE.Box3());
+    g.boxOfPlate = plateBox.get(g.plate);
+    g.meshes.forEach((m) => g.boxOfPlate.union(m.bounds));
+  }
   const ns =
     'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"';
 
@@ -269,7 +289,7 @@ ${g.meshes.map((m) => `    <component p:path="/3D/Objects/object_1.model" object
   </object>`)
     .join('\n');
   const items = groups
-    .map((g, gi) => `  <item objectid="${g.id}" p:UUID="${uuid(0x20000 + gi, 2)}" transform="${T}" printable="1"/>`)
+    .map((g, gi) => `  <item objectid="${g.id}" p:UUID="${uuid(0x20000 + gi, 2)}" transform="${place(g)}" printable="1"/>`)
     .join('\n');
   const mainFile = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" ${ns}>
@@ -291,7 +311,7 @@ ${items}
     .map((g) => `  <object id="${g.id}">
     <metadata key="name" value="${xml(g.name)}"/>
     <metadata key="extruder" value="1"/>
-    <metadata face_count="${g.meshes.reduce((s, m) => s + m.faces, 0)}"/>
+${Object.entries(g.settings).map(([k, v]) => `    <metadata key="${k}" value="${xml(v)}"/>\n`).join('')}    <metadata face_count="${g.meshes.reduce((s, m) => s + m.faces, 0)}"/>
 ${g.meshes.map((m, k) => `    <part id="${k + 1}" subtype="normal_part">
       <metadata key="name" value="${xml(m.label || `color-${colors.indexOf(m.color) + 1}`)}"/>
       <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>
@@ -300,7 +320,8 @@ ${g.meshes.map((m, k) => `    <part id="${k + 1}" subtype="normal_part">
     </part>`).join('\n')}
   </object>`)
     .join('\n');
-  const instances = groups
+  const instances = (n) => groups
+    .filter((g) => g.plate === n)
     .map((g) => `    <model_instance>
       <metadata key="object_id" value="${g.id}"/>
       <metadata key="instance_id" value="0"/>
@@ -310,13 +331,13 @@ ${g.meshes.map((m, k) => `    <part id="${k + 1}" subtype="normal_part">
   const modelSettings = `<?xml version="1.0" encoding="UTF-8"?>
 <config>
 ${objSettings}
-  <plate>
-    <metadata key="plater_id" value="1"/>
-    <metadata key="plater_name" value=""/>
+${Array.from({ length: plates }, (_, i) => `  <plate>
+    <metadata key="plater_id" value="${i + 1}"/>
+    <metadata key="plater_name" value="${plates > 1 ? xml(groups.find((g) => g.plate === i + 1)?.name || '') : ''}"/>
     <metadata key="locked" value="false"/>
     <metadata key="filament_map_mode" value="Auto For Flush"/>
-${instances}
-  </plate>
+${instances(i + 1)}
+  </plate>`).join('\n')}
   <assemble>
   </assemble>
 </config>`;
