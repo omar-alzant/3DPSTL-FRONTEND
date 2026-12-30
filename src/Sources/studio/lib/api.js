@@ -257,4 +257,36 @@ export const designPath = (toolId, params, base) => {
   const d = params ? compact(params, base) : null;
   return `/studio/${toolId}${d && Object.keys(d).length ? `?d=${encodeParams(d)}` : ''}`;
 };
+// رابط قصير: التصميم يُحفظ على الخادم، والرابط يحمل رمزه فقط (‎/s/k7Qm2xAb). عند أي خطأ يبقى الرابط الطويل.
+const shortened = new Map();
+export async function shortLink(toolId, params, base) {
+  const long = designLink(toolId, params, base);
+  const d = long.split('?d=')[1];
+  if (!d) return long; // تصميم بلا تغييرات: رابطه قصير أصلاً
+  if (shortened.has(long)) return shortened.get(long);
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch(`${API}/api/studio/links`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ toolId, d }),
+      signal: ctrl.signal,
+    }).finally(() => clearTimeout(timer));
+    const { id } = await json(r, '');
+    if (!/^[A-Za-z0-9]{8}$/.test(id || '')) return long;
+    const link = `${window.location.origin}/s/${id}`;
+    shortened.set(long, link);
+    return link;
+  } catch {
+    return long;
+  }
+}
+/** { toolId, d } لرابط قصير، أو null إن لم يكن موجوداً. يرمي خطأ إن تعذّر الاتصال. */
+export async function openShortLink(id) {
+  const r = await fetch(`${API}/api/studio/links/${encodeURIComponent(id)}`);
+  if (r.status === 404) return null;
+  const out = await json(r, 'offline');
+  return out?.toolId && out?.d ? out : null;
+}
 export const designLink = (toolId, params, base) => `${window.location.origin}${designPath(toolId, params, base)}`;

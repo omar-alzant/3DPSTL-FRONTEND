@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { defaults } from '../tools/index.js';
 import { useBuild } from '../lib/useBuild.js';
 import { exportSTL, exportSTLByColor, exportBambu3MF, laidOut } from '../lib/export.js';
-import { designLink, hasPictures, withSharedPictures } from '../lib/api.js';
+import { shortLink, hasPictures, withSharedPictures } from '../lib/api.js';
 import { priceFor, printMinutes, formatMinutes, toolCredits } from '../lib/pricing.js';
 import { spendCredits, designHash } from '../lib/credits.js';
 import { useCredits } from '../../context/CreditsContext';
@@ -151,16 +151,17 @@ export default function Editor({ tool, initial, picLost, config, orderId, downlo
     if (copied === 'busy') return;
     // what a fresh design starts with (colours snapped to stock like the editor does): only changes go in the link
     const base = palette.length && !isAdmin ? snapColors(tool, defaults(tool), palette) : defaults(tool);
-    let link = designLink(tool.id, params, base);
+    setCopied('busy');
+    let full = params;
     if (hasPictures(params)) {
       // pictures are stored first, so whoever opens the link sees the whole design
-      setCopied('busy');
       try {
-        link = designLink(tool.id, await withSharedPictures(params), base);
+        full = await withSharedPictures(params);
       } catch {
         setCopied('pics'); // couldn't store them: copy the link without pictures and say so
       }
     }
+    const link = await shortLink(tool.id, full, base);
     try {
       await navigator.clipboard.writeText(link);
     } catch {

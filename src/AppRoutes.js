@@ -104,6 +104,7 @@ export default function AppRoutes() {
         <Route path="/item/:id" element={ <MainLayout> <ItemPage /> </MainLayout>} />
         <Route path="/studio" element={studioPage} />
         <Route path="/studio/:toolId" element={studioPage} />
+        <Route path="/s/:shortId" element={studioPage} />
         <Route path="/tools" element={<MainLayout><FreeTools /></MainLayout>} />
         <Route path="/private/separators" element={separatorsPage} />
         <Route path="/credits" element={<MainLayout><Credits /></MainLayout>} />

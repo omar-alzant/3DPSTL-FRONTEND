@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { getTool } from '../studio/tools/index.js';
-import { getConfig, cachedConfig, DEFAULT_CONFIG, decodeParams, hasSharedPictures, restorePictures } from '../studio/lib/api.js';
+import { getConfig, cachedConfig, DEFAULT_CONFIG, decodeParams, hasSharedPictures, restorePictures, openShortLink } from '../studio/lib/api.js';
 import { isToolEnabled } from '../studio/lib/pricing.js';
 import Gallery from '../studio/components/Gallery.jsx';
 import Editor from '../studio/components/Editor.jsx';
@@ -37,7 +37,35 @@ function LinkedEditor({ tool, initial, ...rest }) {
 
 // صفحة Studio: معرض الأدوات على /studio والمحرّر على /studio/:toolId (و ?d=… لتصميم محفوظ)
 export default function Studio() {
-  const { toolId } = useParams();
+  const { shortId } = useParams();
+  return shortId ? <ShortLink key={shortId} id={shortId} /> : <StudioPage />;
+}
+
+// رابط قصير /s/<رمز>: نجلب التصميم ونفتحه، ويبقى العنوان قصيراً في المتصفح
+function ShortLink({ id }) {
+  const { tx, dir, lang } = useLang();
+  const [state, setState] = useState('loading'); // 'loading' | 'missing' | 'offline' | { toolId, d }
+  useEffect(() => {
+    let alive = true;
+    openShortLink(id).then((x) => alive && setState(x || 'missing')).catch(() => alive && setState('offline'));
+    return () => { alive = false; };
+  }, [id]);
+  if (typeof state === 'object') return <StudioPage shared={state} />;
+  return (
+    <div className="studio" dir={dir} lang={lang}>
+      <div className="sd-loading-link" role="status">
+        {state === 'loading' && tx('Opening the design…', 'جارٍ فتح التصميم…')}
+        {state === 'missing' && tx('This link doesn’t exist. Check that you copied all of it.', 'هذا الرابط غير موجود. تأكّد من نسخه كاملاً.')}
+        {state === 'offline' && tx('We couldn’t open the design. Check your connection and reload the page.', 'تعذّر فتح التصميم. تحقّق من الاتصال وأعد تحميل الصفحة.')}
+        {state !== 'loading' && <p><Link className="sd-btn" to="/studio">{tx('Go to the Studio', 'إلى الاستوديو')}</Link></p>}
+      </div>
+    </div>
+  );
+}
+
+function StudioPage({ shared }) {
+  const { toolId: routeTool } = useParams();
+  const toolId = shared ? shared.toolId : routeTool;
   const { dir, lang } = useLang();
   const [search] = useSearchParams();
   const location = useLocation();
@@ -59,7 +87,7 @@ export default function Studio() {
   const hidden = tool && !isToolEnabled(config, tool.id) && !location.state?.params;
   if ((toolId && !tool && !isSplit && !isPlate && !isLed) || hidden || (isSplit && !isToolEnabled(config, SPLIT_TOOL.id)) || (isPlate && !isToolEnabled(config, PLATE_TOOL.id)) || (isLed && !isToolEnabled(config, LED_TOOL.id))) return <Navigate to="/studio" replace />;
 
-  const d = search.get('d');
+  const d = shared ? shared.d : search.get('d');
   // من لوحة الإدارة نمرّر الإعدادات كاملة (مع الشعار) عبر state بدل الرابط
   const initial = location.state?.params || (d ? decodeParams(d) : null);
 
