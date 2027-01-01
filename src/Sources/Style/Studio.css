@@ -107,6 +107,25 @@
   background: var(--sd-bg); color: var(--sd-ink);
 }
 .sd-select { width: auto; padding: 7px 10px; font-size: 14px; }
+.sd-search-box { position: relative; margin-bottom: 8px; }
+.studio .sd-search-box input { padding-inline-end: 42px; }
+.sd-search-x {
+  position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border: 0; border-radius: 8px; background: none; color: var(--sd-dim); font-size: 22px; line-height: 1; cursor: pointer;
+}
+.sd-search-list { list-style: none; margin: 0; padding: 4px; max-height: 264px; overflow-y: auto; border: 1px solid var(--sd-line, rgba(106, 77, 255, .25)); border-radius: 12px; }
+.sd-search-list button {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 42px; padding: 8px 12px;
+  border: 0; border-radius: 9px; background: none; color: var(--sd-ink); font: inherit; font-size: 15px; text-align: start; cursor: pointer;
+}
+.sd-search.is-sheet { position: fixed; inset: 0; z-index: 10050; padding: 14px; overflow-y: auto; background: var(--sd-bg); }
+.sd-search.is-sheet .sd-search-box { position: sticky; top: 0; z-index: 1; }
+.sd-search.is-sheet .sd-search-list { max-height: none; }
+.sd-search-list small { margin: 0; }
+.sd-search-list button:hover, .sd-search-list button:focus-visible { background: rgba(106, 77, 255, .12); }
+.sd-search-list button.on { background: var(--sd-accent); color: #fff; }
+.sd-search-list button.on small { color: inherit; }
+.sd-search-none { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 14px; color: var(--sd-dim); }
 .sd-field-text input { font-size: 18px; font-weight: 500; }
 .studio input:focus, .studio select:focus, .studio textarea:focus,
 .sd-modal input:focus, .sd-modal textarea:focus, .sd-select:focus {

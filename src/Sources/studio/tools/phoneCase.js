@@ -101,7 +101,7 @@ function alongPath(ring, step) {
   return pts;
 }
 
-function buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor, d }) {
+function buildFused(p, { cavity, outer, camHole, slots, port, portOpen, layers, backColor, d }) {
   const backT = Math.max(1.4, p.backT);
   const inlay = 0.6, lipT = 1.0, sb = 0.9, N = 4;
   const bot = 0.4, top = backT - 0.4;            // TPU تحت اللسان (0→bot) وفوقه (top→backT)
@@ -150,10 +150,12 @@ function buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor,
   // ٣) الحيطان (TPU) فوق الظهر، ثم شفة الشاشة مشطوفة 45° (بلا دعامات)
   const ring = difference(outer, cavity);
   const zb = backT;
-  tpuG.push(exM(ring, sb, zb));
+  // فتحات الأسفل شبابيك: 0.5 مم تحتها ومثلها فوقها، والشفة تمرّ كاملة فوقها
+  const pw = 0.5;
+  tpuG.push(exM(ring, pw, zb), exM(difference(ring, port), sb - pw, zb + pw));
   tpuG.push(exM(difference(ring, port, ...slots), d - 2 * sb, zb + sb));
-  tpuG.push(exM(difference(ring, port), sb, zb + d - sb));
-  for (let k = 1; k <= N; k++) tpuG.push(exM(difference(outer, offset(cavity, -(p.lip * k) / N), port), lipT / N, zb + d + ((k - 1) * lipT) / N));
+  tpuG.push(exM(difference(ring, port), sb - pw, zb + d - sb), exM(difference(ring, portOpen), pw, zb + d - pw));
+  for (let k = 1; k <= N; k++) tpuG.push(exM(difference(outer, offset(cavity, -(p.lip * k) / N), portOpen), lipT / N, zb + d + ((k - 1) * lipT) / N));
 
   const ob = bounds2(outer);
   if (ob.w > BED || ob.h > BED) throw new Error(`القطع أكبر من سطح الطباعة (${BED} مم) — اختر «الإطار فقط» أو «الظهر فقط»`);
@@ -172,7 +174,7 @@ export default {
   description: 'اختر طراز هاتفك فيُبنى غطاء على مقاسه: إطار TPU مرن يحمي الأطراف والشاشة، وظهر صلب يحمل اسمك أو صورتك أو نقشاً.',
   category: 'إكسسوارات',
   params: [
-    { key: 'phone', label: 'الهاتف', type: 'select', dropdown: true, default: 'ip16', group: 'الهاتف', options: phoneOptions,
+    { key: 'phone', label: 'الهاتف', type: 'select', dropdown: true, search: true, default: 'ip16', group: 'الهاتف', options: phoneOptions,
       help: '✓ = أماكن الكاميرا والأزرار مقيسة من أغطية مجرَّبة. الباقي تقديري — جرّب «قطعة تجربة» أولاً' },
 
     { key: 'mH', label: 'الطول', type: 'number', min: 100, max: 190, step: 0.1, unit: 'مم', default: 150, group: 'الهاتف', show: (p) => p.phone === 'manual' },
@@ -270,18 +272,23 @@ export default {
     // الميكروفون العلوي: فتحة في الجدار فقط، والشفة فوقه تبقى كاملة
     for (const [tx, tw] of ph.top || []) slots.push(rect(tx - tw / 2, h / 2 - 3, tx + tw / 2, h / 2 + wall + 5, 0));
     const ports = ph.port || [[0, 20]];
-    const port = p.portW > -20
-      ? union(...ports.map(([pcx, pw]) => { const ww = Math.max(2, pw + p.portW); return rect(pcx - ww / 2, -h / 2 - wall - 5, pcx + ww / 2, -h / 2 + 3, 0); }))
-      : [];
+    const portRect = ([pcx, pw]) => { const ww = Math.max(2, pw + p.portW); return rect(pcx - ww / 2, -h / 2 - wall - 5, pcx + ww / 2, -h / 2 + 3, 0); };
+    const port = p.portW > -20 ? union(...ports.map(portRect)) : [];
+    // الهاتف الرفيع (أقل من 7.5 مم): الشباك لا يتّسع لرأس الشاحن، فتبقى فتحة الشاحن وحدها مفتوحة حتى الشفة
+    const usb = ports.reduce((a, c) => (Math.abs(c[0]) - c[1] / 2 < Math.abs(a[0]) - a[1] / 2 ? c : a));
+    const portOpen = p.portW > -20 && d < 7.5 ? portRect(usb) : [];
+    const pw = 0.5;
 
     // ٢) الإطار (طبقات على ارتفاعات)
     const z1 = lipT, sb = 0.9, z2 = z1 + sb, z4 = z1 + d, z3 = z4 - sb, z5 = z4 + backT;
     const ring = difference(outer, cavity);
     const frameGs = [
-      extrude(difference(outer, lipOpen, port), z1, 0),
-      extrude(difference(ring, port), z2 - z1, z1),
+      extrude(difference(outer, lipOpen, portOpen), z1, 0),
+      extrude(difference(ring, portOpen), pw, z1),
+      extrude(difference(ring, port), z2 - z1 - pw, z1 + pw),
       extrude(difference(ring, port, ...slots), z3 - z2, z2),
-      extrude(ring, z4 - z3, z3),
+      extrude(difference(ring, port), z4 - z3 - pw, z3),
+      extrude(ring, pw, z4 - pw),
       extrude(ring, backT, z4),
     ];
     // شفة خلفية مشطوفة 45° تثبّت الظهر (تُطبع بلا دعامات)
@@ -348,7 +355,7 @@ export default {
 
     if (p.assembly === 'fused') {
       const backColor = p.backMat === 'PETG' ? p.backColorPetg : p.backColorPla;
-      return buildFused(p, { cavity, outer, camHole, slots, port, layers, backColor, d });
+      return buildFused(p, { cavity, outer, camHole, slots, port, portOpen, layers, backColor, d });
     }
 
     const raised = p.finish === 'raised';

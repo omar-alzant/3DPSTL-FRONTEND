@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import FontPicker from './FontPicker.jsx';
 import ImagePrep from './ImagePrep.jsx';
+import SearchSelect from './SearchSelect.jsx';
 import { colorsFor } from '../lib/palette.js';
 import { sampleImage } from '../lib/samples.js';
 import { lim, visibleOptions } from '../lib/limits.js';
@@ -281,7 +282,7 @@ function Field({ def, value, onChange, params, tool, palette, isAdmin }) {
         // قائمة منسدلة مقسّمة بمجموعات (للقوائم الطويلة مثل موديلات الهواتف)
         const opts0 = visibleOptions(def, params);
         const groups = [...new Set(opts0.map((o) => o.group || ''))];
-        return (
+        const list = (
           <select className="sd-dropdown" value={value} onChange={(e) => set(e.target.value)}>
             {groups.map((g) => {
               const opts = opts0.filter((o) => (o.group || '') === g).map((o) => (
@@ -291,6 +292,7 @@ function Field({ def, value, onChange, params, tool, palette, isAdmin }) {
             })}
           </select>
         );
+        return def.search ? <SearchSelect id={def.key} options={opts0} value={value} onChange={set}>{list}</SearchSelect> : list;
       }
       return (
         <div className="sd-seg">
