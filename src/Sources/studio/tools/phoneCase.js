@@ -250,7 +250,9 @@ export default {
     const backOpen = offset(cavity, -backLip);
 
     // الكاميرا
-    const cam = union(...camList(ph).map(([cx0, cy0, cw, ch, cr]) => {
+    const cam = union(...camList(ph).map((c) => {
+      if (c.pts) return union([c.pts.map(([x, y]) => [-w / 2 + x + p.camDX, h / 2 - y - p.camDY])]);
+      const [cx0, cy0, cw, ch, cr] = c;
       if (cw === 'full') return rect(-w / 2 - 10, h / 2 - ch - p.camDY, w / 2 + 10, h / 2 + 10, 0);
       const cx = -w / 2 + cx0 + cw / 2 + p.camDX, cy = h / 2 - cy0 - ch / 2 - p.camDY;
       return roundRect(cx, cy, cw, ch, Math.min(cr, cw / 2, ch / 2), 10);
@@ -265,6 +267,8 @@ export default {
       const top = h / 2 - y0 - p.keyShift + p.keyGrow / 2, bot = top - len - p.keyGrow;
       return rect(x - wall - 4, bot, x + wall + 4, top, 0);
     });
+    // الميكروفون العلوي: فتحة في الجدار فقط، والشفة فوقه تبقى كاملة
+    for (const [tx, tw] of ph.top || []) slots.push(rect(tx - tw / 2, h / 2 - 3, tx + tw / 2, h / 2 + wall + 5, 0));
     const ports = ph.port || [[0, 20]];
     const port = p.portW > -20
       ? union(...ports.map(([pcx, pw]) => { const ww = Math.max(2, pw + p.portW); return rect(pcx - ww / 2, -h / 2 - wall - 5, pcx + ww / 2, -h / 2 + 3, 0); }))
