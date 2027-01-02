@@ -3,6 +3,7 @@ import { STLExporter } from 'three/examples/jsm/exporters/STLExporter.js';
 import { zipSync, strToU8 } from 'fflate';
 import { merge, volume, THREE } from './geo.js';
 import bambuA1 from './bambuA1.json';
+import { PRINTERS } from './printers.js';
 
 export function download(data, filename, type = 'application/octet-stream') {
   const blob = data instanceof Blob ? data : new Blob([data], { type });
@@ -54,8 +55,17 @@ export function exportSTLParts(parts, name) {
   download(zipSync(files), `${slug(name)}-parts.zip`, 'application/zip');
 }
 
-/** بعض الأدوات تعرض القطع مجمّعة: place تنقل كل قطعة إلى مكانها على سرير الطباعة عند التصدير */
-export const laidOut = (parts) => parts.map((p) => (p.place && p.geometry ? { ...p, geometry: p.geometry.clone().translate(...p.place) } : p));
+/**
+ * بعض الأدوات تعرض القطع مجمّعة، وعند التصدير تنتقل كل قطعة إلى مكانها على سرير الطباعة:
+ * flip تقلبها (الوجه على السرير)، ثم spin تديرها بالدرجات حتى تتّسع، ثم place تنقلها.
+ */
+export const laidOut = (parts) => parts.map((p) => {
+  if (!p.place || !p.geometry) return p;
+  const g = p.geometry.clone();
+  if (p.flip) g.rotateX(Math.PI);
+  if (p.spin) g.rotateZ((p.spin * Math.PI) / 180);
+  return { ...p, geometry: g.translate(...p.place) };
+});
 
 const xml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -211,7 +221,12 @@ function meshXml(g) {
   return { xml: `<mesh><vertices>${verts.join('')}</vertices><triangles>${tris}</triangles></mesh>`, faces: n };
 }
 
-export function buildBambu3MF(parts, name) {
+/** printer = طابعة من printers.js (مع قالبها)، وبدونها Bambu A1 */
+export function buildBambu3MF(parts, name, printer = PRINTERS[0]) {
+  const template = printer.template || bambuA1;
+  const own = !!printer.template; // قالب لطابعة غير A1
+  const [midX, midY] = printer.center;
+  const [stepX, stepY] = printer.bed.map((v) => v * 1.2);
   // ألوان المشروع (خيط لكل لون)، ومجموعات = كائنات منفصلة في السلايسر (p.group؛ بدونها كائن واحد)
   const colors = [];
   const groupKeys = [];
@@ -250,21 +265,29 @@ export function buildBambu3MF(parts, name) {
   const plates = Math.max(...groups.map((g) => g.plate));
   const title = xml(name);
   const today = new Date().toISOString().slice(0, 10);
-  // وسط سرير A1 (256×256) والقاعدة على z = 0 (نفس الإزاحة لكل الكائنات فيبقى ترتيبها)
+  // وسط السرير والقاعدة على z = 0 (نفس الإزاحة لكل الكائنات فيبقى ترتيبها)
   const cx = (box.min.x + box.max.x) / 2, cy = (box.min.y + box.max.y) / 2;
-  const one = `1 0 0 0 1 0 0 0 1 ${(128 - cx).toFixed(4)} ${(128 - cy).toFixed(4)} ${(-box.min.z).toFixed(4)}`;
+  const one = `1 0 0 0 1 0 0 0 1 ${(midX - cx).toFixed(4)} ${(midY - cy).toFixed(4)} ${(-box.min.z).toFixed(4)}`;
   // أكثر من صفيحة: Bambu/Orca يرتّبانها شبكةً، والمسافة بينها 1.2 من عرض السرير
   const cols = Math.ceil(Math.sqrt(plates));
   const place = (g) => {
     if (plates === 1) return one;
     const k = g.plate - 1, c = g.boxOfPlate;
-    return `1 0 0 0 1 0 0 0 1 ${(128 + (k % cols) * 307.2 - (c.min.x + c.max.x) / 2).toFixed(4)} ${(128 - Math.floor(k / cols) * 307.2 - (c.min.y + c.max.y) / 2).toFixed(4)} ${(-c.min.z).toFixed(4)}`;
+    return `1 0 0 0 1 0 0 0 1 ${(midX + (k % cols) * stepX - (c.min.x + c.max.x) / 2).toFixed(4)} ${(midY - Math.floor(k / cols) * stepY - (c.min.y + c.max.y) / 2).toFixed(4)} ${(-c.min.z).toFixed(4)}`;
   };
   const plateBox = new Map();
   for (const g of groups) {
     if (!plateBox.has(g.plate)) plateBox.set(g.plate, new THREE.Box3());
     g.boxOfPlate = plateBox.get(g.plate);
     g.meshes.forEach((m) => g.boxOfPlate.union(m.bounds));
+  }
+  // المساحة الفارغة حول القطع على السرير: لا نترك حافة التثبيت (brim) تخرج منه
+  const free = (b) => Math.min(printer.bed[0] - (b.max.x - b.min.x), printer.bed[1] - (b.max.y - b.min.y)) / 2;
+  const bigFlat = groups.some((g) => g.settings.brim_width);
+  for (const g of groups) {
+    if (!g.settings.brim_width) continue;
+    const w = Math.max(0, Math.min(g.settings.brim_width, Math.floor(free(g.boxOfPlate) - 1)));
+    g.settings = { ...g.settings, brim_width: w, ...(w ? {} : { brim_type: 'no_brim' }) };
   }
   const ns =
     'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"';
@@ -293,7 +316,7 @@ ${g.meshes.map((m) => `    <component p:path="/3D/Objects/object_1.model" object
     .join('\n');
   const mainFile = `<?xml version="1.0" encoding="UTF-8"?>
 <model unit="millimeter" xml:lang="en-US" ${ns}>
- <metadata name="Application">BambuStudio-02.07.01.57</metadata>
+ <metadata name="Application">BambuStudio-${own ? '01.10.00.00' : '02.07.01.57'}</metadata>
  <metadata name="BambuStudio:3mfVersion">1</metadata>
  <metadata name="CreationDate">${today}</metadata>
  <metadata name="ModificationDate">${today}</metadata>
@@ -310,9 +333,9 @@ ${items}
   const objSettings = groups
     .map((g) => `  <object id="${g.id}">
     <metadata key="name" value="${xml(g.name)}"/>
-    <metadata key="extruder" value="1"/>
+    <metadata key="extruder" value="${colors.indexOf(g.meshes[0].color) + 1}"/>
 ${Object.entries(g.settings).map(([k, v]) => `    <metadata key="${k}" value="${xml(v)}"/>\n`).join('')}    <metadata face_count="${g.meshes.reduce((s, m) => s + m.faces, 0)}"/>
-${g.meshes.map((m, k) => `    <part id="${k + 1}" subtype="normal_part">
+${g.meshes.map((m) => `    <part id="${m.id}" subtype="normal_part">
       <metadata key="name" value="${xml(m.label || `color-${colors.indexOf(m.color) + 1}`)}"/>
       <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>
       <metadata key="extruder" value="${colors.indexOf(m.color) + 1}"/>
@@ -343,16 +366,22 @@ ${instances(i + 1)}
 </config>`;
 
   // إعدادات المشروع: قالب A1 + خيط PLA لكل لون بلونه
-  const settings = { ...bambuA1.base };
-  for (const [k, v] of Object.entries(bambuA1.perFilament)) settings[k] = Array(N).fill(v);
+  const settings = { ...template.base };
+  for (const [k, v] of Object.entries(template.perFilament)) settings[k] = Array(N).fill(v);
   settings.filament_colour = colors.map((k) => k.split('|')[0].toUpperCase() + 'FF');
   // خامة كل خيط (TPU / PETG فوق قالب PLA)
   colors.forEach((k, i) => {
-    const over = MATERIALS[k.split('|')[1]];
+    const over = (own ? template.materials : MATERIALS)[k.split('|')[1]];
     if (over) for (const [key, v] of Object.entries(over)) if (Array.isArray(settings[key])) settings[key][i] = v;
   });
   // صفيحة PEI تناسب PLA و PETG و TPU معاً (الصفيحة الباردة لا تناسب PETG)
   if (colors.some((k) => !k.endsWith('|PLA'))) settings.curr_bed_type = 'Textured PEI Plate';
+  if (own) {
+    // لوح كبير مسطّح: المروحة الجانبية تبرّد الأطراف فترتفع
+    if (bigFlat && settings.additional_cooling_fan_speed) settings.additional_cooling_fan_speed = Array(N).fill('0');
+    // لا مكان لبرج التنظيف بجانب القطع الكبيرة
+    if ([...plateBox.values()].some((b) => free(b) < 30)) settings.enable_prime_tower = '0';
+  }
   settings.filament_self_index = colors.map((_, i) => String(i + 1));
   settings.flush_volumes_matrix = [];
   for (let a = 0; a < N; a++) for (let b = 0; b < N; b++) settings.flush_volumes_matrix.push(a === b ? '0' : '280');
@@ -381,8 +410,8 @@ ${instances(i + 1)}
   });
 }
 
-export function exportBambu3MF(parts, name) {
-  download(buildBambu3MF(parts, name), `${slug(name)}-bambu.3mf`, 'model/3mf');
+export function exportBambu3MF(parts, name, printer) {
+  download(buildBambu3MF(parts, name, printer), `${slug(name)}-${!printer || printer.id === 'a1' ? 'bambu' : printer.id}.3mf`, 'model/3mf');
 }
 
 /**

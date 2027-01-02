@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { defaults } from '../tools/index.js';
 import { useBuild } from '../lib/useBuild.js';
 import { exportSTL, exportSTLByColor, exportBambu3MF, laidOut } from '../lib/export.js';
+import { PRINTERS, getPrinter, loadPrinter, printerIssue, savedPrinter, savePrinter } from '../lib/printers.js';
 import { shortLink, hasPictures, withSharedPictures } from '../lib/api.js';
 import { priceFor, printMinutes, formatMinutes, toolCredits } from '../lib/pricing.js';
 import { spendCredits, designHash } from '../lib/credits.js';
@@ -42,6 +43,9 @@ export default function Editor({ tool, initial, picLost, config, orderId, downlo
   const [copied, setCopied] = useState(false);
   // size reference next to the design (a phone or a bank card), remembered between tools
   const [compare, setCompare] = useState(() => { try { return localStorage.getItem('sdCompare') || 'none'; } catch { return 'none'; } });
+  // الطابعة التي يخرج لها ملف 3MF (يتذكّرها المتصفح)
+  const [printer, setPrinter] = useState(savedPrinter);
+  const pickPrinter = (v) => { setPrinter(v); savePrinter(v); };
   const pickCompare = (v) => { setCompare(v); try { localStorage.setItem('sdCompare', v); } catch {} };
   // inside view: cut the preview open to check the inside (on screen only, the files stay whole)
   const [section, setSection] = useState(null); // null | { axis: 'x' | 'y' | 'z', at: 0..1 }
@@ -145,6 +149,21 @@ export default function Editor({ tool, initial, picLost, config, orderId, downlo
       } else setGate({ ...g, step: 'confirm', error: e.message });
     }
   };
+  // القالب يُحمَّل أولاً، حتى لا يُخصم كريدت إن انقطع الاتصال
+  const [printerErr, setPrinterErr] = useState(false);
+  const get3MF = async () => {
+    try {
+      const target = await loadPrinter(printer);
+      setPrinterErr(false);
+      download(() => exportBambu3MF(laidOut(parts), name, target));
+    } catch { setPrinterErr(true); }
+  };
+  const problem = useMemo(() => (parts?.length && !error ? printerIssue(laidOut(parts), getPrinter(printer)) : null), [parts, error, printer]);
+  const issue = printerErr ? tx('Couldn’t load this printer’s settings. Check your connection and try again.', 'لم نتمكن من تحميل إعدادات الطابعة. تحقق من الاتصال وحاول ثانية.')
+    : problem === 'size' ? tx('This design is bigger than this printer’s bed. Make it smaller or pick a larger printer.', 'هذا التصميم أكبر من سرير هذه الطابعة. صغّره أو اختر طابعة أكبر.')
+    : problem === 'colors' ? tx('This design uses more filaments than this printer can hold.', 'هذا التصميم يحتاج خيوطاً أكثر مما تتّسع له هذه الطابعة.')
+    : problem === 'swap' ? tx('Some parts have more than one colour. The K1 Max needs a CFS unit for that; without it, print them in one colour.', 'في بعض القطع أكثر من لون. طابعة K1 Max تحتاج وحدة CFS لذلك، وبدونها اطبعها بلون واحد.')
+    : null;
   const tag = cost > 0 ? <small className="sd-cost"> · {cost} {tx('credits', 'كريدت')}</small> : null;
 
   const copyLink = async () => {
@@ -284,10 +303,17 @@ export default function Editor({ tool, initial, picLost, config, orderId, downlo
               {parts.tips.map((x) => <li key={x.text} className={x.warn ? 'warn' : undefined}>{t(x.text)}</li>)}
             </ul>
           )}
+          <label className="sd-printer">
+            <span>{tx('Printer for the 3MF file', 'الطابعة لملف 3MF')}</span>
+            <select className="sd-input" value={printer} onChange={(e) => pickPrinter(e.target.value)}>
+              {PRINTERS.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </select>
+          </label>
+          {issue && <p className="sd-printer-note" role="status">{issue}</p>}
           <div className="sd-actions">
             <button className="sd-btn sd-primary" disabled={!parts?.length || !!error} onClick={() => setOrder(true)}>{tx('Order the print', 'اطلب الطباعة')}</button>
             <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTL(laidOut(parts), name))}>{tx('Download STL', 'تحميل STL')}{tag}</button>
-            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportBambu3MF(laidOut(parts), name))} title={tx('Bambu Studio project (A1 printer) that opens with the colours you chose', 'مشروع Bambu Studio (طابعة A1) يفتح بنفس الألوان التي اخترتها')}>{tx('3MF file', '3MF ملف')}{tag}</button>
+            <button className="sd-btn" disabled={!parts?.length || !!error} onClick={get3MF} title={tx(`Project for ${getPrinter(printer).name} that opens with the colours you chose`, `مشروع لطابعة ${getPrinter(printer).name} يفتح بنفس الألوان التي اخترتها`)}>{tx('3MF file', '3MF ملف')}{tag}</button>
             <button className="sd-btn" disabled={!parts?.length || !!error} onClick={() => download(() => exportSTLByColor(laidOut(parts), name))}>{tx('STL per colour', 'STL لكل لون')}{tag}</button>
             <button className="sd-btn sd-link" onClick={copyLink}>{copied === 'busy' ? tx('Preparing the link…', 'جارٍ تجهيز الرابط…') : copied === 'pics' ? tx('Copied ✓ (without the pictures)', 'تم النسخ ✓ (بلا الصور)') : copied ? tx('Copied ✓', 'تم النسخ ✓') : tx('Copy design link', 'نسخ رابط التصميم')}</button>
           </div>

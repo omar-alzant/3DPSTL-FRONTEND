@@ -5,6 +5,7 @@
 //  • لوحة مضيئة من الخلف: لوحة مغلقة من الأمام عليها الشعار أو الاسم بالألوان، والضوء يخرج من خلفها على الحائط.
 //    الشعار مدموج بمستوى الوجه (وليس بارزاً) حتى تُطبع والوجه على السرير بلا دعامات.
 //  • لوحة خارجية (مطر وشمس): علبة مغلقة لأي اسم أو شعار: وجه ببراغٍ فوق جلدة سيليكون، وظهر بلا أي ثقب نافذ، ومدخل سلك محكم.
+//    شعارها إمّا بمستوى الوجه، أو وحده مضيء في وجه معتم، أو بارز ومضيء (قطعة رقيقة مجوّفة تُلصق في الإطار).
 //  • اسم على قاعدة مضيئة: الاسم يقف في شقّ فوق قاعدة مجوّفة فيها الإضاءة، والكهرباء من ظهر القاعدة.
 // الكهرباء حسب اختيار الزبون: ثقب شريط، مدخل USB-C، أو خانة بطارية بغطاء.
 import { textBox } from '../lib/fonts.js';
@@ -26,6 +27,8 @@ const DENSITY = { soft: 2.2, normal: 1.6, strong: 1.1 };
 const MARK = 0.6; // عمق مجرى الـLED
 const BED = 300;
 const isPanel = (p) => p.style === 'panel' || p.style === 'outdoor';
+// لوحة خارجية يضيء فيها الشعار وحده، والوجه حوله معتم
+const isLit = (p) => p.style === 'outdoor' && (p.logoFace === 'one' || p.logoFace === 'raised');
 
 /** توزيع الـLED داخل الشكل حسب النوع والكثافة: المجاري، والقطع للمعاينة، والأرقام */
 function layoutLeds(p, inner) {
@@ -210,6 +213,15 @@ export default {
     { key: 'grow', label: 'تسمين الحروف', type: 'number', min: 0, max: 8, step: 0.5, unit: 'مم', default: 2, help: 'يعرّض الحروف لتتّسع للإضاءة داخلها', show: (p) => !isPanel(p) },
     { key: 'depth', label: 'عمق الحروف', type: 'number', min: 12, max: 60, step: 1, unit: 'مم', default: 25, show: (p) => p.style !== 'base' && p.style !== 'outdoor' },
     { key: 'boxD', label: 'عمق العلبة', type: 'number', min: 42, max: 70, step: 1, unit: 'مم', default: 45, show: (p) => p.style === 'outdoor' },
+    { key: 'logoFace', label: 'الشعار على الوجه', type: 'select', default: 'flat', show: (p) => p.style === 'outdoor', options: [
+      { value: 'flat', label: 'الوجه كله مضيء' },
+      { value: 'one', label: 'الشعار وحده مضيء (قطعة واحدة)' },
+      { value: 'raised', label: 'شعار بارز ومضيء (يُلصق في الإطار)' },
+    ], help: 'القطعة الواحدة أفضل للمطر. الشعار البارز يُطبع وحده ثم يُلصق، فلا يحتاج دعامات' },
+    { key: 'raise', label: 'بروز الشعار', type: 'number', min: 2, max: 10, step: 0.5, unit: 'مم', default: 4.5, show: (p) => p.style === 'outdoor' && p.logoFace === 'raised' },
+    { key: 'litT', label: 'سماكة الشعار المضيء', type: 'number', min: 0.8, max: 2, step: 0.2, unit: 'مم', default: 1.2, show: (p) => p.style === 'outdoor' && (p.logoFace === 'one' || p.logoFace === 'raised'), help: 'أرقّ = ضوء أقوى، وأسمك = ضوء أنعم' },
+    { key: 'mat', label: 'خامة الطباعة', type: 'select', default: 'PETG', group: 'مطر وشمس', show: (p) => p.style === 'outdoor',
+      options: [{ value: 'PETG', label: 'PETG (للخارج)' }, { value: 'PLA', label: 'PLA (للداخل فقط)' }], help: 'تُضبط حرارة الطباعة في ملف 3MF حسب الخامة' },
     { key: 'seal', label: 'الجلدة', type: 'select', default: 'tpu', group: 'مطر وشمس', show: (p) => p.style === 'outdoor',
       options: [{ value: 'tpu', label: 'مطبوعة TPU (ضمن الملف)' }, { value: 'cord', label: 'حبل سيليكون 3 مم' }],
       help: 'الجلدة المطبوعة حلقة واحدة بلا وصلة. حبل السيليكون أنعم ويسدّ أفضل' },
@@ -236,7 +248,7 @@ export default {
     { key: 'wallColor', label: 'لون الجدران', type: 'color', default: '#1d1d1f', group: 'الألوان' },
     { key: 'frameColor', label: 'لون الإطار حول الوجه', type: 'color', default: '#1d1d1f', group: 'الألوان', show: (p) => p.style === 'outdoor', help: 'كلون الجزء المضيء = لوحة بلا إطار ظاهر' },
     { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: isPanel },
-    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || p.style === 'outdoor', help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
+    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || (p.style === 'outdoor' && !isLit(p)), help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
   ],
   fonts: (p) => [p.font],
   async build(p, fonts) {
@@ -418,6 +430,86 @@ function footSpots(p, O, b, solid, GAP) {
 }
 
 /**
+ * مكان قطعة كبيرة على السرير: الكبيرة نديرها لتأخذ أقلّ مساحة ويبقى حولها مكان لحافة تثبيت (brim).
+ * flip = تُطبع مقلوبة. at(x, y, z) = place الذي يضع وسطها في (x, y).
+ */
+function onBed(shape, flip = false) {
+  const pts = shape.flat().map(([x, y]) => [x, flip ? -y : y]);
+  const turned = (d) => {
+    const c = Math.cos((d * Math.PI) / 180), s = Math.sin((d * Math.PI) / 180);
+    return bounds2([pts.map(([x, y]) => [x * c - y * s, x * s + y * c])]);
+  };
+  let spin = 0, b = turned(0);
+  const size = (k) => Math.max(k.w, k.h);
+  if (size(b) > 240)
+    for (let d = 5; d < 180; d += 5) { const k = turned(d); if (size(k) < size(b) - 1) { b = k; spin = d; } }
+  const brim = Math.max(0, Math.min(8, Math.floor((BED - size(b)) / 2 - 1)));
+  return {
+    spin, flip, size: size(b),
+    settings: brim >= 2 ? { brim_type: 'outer_only', brim_width: brim, enable_support: 0 } : { enable_support: 0 },
+    at: (x, y, z) => [x - b.cx, y - b.cy, z],
+  };
+}
+
+/** مساحة كونتور بإشارة: موجبة عكس عقارب الساعة */
+const signed = (c) => c.reduce((n, [x, y], i) => { const [u, v] = c[(i + 1) % c.length]; return n + (x * v - u * y) / 2; }, 0);
+
+/**
+ * وجه معتم يضيء فيه الشعار وحده. يعيد قطع الوجه، وقطع الشعار إن كان بارزاً.
+ * F = حدّ الوجه، holes(r) = ثقوب البراغي، z0 = ظهر الوجه، T = سماكته
+ */
+function litFace(p, layers, F, holes, z0, T) {
+  const art = union(...layers.map((l) => l.shape));
+  const top = z0 + T, t = p.litT;
+  // كل لون في مكانه بلا تداخل
+  let taken = [];
+  const skins = layers.map((l) => {
+    const sh = difference(l.shape, taken);
+    taken = union(taken, l.shape);
+    return { color: l.color, shape: sh };
+  }).filter((l) => l.shape.length);
+
+  if (p.logoFace === 'one') {
+    // يُطبع والوجه على السرير: الشعار رقيق وخلفه فراغ، وثقوب البراغي تضيق بميل 45 درجة فلا دعامات
+    const pocket = offset(art, -1);
+    const g = [];
+    const STEP = 0.2, CONE = 2.4;
+    for (let i = 0; i < Math.round(CONE / STEP); i++) {
+      const d = i * STEP;
+      const r = Math.max(1.7, 3.3 - Math.max(0, d + STEP - 0.8));
+      g.push(extrude(difference(F, d + 0.01 < t ? art : pocket, holes(r)), STEP, top - d - STEP));
+    }
+    g.push(extrude(difference(F, pocket, holes(1.7)), T - CONE, z0));
+    return {
+      thin: components(art).some((c) => !offset(c, -1.5).length),
+      face: [{ name: 'الإطار', color: p.frameColor, geometry: merge(g) }, ...skins.map((l) => ({ name: 'الشعار', color: l.color, geometry: extrude(l.shape, t, top - t) }))],
+      caps: [],
+    };
+  }
+
+  // بارز: الإطار مفتوح بشكل الشعار وفي أسفله حافة يجلس عليها، والشعار قطعة مجوّفة وجهها رقيق
+  const LEDGE = 1.7, WALL = 1.6;
+  let low = difference(F, offset(art, -2));
+  // داخل الحروف المغلقة (مثل هـ أو O) قطع منفصلة: نصلها بالإطار من تحت الشعار
+  const ribs = bridges(low, 5);
+  // نوحّد اتجاه الجسور، وإلا أفرغت ما تتقاطع معه بدل أن تلتحم به
+  if (ribs.length) low = union(low, ...ribs.map((c) => [signed(c) < 0 ? [...c].reverse() : c]));
+  const frame = merge([extrude(difference(low, holes(1.7)), LEDGE, z0), extrude(difference(F, offset(art, 0.25), holes(3.3)), T - LEDGE, z0 + LEDGE)]);
+  const zt = top + p.raise;
+  const size = (sh) => sh.reduce((n, c) => n + signed(c), 0);
+  const caps = components(art).map((c) => {
+    const here = skins.map((l) => ({ color: l.color, shape: intersection(l.shape, c) })).filter((l) => l.shape.length);
+    const main = here.reduce((m, l) => (Math.abs(size(l.shape)) > Math.abs(size(m.shape)) ? l : m));
+    const wall = extrude(difference(c, offset(c, -WALL)), zt - p.litT - z0 - LEDGE, z0 + LEDGE);
+    return here.map((l) => {
+      const skin = extrude(l.shape, p.litT, zt - p.litT);
+      return { color: l.color, geometry: l === main ? merge([skin, wall]) : skin };
+    });
+  });
+  return { thin: components(art).some((c) => !offset(c, -3).length), face: [{ name: 'الإطار', color: p.frameColor, geometry: frame }], caps, capTop: zt, art };
+}
+
+/**
  * لوحة خارجية: علبة مغلقة تتحمّل المطر والشمس، لأي اسم أو شعار.
  * العلبة: ظهر 3 مم + جدار 3 مم + حافة داخلية مائلة (بلا دعامات) عليها مجرى جلدة وثقوب براغٍ.
  * الوجه: يجلس داخل الحافة، وعليه الشعار بالألوان. الأسفل = الاتجاه السالب لمحور y.
@@ -534,22 +626,39 @@ function buildOutdoor(p, layers0) {
   const body = difference(F, thru);
   const frame = difference(F, open, head);
   const fz = seat + FACE - INLAY;
-  const parts = [{ name: 'العلبة', color: p.wallColor, cover: true, geometry: merge(g), group: 0, groupName: 'العلبة', plate: 1, settings: { wall_loops: 4 } }];
-  const face = { cover: true, group: 1, groupName: 'الوجه', plate: 2, settings: { wall_loops: 4, sparse_infill_density: '100%' }, place: [0, -(b.h + 10), -seat] };
-  parts.push({ ...face, name: 'الوجه المضيء', color: p.faceColor, geometry: merge([extrude(body, FACE - 1.8, seat), extrude(difference(F, head), 1.8 - INLAY, fz - (1.8 - INLAY)), extrude(difference(open, art), INLAY, fz)]) });
-  parts.push({ ...face, name: 'الإطار', color: p.frameColor, geometry: extrude(frame, INLAY, fz) });
-  let taken = [];
-  for (const l of layers) {
-    const sh = intersection(difference(l.shape, taken), open);
-    taken = union(taken, l.shape);
-    if (sh.length) parts.push({ ...face, name: 'الشعار', color: l.color, geometry: extrude(sh, INLAY, fz) });
+  const material = p.mat === 'PLA' ? undefined : 'PETG';
+  const lit = isLit(p);
+  const boxBed = onBed(O), faceBed = onBed(F, p.logoFace === 'one');
+  const S = Math.max(boxBed.size, faceBed.size) + 20; // المسافة بين القطع في الملف
+  const parts = [{ name: 'العلبة', color: p.wallColor, cover: true, geometry: merge(g), group: 0, groupName: 'العلبة', plate: 1, material, settings: { wall_loops: 4, ...boxBed.settings }, spin: boxBed.spin, place: boxBed.at(0, 0, 0) }];
+  const face = { cover: true, group: 1, groupName: 'الوجه', plate: 2, material, settings: { wall_loops: 4, sparse_infill_density: '100%', ...faceBed.settings }, spin: faceBed.spin, flip: faceBed.flip, place: faceBed.at(0, -S, faceBed.flip ? seat + FACE : -seat) };
+  let glow = null;
+  if (lit) {
+    glow = litFace(p, layers.map((l) => ({ ...l, shape: intersection(l.shape, open) })), F, holes, seat, FACE);
+    glow.face.forEach((k) => parts.push({ ...face, ...k }));
+    if (glow.caps.length) {
+      const bed = onBed(glow.art, true);
+      glow.caps.forEach((cap, i) => cap.forEach((k) => parts.push({
+        ...k, name: 'الشعار البارز', cover: true, material, group: 100 + i, groupName: 'الشعار البارز', plate: tpu ? 5 : 4,
+        settings: { wall_loops: 4, sparse_infill_density: '100%', ...bed.settings }, spin: bed.spin, flip: true, place: bed.at(0, -2 * S, glow.capTop),
+      })));
+    }
+  } else {
+    parts.push({ ...face, name: 'الوجه المضيء', color: p.faceColor, geometry: merge([extrude(body, FACE - 1.8, seat), extrude(difference(F, head), 1.8 - INLAY, fz - (1.8 - INLAY)), extrude(difference(open, art), INLAY, fz)]) });
+    parts.push({ ...face, name: 'الإطار', color: p.frameColor, geometry: extrude(frame, INLAY, fz) });
+    let taken = [];
+    for (const l of layers) {
+      const sh = intersection(difference(l.shape, taken), open);
+      taken = union(taken, l.shape);
+      if (sh.length) parts.push({ ...face, name: 'الشعار', color: l.color, geometry: extrude(sh, INLAY, fz) });
+    }
   }
   // جلدة TPU: قاعدة تملأ المجرى، وفوقها شفة رفيعة ترتفع 0.6 مم عن الحافة فتنضغط تحت الوجه
   if (tpu) {
     const base = difference(offset(O, -12.4), offset(O, -15.2)), lip = difference(offset(O, -13.2), offset(O, -14.4));
     parts.push({
       name: 'جلدة TPU', color: p.wallColor, material: 'TPU', geometry: merge([extrude(base, 1.8, seat - 2), extrude(lip, 0.8, seat - 0.2)]),
-      group: 9, groupName: 'جلدة TPU', plate: 4, settings: { wall_loops: 4, sparse_infill_density: '100%', enable_support: 0 }, place: [0, b.h + 10, 2 - seat],
+      group: 9, groupName: 'جلدة TPU', plate: 4, settings: { wall_loops: 4, sparse_infill_density: '100%', enable_support: 0 }, spin: boxBed.spin, place: boxBed.at(0, S, 2 - seat),
     });
   }
 
@@ -561,8 +670,8 @@ function buildOutdoor(p, layers0) {
     // رأسا برغيَي العلبة غاطسان من جهة الحائط
     const geometry = merge([extrude(difference(bar, heads(4.4)), 3, -5), extrude(difference(bar, heads(2.2)), 2, -2)]);
     // place = مكان القطعة في ملف الطباعة: كل قطعة وحدها على السرير
-    const place = [b.maxX + 30 + Math.abs(ox - x) / 2 - (x + ox) / 2, b.minY + 20 + i * 44 - y, 5];
-    parts.push({ name: 'أقدام التثبيت', color: p.wallColor, geometry, group: 2 + i, groupName: 'أقدام التثبيت', plate: 3, settings: { wall_loops: 6 }, place });
+    const place = [S / 2 + 30 + Math.abs(ox - x) / 2 - (x + ox) / 2, 20 - S / 2 + i * 44 - y, 5];
+    parts.push({ name: 'أقدام التثبيت', color: p.wallColor, geometry, group: 2 + i, groupName: 'أقدام التثبيت', plate: 3, material, settings: { wall_loops: 6 }, place });
   });
 
   describe(parts, { ...p, power: 'wire' }, led, BACK - MARK, 1);
@@ -573,7 +682,12 @@ function buildOutdoor(p, layers0) {
   parts.tips.unshift(
     ...(scale < 0.99 ? [{ warn: true, text: 'صغّرنا الاسم أو الشعار حتى تتّسع اللوحة على سرير 30 سم.' }] : []),
     ...(missed ? [{ warn: true, text: 'المسافة التي طلبتها بين الأرجل لا تناسب شكل اللوحة، فاستعملنا أقرب مسافة ممكنة.' }] : []),
-    { warn: true, text: 'للشمس والمطر اطبعها بخيط ASA. خيط PLA يلين في الشمس، وABS يصفرّ مع الوقت.' },
+    ...(glow?.thin ? [{ warn: true, text: 'بعض أجزاء الشعار رفيعة وسيكون ضوؤها ضعيفاً. كبّر الشعار أو اختر «الوجه كله مضيء».' }] : []),
+    material ? { text: 'الملف مضبوط على PETG. للشمس القوية طول النهار ASA أفضل، وخيط PLA يلين في الشمس.' } : { warn: true, text: 'خيط PLA للداخل فقط لأنه يلين في الشمس. للخارج اختر PETG.' },
+    ...(boxBed.spin || faceBed.spin ? [{ warn: true, text: 'أدرنا القطع الكبيرة حتى تتّسع على السرير مع حافة التثبيت (brim)، فلا تضغط «ترتيب تلقائي» في برنامج التقطيع.' }] : []),
+    ...(lit ? [{ text: 'اختر للإطار لوناً غامقاً حتى يضيء الشعار وحده.' }] : []),
+    ...(p.logoFace === 'one' ? [{ text: 'الوجه يُطبع مقلوباً (الشعار على السرير) بلا دعامات، ويحتاج طابعة بلونين. استعمل براغي M3 برأس مخروطي.' }] : []),
+    ...(glow?.caps.length ? [{ text: 'الشعار البارز: أدخله في الإطار من الأمام حتى يجلس على الحافة الداخلية، والصقه بسيليكون شفاف خارجي حوله كله حتى لا يدخل الماء.' }] : []),
     tpu ? { text: 'من الأمام: اطبع الجلدة بخيط TPU لين (95A أو ألين) وضعها في المجرى والشفة الرفيعة إلى الأعلى مع القليل من شحم السيليكون، وصواميل نحاسية M3 في ثقوب الحافة، ثم شدّ البراغي بالتساوي.' }
       : { text: 'من الأمام: ضع جلدة سيليكون قطرها 3 مم في المجرى والصق طرفيها، وصواميل نحاسية M3 في ثقوب الحافة، ثم شدّ الوجه بالبراغي بالتساوي.' },
     { text: 'من الخلف: الظهر مغلق ولا يخرقه أي برغي. ضع صواميل نحاسية M4 في ثقوب الظهر، واربط كل رجل ببرغيين حتى لا تدور، ثم ثبّت الأقدام على الحائط.' },
