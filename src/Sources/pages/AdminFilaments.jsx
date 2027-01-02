@@ -4,6 +4,7 @@ import { Badge, Button, Form, Spinner, Table } from 'react-bootstrap';
 import { refreshAdminSummary } from '../hooks/useAdminSummary';
 import { useToast } from '../context/ToastProvider';
 import { useLang } from '../i18n/LanguageContext';
+import { pointsAr, pointsEn } from '../lib/loyalty';
 import '../Style/Filaments.css';
 
 const API = `${process.env.REACT_APP_API_URL}/api/filaments/admin`;
@@ -397,7 +398,9 @@ function FilamentOrders({ visible, onCount, onStockChanged }) {
                   ))}
                 </ul>
                 {Number(o.delivery_fee) > 0 && <div className="fla-mut">{tx('Spools', 'البكرات')}: {usd(o.subtotal ?? o.total - o.delivery_fee)} · {tx('Delivery', 'التوصيل')}: {usd(o.delivery_fee)}</div>}
+                {o.points_used > 0 && <div className="fla-mut">{tx('Points discount', 'خصم النقاط')}: <span dir="ltr">−{usd(o.points_discount)}</span> ({o.points_used})</div>}
                 <div><b>{tx('Total', 'المجموع')}: {usd(o.total)}</b></div>
+                {o.points_earned > 0 && <div className="fla-mut">{tx(`The customer earned ${pointsEn(o.points_earned)}`, `كسب الزبون ${pointsAr(o.points_earned)}`)}</div>}
                 {o.note && <div className="fla-mut">📝 {o.note}</div>}
                 <div className="fla-order-btns">
                   {o.status === 'new' && <Button size="sm" variant="warning" disabled={busy === o.id} onClick={() => setStatus(o, 'confirmed')}>{tx('Confirm (take from stock)', 'أكّد (اخصم من المخزون)')}</Button>}

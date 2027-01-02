@@ -7,12 +7,17 @@ import { savePending } from '../lib/pending.js';
 import { normalizeMapLink } from '../lib/mapLink.js';
 import { useLang } from '../../i18n/LanguageContext';
 import { useT } from '../i18n/index.js';
+import { useCredits } from '../../context/CreditsContext';
+import { useLoyalty, pointsAr, pointsEn } from '../../lib/loyalty';
 
 export default function OrderDialog({ tool, params, parts, stats, price, minutes = 0, config, onClose }) {
   const { profile, token } = useAuth();
   const { tx } = useLang();
   const t = useT();
   const loggedIn = !!token;
+  const loyalty = useLoyalty();
+  const { earned } = useCredits();
+  const [usePoints, setUsePoints] = useState(false);
   const [form, setForm] = useState(() => ({
     name: profile?.full_name || '',
     phone: profile?.phone || '',
@@ -65,6 +70,7 @@ export default function OrderDialog({ tool, params, parts, stats, price, minutes
         customer: { name: form.name.trim(), phone: form.phone.trim(), address: form.address.trim(), location: mapLink },
         qty: Number(form.qty) || 1,
         notes: form.notes.trim(),
+        usePoints: usePoints && !!loyalty && earned > 0,
         estimate: { grams: +stats.grams.toFixed(1), minutes: Math.round(minutes), price: +(price * (Number(form.qty) || 1)).toFixed(2), currency: config.currency },
         size: stats.size.toArray().map((v) => +v.toFixed(1)),
       });
@@ -136,6 +142,14 @@ export default function OrderDialog({ tool, params, parts, stats, price, minutes
             {geo.error && <p className="sd-error">{geo.error}</p>}
             <label>{tx('Quantity', 'الكمية')}<input type="number" min="1" max="500" value={form.qty} onChange={set('qty')} /></label>
             <label>{tx('Notes', 'ملاحظات')}<textarea rows="2" value={form.notes} onChange={set('notes')} /></label>
+            {loyalty && earned > 0 && (
+              <label className="sd-points">
+                <input type="checkbox" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} />
+                <span>{tx(`Use my points as a discount (you have ${pointsEn(earned)}, up to ${loyalty.max_discount_pct}% of the order)`, `استعمل نقاطي خصماً على هذا الطلب (لديك ${pointsAr(earned)}، حتى ${loyalty.max_discount_pct}% من قيمة الطلب)`)}
+                  <small className="sd-muted d-block">{tx('We tell you the discount when we confirm the final price.', 'نخبرك بقيمة الخصم عند تأكيد السعر النهائي.')}</small></span>
+              </label>
+            )}
+            {loyalty && loyalty.earn_rate > 0 && <p className="sd-muted small">{tx(`You earn ${pointsEn(loyalty.earn_rate)} for every $1 when the order is delivered.`, `تكسب ${pointsAr(loyalty.earn_rate)} على كل 1$ عند تسليم الطلب.`)}</p>}
             {state.error && (
               <p className="sd-error">
                 {config.online ? t(state.error) : tx('The server isn’t connected in this preview.', 'الخادم غير متصل في هذه المعاينة.')}

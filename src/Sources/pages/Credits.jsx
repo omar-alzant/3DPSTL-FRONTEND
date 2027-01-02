@@ -6,9 +6,10 @@ import { getPackages, getMyCredits, requestTopUp, getDownloads, getDownload, KIN
 import { AFTER_LOGIN } from '../studio/lib/pending.js';
 import '../Style/Studio.css';
 import { useLang } from '../i18n/LanguageContext';
+import { useLoyalty, pointsAr, pointsEn } from '../lib/loyalty';
 
 const fmtDate = (d, lang) => new Date(d).toLocaleString(lang === 'ar' ? 'ar-LB' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
+const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift', order: 'Order points', discount: 'Order discount', reward: 'Reward from 3DSTL' };
 const STATUS_EN = { pending: 'Waiting for review', approved: 'Approved', rejected: 'Rejected' };
 const money = (v, c) => `${Number(v).toFixed(2)} ${c || 'USD'}`;
 
@@ -25,7 +26,8 @@ function pendingDesign() {
 export default function Credits() {
   const { token } = useAuth();
   const { tx, lang, dir } = useLang();
-  const { balance, isAdmin, refresh } = useCredits();
+  const { balance, earned, isAdmin, refresh } = useCredits();
+  const loyalty = useLoyalty();
   const kindLabel = (k) => tx(KIND_EN[k] || k, KIND_LABEL[k] || k);
   const statusLabel = (k) => tx(STATUS_EN[k] || k, STATUS_LABEL[k] || k);
   const date = (d) => fmtDate(d, lang);
@@ -97,10 +99,25 @@ export default function Credits() {
             {tx('Your balance', 'رصيدك الحالي')} <b>{isAdmin ? '∞' : balance.toLocaleString()}</b> {tx('credits', 'كريدت')}
           </div>
         )}
+        {token && !isAdmin && loyalty && earned > 0 && (
+          <p className="sd-muted mt-2 mb-0">{tx(`${pointsEn(earned)} of it can be used as a discount on your next order.`, `منها ${pointsAr(earned)} تصلح خصماً على طلبك القادم.`)}</p>
+        )}
         {back && <Link className="sd-btn sd-ghost mt-2" to={back}>{tx('← Back to your design', '→ رجوع إلى تصميمك')}</Link>}
       </section>
 
       {err && <p className="sd-error">{err}</p>}
+
+      {loyalty && (
+        <section className="sd-box mb-3">
+          <h6>{tx('Earn points on every order', 'اكسب نقاطاً على كل طلب')}</h6>
+          <ul className="mb-0">
+            <li>{tx(`Every $1 you pay gives you ${pointsEn(loyalty.earn_rate)}, and ${pointsEn(loyalty.earn_rate_filament)} on filament. One point = one credit.`, `كل 1$ تدفعه يعطيك ${pointsAr(loyalty.earn_rate)}، و${pointsAr(loyalty.earn_rate_filament)} على الفيلامنت. كل نقطة = 1 كريدت.`)}</li>
+            <li>{tx('Points are added to your balance when the order is delivered.', 'تُضاف النقاط إلى رصيدك عند تسليم الطلب.')}</li>
+            <li>{tx(`Use them to download Studio files, or as a discount on your next order: ${pointsEn(loyalty.points_per_dollar)} = $1, up to ${loyalty.max_discount_pct}% of the order.`, `استعملها لتنزيل ملفات الاستوديو، أو خصماً على طلبك القادم: كل ${pointsAr(loyalty.points_per_dollar)} = 1$، حتى ${loyalty.max_discount_pct}% من قيمة الطلب.`)}</li>
+            <li>{tx('Welcome and purchased credits are for downloads only.', 'الكريدت الترحيبي والمشحون للتنزيل فقط.')}</li>
+          </ul>
+        </section>
+      )}
 
       {!token ? (
         <div className="sd-box sd-center">
@@ -229,7 +246,7 @@ export default function Credits() {
                   <ul className="sd-list">
                     {me.ledger.map((l) => (
                       <li key={l.id}>
-                        <span>{kindLabel(l.kind)}{l.tool_id && <small className="sd-muted"> · {l.tool_id}</small>}</span>
+                        <span>{kindLabel(l.kind)}{(l.tool_id || l.ref) && <small className="sd-muted"> · <bdi dir="ltr">{l.tool_id || l.ref}</bdi></small>}</span>
                         <b className={l.delta > 0 ? 'sd-plus' : 'sd-minus'} dir="ltr">{l.delta > 0 ? '+' : ''}{l.delta}</b>
                         <small className="sd-muted">{date(l.created_at)}</small>
                       </li>

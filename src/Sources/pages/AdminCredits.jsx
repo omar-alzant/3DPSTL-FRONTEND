@@ -7,11 +7,12 @@ import {
 import { getSettings, saveSettings } from '../studio/lib/api.js';
 import '../Style/Studio.css';
 import { useLang } from '../i18n/LanguageContext';
+import { getLoyalty, saveLoyalty } from '../lib/loyalty';
 
 // Admin → Credits: top-up requests (Whish / Neo), packages, user balances, payment details
 
 const fmt = (d) => (d ? new Date(d).toLocaleString(document.documentElement.lang === 'ar' ? 'ar-LB' : 'en-GB', { dateStyle: 'short', timeStyle: 'short' }) : '');
-const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
+const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift', order: 'Order points', discount: 'Order discount', reward: 'Reward from 3DSTL' };
 const STATUS_EN = { pending: 'Pending', approved: 'Approved', rejected: 'Rejected' };
 
 function Requests() {
@@ -169,7 +170,7 @@ function Users() {
     if (!delta) return;
     if (!window.confirm(delta > 0 ? tx(`Add ${delta} credits to ${u.email}?`, `إضافة ${delta} كريدت إلى ${u.email}؟`) : tx(`Remove ${-delta} credits from ${u.email}?`, `خصم ${-delta} كريدت من ${u.email}؟`))) return;
     try {
-      await adjustCredits(u.id, delta, a.note || '');
+      await adjustCredits(u.id, delta, a.note || '', !!a.reward);
       setAdj({ ...adj, [u.id]: {} });
       search();
       if (open?.id === u.id) setOpen({ id: u.id, ledger: await adminUserLedger(u.id) });
@@ -197,9 +198,10 @@ function Users() {
               <React.Fragment key={u.id}>
                 <tr>
                   <td>{u.email}{u.is_admin && <span className="sd-chip ms-1">admin</span>}<div className="sd-muted small">{u.full_name}</div></td>
-                  <td><b>{u.balance.toLocaleString()}</b></td>
+                  <td><b>{u.balance.toLocaleString()}</b>{u.earned > 0 && <div className="sd-muted small">{tx(`${u.earned.toLocaleString()} for discounts`, `${u.earned.toLocaleString()} للخصم`)}</div>}</td>
                   <td><input type="number" style={{ width: 110 }} value={adj[u.id]?.delta || ''} onChange={(e) => setAdj({ ...adj, [u.id]: { ...adj[u.id], delta: e.target.value } })} /></td>
-                  <td><input type="text" value={adj[u.id]?.note || ''} placeholder={tx('cash / gift…', 'نقداً / هدية…')} onChange={(e) => setAdj({ ...adj, [u.id]: { ...adj[u.id], note: e.target.value } })} /></td>
+                  <td><input type="text" value={adj[u.id]?.note || ''} placeholder={tx('cash / gift…', 'نقداً / هدية…')} onChange={(e) => setAdj({ ...adj, [u.id]: { ...adj[u.id], note: e.target.value } })} />
+                    <label className="d-flex gap-1 align-items-center small mt-1"><input type="checkbox" style={{ width: 'auto' }} checked={!!adj[u.id]?.reward} onChange={(e) => setAdj({ ...adj, [u.id]: { ...adj[u.id], reward: e.target.checked } })} />{tx('also for order discounts', 'تصلح للخصم أيضاً')}</label></td>
                   <td className="text-nowrap">
                     <button className="sd-btn sd-primary" disabled={!parseInt(adj[u.id]?.delta, 10)} onClick={() => adjust(u)}>{tx('Apply', 'تطبيق')}</button>{' '}
                     <button className="sd-btn" onClick={async () => setOpen(open?.id === u.id ? null : { id: u.id, ledger: await adminUserLedger(u.id) })}>{tx('History', 'السجل')}</button>
@@ -274,12 +276,58 @@ function Payment() {
   );
 }
 
+// النقاط الربحية على الطلبات
+function Loyalty() {
+  const { tx } = useLang();
+  const [s, setS] = useState(null);
+  const [state, setState] = useState({ saving: false, ok: false, error: null });
+  useEffect(() => {
+    getLoyalty()
+      .then((d) => setS({ earn_rate: 10, earn_rate_filament: 3, points_per_dollar: 200, max_discount_pct: 20, ...d }))
+      .catch((e) => setState({ error: e.message }));
+  }, []);
+  if (!s) return state.error ? <p className="sd-error">{state.error}</p> : null;
+  const set = (k) => (e) => setS({ ...s, [k]: e.target.value });
+  const save = async (e) => {
+    e.preventDefault();
+    setState({ saving: true, ok: false, error: null });
+    try {
+      setS(await saveLoyalty(s));
+      setState({ saving: false, ok: true, error: null });
+    } catch (x) {
+      setState({ saving: false, ok: false, error: x.message });
+    }
+  };
+  const back = (rate) => ((Number(rate) / Number(s.points_per_dollar)) * 100 || 0).toFixed(1).replace(/\.0$/, '');
+  return (
+    <form className="sd-box mt-3" onSubmit={save}>
+      <div className="sd-admin-head">
+        <h6 className="m-0">{tx('Reward points on orders', 'النقاط الربحية على الطلبات')}</h6>
+        <div className="d-flex gap-2 align-items-center">
+          {state.ok && <span className="sd-ok">{tx('Saved ✓', 'تم الحفظ ✓')}</span>}
+          <label className="sd-switch"><input type="checkbox" checked={s.enabled} onChange={(e) => setS({ ...s, enabled: e.target.checked })} /><span /></label>
+          <button className="sd-btn sd-primary" disabled={state.saving}>{state.saving ? tx('Saving…', 'جارٍ الحفظ…') : tx('Save', 'حفظ')}</button>
+        </div>
+      </div>
+      {state.error && <p className="sd-error">{state.error}</p>}
+      <div className="sd-form-grid">
+        <label>{tx('Points per $1 (Studio orders)', 'نقاط لكل 1$ (طلبات الاستوديو)')}<input type="number" min="0" step="0.5" required value={s.earn_rate} onChange={set('earn_rate')} /><small className="sd-muted">{tx(`gives back ${back(s.earn_rate)}%`, `تعيد للزبون ${back(s.earn_rate)}%`)}</small></label>
+        <label>{tx('Points per $1 (filament)', 'نقاط لكل 1$ (الفيلامنت)')}<input type="number" min="0" step="0.5" required value={s.earn_rate_filament} onChange={set('earn_rate_filament')} /><small className="sd-muted">{tx(`gives back ${back(s.earn_rate_filament)}%`, `تعيد للزبون ${back(s.earn_rate_filament)}%`)}</small></label>
+        <label>{tx('Points for a $1 discount', 'كم نقطة تساوي خصم 1$')}<input type="number" min="1" step="1" required value={s.points_per_dollar} onChange={set('points_per_dollar')} /></label>
+        <label>{tx('Largest discount (% of the order)', 'أقصى خصم (% من الطلب)')}<input type="number" min="0" max="100" step="1" required value={s.max_discount_pct} onChange={set('max_discount_pct')} /></label>
+      </div>
+      <small className="sd-muted">{tx('Points are added when an order becomes “Delivered”, and taken back if that changes. Studio orders need their final amount. Welcome and purchased credits can’t be used as a discount.', 'تُضاف النقاط عندما يصبح الطلب «تم التسليم»، وتُسحب إذا تغيّرت الحالة. طلبات الاستوديو تحتاج إلى المبلغ النهائي. الكريدت الترحيبي والمشحون لا يصلح للخصم.')}</small>
+    </form>
+  );
+}
+
 export default function AdminCredits() {
   return (
     <div className="sd-admin">
       <Requests />
       <Packages />
       <Users />
+      <Loyalty />
       <Payment />
     </div>
   );

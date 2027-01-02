@@ -4,6 +4,7 @@ import { Badge, Card, Col, Row } from 'react-bootstrap';
 import { listMyOrders, designPath, getConfig } from '../lib/api.js';
 import { useLang } from '../../i18n/LanguageContext';
 import { useT } from '../i18n/index.js';
+import { pointsAr, pointsEn } from '../../lib/loyalty';
 
 // Studio orders for the logged-in customer, shown in Profile → My Orders
 const STEPS = [
@@ -79,6 +80,8 @@ export default function MyStudioOrders() {
           {showPrices && o.estimate?.price != null && <> · {tx('Estimated total:', 'المجموع التقريبي:')} <bdi dir="ltr">{o.estimate.price} {o.estimate.currency}</bdi></>}
         </Col>
       </Row>
+      {o.points_used > 0 && <div className="small">{tx(`Points discount: $${Number(o.points_discount).toFixed(2)} (${pointsEn(o.points_used)})`, `خصم النقاط: ${Number(o.points_discount).toFixed(2)}$ (${pointsAr(o.points_used)})`)}</div>}
+      {o.points_earned > 0 && <div className="small text-success">{tx(`You earned ${pointsEn(o.points_earned)}`, `كسبت ${pointsAr(o.points_earned)}`)}</div>}
       <Progress status={o.status} />
       <Row>
         <Col>

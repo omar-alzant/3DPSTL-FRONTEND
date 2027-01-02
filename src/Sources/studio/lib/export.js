@@ -241,6 +241,9 @@ export function buildBambu3MF(parts, name, printer = PRINTERS[0]) {
     if (!m.has(fk)) m.set(fk, { label: p.name, list: [] });
     m.get(fk).list.push(p.geometry);
   }
+  // طابعة بعدة رؤوس (U1) تحتاج خيطاً معرّفاً لكل رأس، وإلا تعطّل برنامج التقطيع
+  const heads = own ? template.base.nozzle_diameter.length : 1;
+  while (colors.length && colors.length < heads) colors.push(colors[0]);
   const N = colors.length;
   const box = new THREE.Box3();
   const meshes = []; // { xml, faces, group, color, label }

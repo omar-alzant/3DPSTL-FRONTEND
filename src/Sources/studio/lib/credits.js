@@ -44,7 +44,7 @@ export const updatePackage = (id, p) => call(`/admin/packages/${id}`, { method: 
 export const deletePackage = (id) => call(`/admin/packages/${id}`, { method: 'DELETE' });
 export const adminUsers = (q = '') => call(`/admin/users?q=${encodeURIComponent(q)}`);
 export const adminUserLedger = (id) => call(`/admin/users/${encodeURIComponent(id)}/ledger`);
-export const adjustCredits = (userId, delta, note) => call('/admin/adjust', { method: 'POST', body: { userId, delta, note } });
+export const adjustCredits = (userId, delta, note, reward = false) => call('/admin/adjust', { method: 'POST', body: { userId, delta, note, reward } });
 
 /** بصمة التصميم: نفس التصميم (أداة + إعدادات) لا يُخصم مرتين خلال 24 ساعة */
 export async function designHash(toolId, params) {
@@ -63,6 +63,6 @@ export async function designHash(toolId, params) {
   }
 }
 
-export const KIND_LABEL = { topup: 'شحن', download: 'تنزيل ملف', admin: 'تعديل من الإدارة', refund: 'استرجاع', welcome: 'هدية التسجيل' };
+export const KIND_LABEL = { topup: 'شحن', download: 'تنزيل ملف', admin: 'تعديل من الإدارة', refund: 'استرجاع', welcome: 'هدية التسجيل', order: 'نقاط طلب', discount: 'خصم على طلب', reward: 'نقاط هدية' };
 export const STATUS_LABEL = { pending: 'بانتظار المراجعة', approved: 'تمت الموافقة', rejected: 'مرفوض' };
 export const METHOD_LABEL = { whish: 'Whish Money', neo: 'Neo' };

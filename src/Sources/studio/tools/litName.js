@@ -5,7 +5,7 @@
 //  • لوحة مضيئة من الخلف: لوحة مغلقة من الأمام عليها الشعار أو الاسم بالألوان، والضوء يخرج من خلفها على الحائط.
 //    الشعار مدموج بمستوى الوجه (وليس بارزاً) حتى تُطبع والوجه على السرير بلا دعامات.
 //  • لوحة خارجية (مطر وشمس): علبة مغلقة لأي اسم أو شعار: وجه ببراغٍ فوق جلدة سيليكون، وظهر بلا أي ثقب نافذ، ومدخل سلك محكم.
-//    شعارها إمّا بمستوى الوجه، أو وحده مضيء في وجه معتم، أو بارز ومضيء (قطعة رقيقة مجوّفة تُلصق في الإطار).
+//    أو بلا إطار: شكل الشعار نفسه هو العلبة. وشعارها إمّا بمستوى الوجه، أو وحده مضيء في وجه معتم، أو بارز ومضيء (قطعة رقيقة مجوّفة تُلصق في الإطار).
 //  • اسم على قاعدة مضيئة: الاسم يقف في شقّ فوق قاعدة مجوّفة فيها الإضاءة، والكهرباء من ظهر القاعدة.
 // الكهرباء حسب اختيار الزبون: ثقب شريط، مدخل USB-C، أو خانة بطارية بغطاء.
 import { textBox } from '../lib/fonts.js';
@@ -201,9 +201,9 @@ export default {
       { value: 'outdoor', label: 'لوحة خارجية (مطر وشمس)' },
       { value: 'base', label: 'اسم على قاعدة مضيئة' },
     ] },
-    { key: 'panel', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'circle', options: PANEL_OPTIONS, show: isPanel },
+    { key: 'panel', label: 'شكل اللوحة', type: 'select', pictures: true, default: 'circle', options: PANEL_OPTIONS, show: (p) => p.style === 'panel' || (p.style === 'outdoor' && p.logoFace !== 'bare') },
     { key: 'panelPad', label: 'الهامش حول الشعار', type: 'number', min: 4, max: 40, step: 1, unit: 'مم', default: 12, show: (p) => p.style === 'panel' },
-    { key: 'stroke', label: 'عرض الإطار حول الصورة', type: 'number', min: 18, max: 60, step: 1, unit: 'مم', default: 20, show: (p) => p.style === 'outdoor',
+    { key: 'stroke', label: 'عرض الإطار حول الصورة', type: 'number', min: 18, max: 60, step: 1, unit: 'مم', default: 20, show: (p) => p.style === 'outdoor' && p.logoFace !== 'bare',
       help: 'المسافة من حافة الصورة أو الاسم إلى حدّ العلبة. أقلّها 18 مم لأن الجلدة والبراغي تحتها' },
     { key: 'logoColors', label: 'ألوان الشعار', type: 'number', min: 1, max: 4, step: 1, default: 3, show: (p) => isPanel(p) && p.source !== 'text',
       help: '1 = لون واحد من اختيارك، أو حتى 4 ألوان مأخوذة من الصورة' },
@@ -217,17 +217,18 @@ export default {
       { value: 'flat', label: 'الوجه كله مضيء' },
       { value: 'one', label: 'الشعار وحده مضيء (قطعة واحدة)' },
       { value: 'raised', label: 'شعار بارز ومضيء (يُلصق في الإطار)' },
+      { value: 'bare', label: 'الشعار وحده بلا إطار' },
     ], help: 'القطعة الواحدة أفضل للمطر. الشعار البارز يُطبع وحده ثم يُلصق، فلا يحتاج دعامات' },
     { key: 'raise', label: 'بروز الشعار', type: 'number', min: 2, max: 10, step: 0.5, unit: 'مم', default: 4.5, show: (p) => p.style === 'outdoor' && p.logoFace === 'raised' },
-    { key: 'litT', label: 'سماكة الشعار المضيء', type: 'number', min: 0.8, max: 2, step: 0.2, unit: 'مم', default: 1.2, show: (p) => p.style === 'outdoor' && (p.logoFace === 'one' || p.logoFace === 'raised'), help: 'أرقّ = ضوء أقوى، وأسمك = ضوء أنعم' },
+    { key: 'litT', label: 'سماكة الشعار المضيء', type: 'number', min: 0.8, max: 2, step: 0.2, unit: 'مم', default: 1.2, show: (p) => p.style === 'outdoor' && p.logoFace !== 'flat', help: 'أرقّ = ضوء أقوى، وأسمك = ضوء أنعم' },
     { key: 'mat', label: 'خامة الطباعة', type: 'select', default: 'PETG', group: 'مطر وشمس', show: (p) => p.style === 'outdoor',
       options: [{ value: 'PETG', label: 'PETG (للخارج)' }, { value: 'PLA', label: 'PLA (للداخل فقط)' }], help: 'تُضبط حرارة الطباعة في ملف 3MF حسب الخامة' },
-    { key: 'seal', label: 'الجلدة', type: 'select', default: 'tpu', group: 'مطر وشمس', show: (p) => p.style === 'outdoor',
+    { key: 'seal', label: 'الجلدة', type: 'select', default: 'tpu', group: 'مطر وشمس', show: (p) => p.style === 'outdoor' && p.logoFace !== 'bare',
       options: [{ value: 'tpu', label: 'مطبوعة TPU (ضمن الملف)' }, { value: 'cord', label: 'حبل سيليكون 3 مم' }],
       help: 'الجلدة المطبوعة حلقة واحدة بلا وصلة. حبل السيليكون أنعم ويسدّ أفضل' },
-    { key: 'footX', label: 'المسافة بين الأرجل: يمين ويسار', type: 'number', min: 0, max: 450, step: 1, unit: 'مم', default: 0, group: 'التثبيت على الحائط', show: (p) => p.style === 'outdoor',
+    { key: 'footX', label: 'المسافة بين الأرجل: يمين ويسار', type: 'number', min: 0, max: 450, step: 1, unit: 'مم', default: 0, group: 'التثبيت على الحائط', show: (p) => p.style === 'outdoor' && p.logoFace !== 'bare',
       help: 'من ثقب إلى ثقب على الحائط. 0 = تلقائي' },
-    { key: 'footY', label: 'المسافة بين الأرجل: فوق وتحت', type: 'number', min: 0, max: 280, step: 1, unit: 'مم', default: 0, group: 'التثبيت على الحائط', show: (p) => p.style === 'outdoor',
+    { key: 'footY', label: 'المسافة بين الأرجل: فوق وتحت', type: 'number', min: 0, max: 280, step: 1, unit: 'مم', default: 0, group: 'التثبيت على الحائط', show: (p) => p.style === 'outdoor' && p.logoFace !== 'bare',
       help: 'من ثقب إلى ثقب على الحائط. 0 = تلقائي' },
     { key: 'thick', label: 'سماكة الاسم', type: 'number', min: 3, max: 10, step: 0.5, unit: 'مم', default: 5, show: (p) => p.style === 'base' },
 
@@ -246,15 +247,15 @@ export default {
     { key: 'wireD', label: 'قطر ثقب الشريط', type: 'number', min: 3, max: 8, step: 0.5, unit: 'مم', default: 5, group: 'الكهرباء', show: (p) => p.power === 'wire' && (p.style === 'front' || p.style === 'base') },
 
     { key: 'wallColor', label: 'لون الجدران', type: 'color', default: '#1d1d1f', group: 'الألوان' },
-    { key: 'frameColor', label: 'لون الإطار حول الوجه', type: 'color', default: '#1d1d1f', group: 'الألوان', show: (p) => p.style === 'outdoor', help: 'كلون الجزء المضيء = لوحة بلا إطار ظاهر' },
+    { key: 'frameColor', label: 'لون الإطار حول الوجه', type: 'color', default: '#1d1d1f', group: 'الألوان', show: (p) => p.style === 'outdoor' && p.logoFace !== 'bare', help: 'كلون الجزء المضيء = لوحة بلا إطار ظاهر' },
     { key: 'artColor', label: 'لون الشعار أو الاسم', type: 'color', default: '#f3c33f', group: 'الألوان', show: isPanel },
-    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || (p.style === 'outdoor' && !isLit(p)), help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
+    { key: 'faceColor', label: 'لون الجزء المضيء', type: 'color', default: '#f6f6f2', group: 'الألوان', show: (p) => p.style === 'front' || p.style === 'base' || (p.style === 'outdoor' && p.logoFace === 'flat'), help: 'اطبعه بخيط أبيض أو شفاف (PLA أو PETG)' },
   ],
   fonts: (p) => [p.font],
   async build(p, fonts) {
     const layers = await contentLayers(p, fonts[p.font]);
     if (p.style === 'panel') return buildPanel(p, layers);
-    if (p.style === 'outdoor') return buildOutdoor(p, layers);
+    if (p.style === 'outdoor') return p.logoFace === 'bare' ? buildBare(p, layers) : buildOutdoor(p, layers);
     const L0 = union(...layers.map((l) => l.shape));
     const L = p.grow ? offset(L0, p.grow) : L0;
     const lb = bounds2(L);
@@ -507,6 +508,105 @@ function litFace(p, layers, F, holes, z0, T) {
     });
   });
   return { thin: components(art).some((c) => !offset(c, -3).length), face: [{ name: 'الإطار', color: p.frameColor, geometry: frame }], caps, capTop: zt, art };
+}
+
+/**
+ * لوحة خارجية بلا إطار: شكل الشعار نفسه هو العلبة.
+ * الغلاف: وجه رقيق مضيء + جدران قطعة واحدة، فلا وصلة يدخل منها الماء من الأمام. يُطبع والوجه على السرير.
+ * الظهر: لوح واحد يجمع كل الأجزاء، يُربط ببراغٍ من الخلف ويُغلق بالسيليكون، ويُعلَّق على أربعة قضبان M4 مخفية.
+ */
+function buildBare(p, layers0) {
+  const W = 2, LIP = 10, BACK = 4, H = p.boxD, MAX = 284;
+  const b0 = bounds2(union(...layers0.map((l) => l.shape)));
+  const scale = Math.min(1, MAX / Math.max(b0.w, b0.h));
+  const layers = layers0.map((l) => ({ ...l, shape: l.shape.map((c) => c.map(([x, y]) => [x * scale, y * scale])) }));
+  const A = union(...layers.map((l) => l.shape));
+  const comps = components(A);
+  const open = offset(A, -LIP);
+  if (!open.length) throw new Error('الشعار رفيع أو صغير على هذا الشكل — كبّره أو اختر شكلاً آخر للوجه');
+
+  // أربعة قضبان تعليق على مستطيل واحد داخل أكبر جزء
+  const area = (c) => c.reduce((n, k) => n + signed(k), 0);
+  const big = comps.reduce((m, c) => (Math.abs(area(c)) > Math.abs(area(m)) ? c : m));
+  const safe = offset(big, -(LIP + 9)), bb = bounds2(big);
+  let studs = [], best = 0;
+  for (let cy = -0.2; cy <= 0.2; cy += 0.1)
+    for (let w = 12; w < bb.w / 2; w += 4)
+      for (let h = 12; h < bb.h / 2; h += 4) {
+        if (w * h <= best) continue;
+        const y = bb.cy + cy * bb.h;
+        const q = [[bb.cx - w, y + h], [bb.cx + w, y + h], [bb.cx - w, y - h], [bb.cx + w, y - h]];
+        if (q.every((k) => inside(safe, k))) { best = w * h; studs = q; }
+      }
+  if (!studs.length) throw new Error('الشعار رفيع أو صغير على هذا الشكل — كبّره أو اختر شكلاً آخر للوجه');
+  const boss = union(...studs.map(([x, y]) => circle(x, y, 7, 32)));
+  const mount = union(...studs.map(([x, y]) => circle(x, y, 2.8, 24)));
+  const led = layoutLeds({ ...p, depth: (H - BACK) * 0.65 }, difference(offset(A, -(LIP + 1)), offset(boss, 1)));
+  if (!led.marks.length) throw new Error('اللوحة صغيرة على هذه الإضاءة — كبّرها أو اختر إضاءة أضيق');
+
+  // براغي الظهر، وثقب سلك لكل جزء مضيء
+  const screws = comps.flatMap((c) => components(offset(c, -5.6)).flatMap((k) => around(k[0], 65).points));
+  const holes = (r) => union(...screws.map(([x, y]) => circle(x, y, r, 24)));
+  const lit = comps.filter((c) => intersection(led.marks, c).length);
+  const busy = union(led.marks, offset(boss, 1));
+  const wires = lit.flatMap((c) => clearSpots(offset(c, -(LIP + 4)), busy, 1, 1)).map(([x, y]) => circle(x, y, 2.6, 24));
+
+  // لوح الظهر: أضيق قليلاً من الشعار حتى لا يظهر من الجانب، والجسور تجمع أجزاءه خلف الشعار
+  let plate = offset(A, -0.3);
+  const ribs = bridges(plate, 16);
+  if (ribs.length) plate = union(plate, ...ribs.map((c) => [signed(c) < 0 ? [...c].reverse() : c]));
+  const cut = union(mount, ...wires);
+  const thru = holes(1.7);
+  const back = merge([
+    extrude(difference(plate, cut, holes(3.3)), 1.8, 0),
+    extrude(difference(plate, cut, thru), BACK - 1.8 - MARK, 1.8),
+    extrude(difference(plate, cut, thru, led.marks), MARK, BACK - MARK),
+    extrude(difference(boss, mount), 6, BACK),
+    extrude(boss, 2, BACK + 6),
+  ]);
+
+  const material = p.mat === 'PLA' ? undefined : 'PETG';
+  const plateBed = onBed(plate), capBed = onBed(A, true);
+  const S = Math.max(plateBed.size, capBed.size) + 20;
+  const parts = [{ name: 'لوح الظهر', color: p.wallColor, cover: true, geometry: back, group: 0, groupName: 'لوح الظهر', plate: 1, material, settings: { wall_loops: 4, ...plateBed.settings }, spin: plateBed.spin, place: plateBed.at(0, 0, 0) }];
+
+  // الغلاف: حافة داخلية للبراغي عند الظهر، تميل 45 درجة حتى تصل إلى الجدار، فلا دعامات
+  let taken = [];
+  const skins = layers.map((l) => { const shape = difference(l.shape, taken); taken = union(taken, l.shape); return { color: l.color, shape }; });
+  const pilot = holes(2.1), t = p.litT;
+  comps.forEach((c, i) => {
+    const g = [extrude(difference(c, offset(c, -LIP), pilot), 5, BACK)];
+    for (let k = 0; k < LIP - W; k += 0.5) {
+      const shelf = difference(c, offset(c, -(LIP - k)));
+      g.push(extrude(k < 2 ? difference(shelf, pilot) : shelf, 0.5, BACK + 5 + k));
+    }
+    const z = BACK + 5 + LIP - W;
+    g.push(extrude(difference(c, offset(c, -W)), H - t - z, z));
+    const here = skins.map((l) => ({ color: l.color, shape: intersection(l.shape, c) })).filter((l) => l.shape.length);
+    const main = here.reduce((m, l) => (Math.abs(area(l.shape)) > Math.abs(area(m.shape)) ? l : m));
+    here.forEach((l) => {
+      const face = extrude(l.shape, t, H - t);
+      parts.push({
+        name: 'الشعار المضيء', color: l.color, cover: true, geometry: l === main ? merge([face, ...g]) : face, material,
+        group: 1 + i, groupName: 'الشعار المضيء', plate: 2, settings: { wall_loops: 4, ...capBed.settings }, spin: capBed.spin, flip: true, place: capBed.at(0, -S, H),
+      });
+    });
+  });
+
+  describe(parts, { ...p, power: 'wire' }, led, BACK - MARK, 1);
+  parts.info.push({ label: 'براغي M3', value: screws.length, unit: 'قطعة' }, { label: 'قضبان تعليق M4', value: studs.length, unit: 'قطعة' },
+    { label: 'بين ثقوب الحائط', value: `${Math.round(studs[1][0] - studs[0][0])} × ${Math.round(studs[0][1] - studs[2][1])}`, unit: 'مم' });
+  parts.tips.unshift(
+    ...(scale < 0.99 ? [{ warn: true, text: 'صغّرنا الاسم أو الشعار حتى تتّسع اللوحة على سرير 30 سم.' }] : []),
+    ...(lit.length < comps.length ? [{ warn: true, text: 'بعض أجزاء الشعار رفيعة على الإضاءة وستبقى معتمة. كبّر الشعار أو اختر إضاءة أضيق.' }] : []),
+    material ? { text: 'الملف مضبوط على PETG. للشمس القوية طول النهار ASA أفضل، وخيط PLA يلين في الشمس.' } : { warn: true, text: 'خيط PLA للداخل فقط لأنه يلين في الشمس. للخارج اختر PETG.' },
+    ...(plateBed.spin || capBed.spin ? [{ warn: true, text: 'أدرنا القطع الكبيرة حتى تتّسع على السرير مع حافة التثبيت (brim)، فلا تضغط «ترتيب تلقائي» في برنامج التقطيع.' }] : []),
+    { text: 'الوجه والجدران قطعة واحدة، فتضيء الجوانب أيضاً. إن أردت الضوء من الأمام فقط ادهن الجوانب.' },
+    { text: 'الإغلاق: ضع صواميل نحاسية M3 في حافة الشعار، وخطّ سيليكون خارجي متّصلاً على الحافة، ثم اربط لوح الظهر من الخلف.' },
+    { text: 'السلك: يخرج من ثقب في الظهر لكل جزء ويمرّ خلف اللوح. سُدّ كل ثقب بالسيليكون، واترك السلك ينزل تحت الثقب قبل أن يصعد.' },
+    { text: 'التعليق: ضع صواميل نحاسية M4 في ثقوب الظهر الأربعة، واركب فيها قضبان M4، واترك نحو 10 مم بين اللوح والحائط للسلك والماء.' },
+  );
+  return parts;
 }
 
 /**

@@ -152,6 +152,16 @@ export async function updateOrder(id, patch) {
   return json(r, 'Failed to update order');
 }
 
+// admin: the final amount of an order, and whether the customer's points are used on it
+export async function setFinalPrice(id, price, usePoints) {
+  const r = await fetch(`${API}/api/studio/orders/admin/${encodeURIComponent(id)}/final-price`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...authHeader() },
+    body: JSON.stringify({ price, usePoints }),
+  });
+  return json(r, 'تعذّر حفظ المبلغ');
+}
+
 // إعدادات التسعير (Admin → Studio Pricing)
 export async function getSettings() {
   const r = await fetch(`${API}/api/studio/settings/admin`, { headers: authHeader() });

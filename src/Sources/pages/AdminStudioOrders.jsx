@@ -8,6 +8,8 @@ import { PLATE_TOOL } from '../studio/plate/meta.js';
 import { LED_TOOL } from '../studio/led/meta.js';
 import NewStudioOrder from '../components/NewStudioOrder';
 import OrderFiles from '../components/OrderFiles';
+import FinalPrice from '../components/FinalPrice';
+import { useLoyalty, pointsAr, pointsEn } from '../lib/loyalty';
 import ReadyNotice, { waNumber } from '../components/ReadyNotice';
 import { uploadAdminOrderFile } from '../studio/lib/api.js';
 import '../Style/Studio.css';
@@ -31,6 +33,10 @@ export default function AdminStudioOrders() {
   const [error, setError] = useState(null);
   const [filter, setFilter] = useState('all');
   const [adding, setAdding] = useState(false);
+  const [pricing, setPricing] = useState(null); // the order whose final amount is being set
+  const loyalty = useLoyalty();
+  // delivered to a customer with an account: their points need the final amount
+  const askPrice = (o) => { if (loyalty && o.status === 'delivered' && o.user_id && o.final_price == null) setPricing(o); };
   const [editing, setEditing] = useState(null); // the order being edited
   const [removing, setRemoving] = useState(null); // { order, busy, error } while confirming a delete
   const confirmDelete = async () => {
@@ -79,6 +85,7 @@ export default function AdminStudioOrders() {
       refreshAdminSummary();
       setOrders((list) => list.map((x) => (x.id === id ? o : x)));
       if (status === 'ready') setReadyFor(o);
+      askPrice(o);
     } catch (e) {
       setError(e.message);
     }
@@ -123,6 +130,13 @@ export default function AdminStudioOrders() {
           </Modal.Footer>
         </Modal>
       )}
+      {pricing && (
+        <FinalPrice
+          order={pricing}
+          onClose={() => setPricing(null)}
+          onSaved={() => { setPricing(null); load(); }}
+        />
+      )}
       {editing && (
         <NewStudioOrder
           tools={tools}
@@ -138,6 +152,7 @@ export default function AdminStudioOrders() {
             const becameReady = o.status === 'ready' && editing.status !== 'ready';
             setEditing(null);
             if (becameReady) setReadyFor(o);
+            askPrice(o);
           }}
         />
       )}
@@ -180,10 +195,18 @@ export default function AdminStudioOrders() {
             {o.customer_address && <p dir="auto">📍 <bdi>{o.customer_address}</bdi></p>}
             {o.customer_location && <p><a href={o.customer_location} target="_blank" rel="noreferrer">{tx('🗺️ افتح الموقع على الخريطة', '🗺️ افتح الموقع على الخريطة')}</a></p>}
             {o.user_id && <p className="sd-account" dir="auto">🔗 {tx('Account:', 'الحساب:')} <span dir="ltr">{o.account?.email || o.account?.name || '—'}</span></p>}
+            {o.final_price != null && (
+              <p>{tx('Final amount', 'المبلغ النهائي')}: <b dir="ltr">${(Number(o.final_price) - Number(o.points_discount || 0)).toFixed(2)}</b>
+                {o.points_used > 0 && <> · {tx(`after $${Number(o.points_discount).toFixed(2)} off for ${pointsEn(o.points_used)}`, `بعد خصم ${Number(o.points_discount).toFixed(2)}$ مقابل ${pointsAr(o.points_used)}`)}</>}
+                {o.points_earned > 0 && <> · {tx(`earned ${pointsEn(o.points_earned)}`, `كسب ${pointsAr(o.points_earned)}`)}</>}
+              </p>
+            )}
+            {o.use_points && !o.points_used && !['delivered', 'cancelled'].includes(o.status) && <p className="sd-account">⭐ {tx('Wants to use points: set the final amount', 'يريد استعمال نقاطه: اكتب المبلغ النهائي')}</p>}
             {o.notes && <p className="sd-notes" dir="auto">{o.notes}</p>}
             <OrderFiles orderId={o.id} />
             <div className="sd-order-foot">
               <button type="button" className="sd-btn" onClick={() => setEditing(o)}>{tx('Edit', 'تعديل')}</button>
+              {o.status !== 'cancelled' && <button type="button" className="sd-btn" onClick={() => setPricing(o)}>{tx('Final amount', 'المبلغ النهائي')}</button>}
               <button type="button" className="sd-btn sd-danger-btn" onClick={() => setRemoving({ order: o, busy: false, error: null })}>{tx('Delete', 'حذف')}</button>
               <select className="sd-select" value={o.status} onChange={(e) => setStatus(o.id, e.target.value)}>
                 {STATUSES.map((s) => <option key={s.value} value={s.value}>{tx(s.label, s.ar)}</option>)}

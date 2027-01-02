@@ -683,3 +683,7 @@
 .sd-ghost-btn { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3; min-height: 38px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--sd-line); background: var(--sd-surface); color: var(--sd-ink); font: inherit; font-size: 14px; cursor: pointer; }
 .sd-ghost-btn.on { border-color: #e0a800; box-shadow: inset 0 0 0 1px #e0a800; }
 .sd-ghost-btn:focus-visible { outline: 2px solid var(--brand-light); outline-offset: 2px; }
+
+/* order form: use my points */
+.sd-modal .sd-points { display: flex; align-items: flex-start; gap: 8px; }
+.sd-modal .sd-points input { width: auto; margin-top: 5px; flex: none; }

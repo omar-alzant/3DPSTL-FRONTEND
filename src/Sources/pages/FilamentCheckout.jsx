@@ -7,6 +7,8 @@ import { MdWhatsapp } from 'react-icons/md';
 import { useLang } from '../i18n/LanguageContext';
 import { whatsappLink } from '../config/site';
 import { FILAMENT_API as API, useFilamentCart, unitPrice, usd, useDeliverySettings, deliveryFee } from '../lib/filamentCart';
+import { useCredits } from '../context/CreditsContext';
+import { useLoyalty, discountFor, earnFor, pointsAr, pointsEn } from '../lib/loyalty';
 import '../Style/Filaments.css';
 
 const INFO_KEY = 'filamentBuyer';
@@ -40,7 +42,14 @@ export default function FilamentCheckout() {
   const total = lines.reduce((a, l) => a + l.total, 0);
   const delivery = useDeliverySettings();
   const fee = deliveryFee(delivery, total, info.delivery);
-  const grand = total + fee;
+  // points: a discount on the spools (not on the delivery); the server counts it again
+  const loyalty = useLoyalty();
+  const { earned, balance, refresh: refreshCredits } = useCredits();
+  const [usePoints, setUsePoints] = useState(false);
+  const offer = discountFor(loyalty, earned, total);
+  const discount = usePoints ? offer.discount : 0;
+  const gain = loyalty ? earnFor(loyalty.earn_rate_filament, total - discount) : 0;
+  const grand = total + fee - discount;
   const freeFrom = delivery?.free_delivery_from;
   const spools = lines.reduce((a, l) => a + l.qty, 0);
 
@@ -55,7 +64,7 @@ export default function FilamentCheckout() {
       const r = await fetch(`${API}/orders`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-        body: JSON.stringify({ ...info, items: lines.map((l) => ({ id: l.f.id, qty: l.qty })) }),
+        body: JSON.stringify({ ...info, usePoints: discount > 0, items: lines.map((l) => ({ id: l.f.id, qty: l.qty })) }),
       });
       const d = await r.json().catch(() => ({}));
       if (r.status === 409) {
@@ -68,11 +77,12 @@ export default function FilamentCheckout() {
         return;
       }
       if (!r.ok) {
-        const msg = { name: tx('Enter your name', 'اكتب اسمك'), phone: tx('Enter a valid phone number', 'اكتب رقم هاتف صحيحاً'), address: tx('Enter the delivery address', 'اكتب عنوان التوصيل') }[d.error];
+        const msg = { name: tx('Enter your name', 'اكتب اسمك'), phone: tx('Enter a valid phone number', 'اكتب رقم هاتف صحيحاً'), address: tx('Enter the delivery address', 'اكتب عنوان التوصيل'), login: tx('Log in again to use your points', 'سجّل الدخول من جديد لتستعمل نقاطك') }[d.error];
         throw new Error(msg || tx('The order was not sent. Try again.', 'لم يُرسل الطلب. حاول مرة أخرى.'));
       }
       setDone({ id: d.id, total: d.total, spools });
       clear();
+      refreshCredits();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e2) {
       setErr(e2.message);
@@ -153,10 +163,24 @@ export default function FilamentCheckout() {
             {info.delivery !== 'pickup' && fee > 0 && freeFrom !== null && freeFrom !== undefined && (
               <div className="fl-free-hint">{tx(`Free delivery from ${usd(freeFrom)} — add ${usd(freeFrom - total)} more`, `التوصيل مجاني من ${usd(freeFrom)} — أضف ${usd(freeFrom - total)} بعد`)}</div>
             )}
+            {offer.discount > 0 && (
+              <label className="fl-sum fl-sum-sub">
+                <span><input type="checkbox" className="form-check-input me-2" checked={usePoints} onChange={(e) => setUsePoints(e.target.checked)} />
+                  {tx(`Use ${pointsEn(offer.points)}`, `استعمل ${pointsAr(offer.points)}`)}</span>
+                <span className="fl-free" dir="ltr">−{usd(offer.discount)}</span>
+              </label>
+            )}
             <div className="fl-sum">
               <span>{tx('Total', 'المجموع')}</span>
               <b>{usd(grand)}</b>
             </div>
+            {gain > 0 && (
+              <div className="fl-free-hint">
+                {balance !== null
+                  ? tx(`You earn ${pointsEn(gain)} when this order is delivered`, `تكسب ${pointsAr(gain)} عند تسليم هذا الطلب`)
+                  : <Link to="/login">{tx(`Log in to earn ${pointsEn(gain)} on this order`, `سجّل الدخول لتكسب ${pointsAr(gain)} على هذا الطلب`)}</Link>}
+              </div>
+            )}
           </section>
 
           <form className="fl-co-form" onSubmit={submit}>

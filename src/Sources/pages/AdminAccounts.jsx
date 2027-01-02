@@ -25,7 +25,7 @@ function ago(d, tx) {
   return tx(`${Math.round(m / 1440)} days ago`, `من ${Math.round(m / 1440)} يوم`);
 }
 const PROVIDER = { email: ['Email', 'بريد إلكتروني'], google: ['Google', 'Google'], phone: ['Phone', 'هاتف'] };
-const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift' };
+const KIND_EN = { topup: 'Top-up', download: 'File download', admin: 'Admin adjustment', refund: 'Refund', welcome: 'Welcome gift', order: 'Order points', discount: 'Order discount', reward: 'Reward from 3DSTL' };
 const ORDER_ST = { new: ['New', 'جديد'], printing: ['Printing', 'قيد الطباعة'], ready: ['Ready', 'جاهز'], delivered: ['Delivered', 'تم التسليم'], cancelled: ['Cancelled', 'ملغى'], confirmed: ['Confirmed', 'مؤكَّد'] };
 const waLink = (phone) => {
   let d = String(phone || '').replace(/\D/g, '');
